@@ -1,0 +1,396 @@
+---
+/**
+ * Log in page, in the Version 1 style: a white form panel beside a green slab,
+ * square fields, mono labels, black ink.
+ *
+ * TODO: the form is not wired to the app's auth yet. On submit it sends nothing
+ * and forwards to the real login at site.loginUrl.
+ */
+import Layout from '../v4/Layout.astro';
+import '../v4/theme.css';
+import Header from '../v4/Nav.astro';
+import Gap from '../v4/Gap.astro';
+import Footer from '../v4/Footer.astro';
+import { site, stats, testimonials } from '../site';
+
+const fmt = (s: (typeof stats)[number]) =>
+  `${'prefix' in s ? (s.prefix ?? '') : ''}${s.value.toLocaleString('en-US')}${s.suffix ?? ''}`;
+const [lead, ...rest] = stats;
+const quote = testimonials[1];
+---
+
+<Layout title="Log in | BatchRx" description="Log in to your BatchRx pharmacy account.">
+  <Header />
+  <main id="main">
+    <section class="lg" aria-labelledby="lg-h">
+      <div class="lg__grid">
+        <div class="lg__form">
+          <span class="kick rv">Log in</span>
+          <h1 id="lg-h" class="rv" style="--d:.05s">Welcome back.</h1>
+          <p class="lg__lede rv" style="--d:.1s">Log in to your pharmacy’s reports, audits and documents.</p>
+
+          <form class="rv" style="--d:.14s" data-login data-to={site.loginUrl} novalidate>
+            <label class="f">
+              <span class="mono">Email</span>
+              <input type="email" name="email" autocomplete="username" placeholder="you@pharmacy.com" required />
+            </label>
+            <label class="f">
+              <span class="f__top">
+                <span class="mono">Password</span>
+                <a href={site.loginUrl} class="mono f__link">Forgot password?</a>
+              </span>
+              <span class="f__pw">
+                <input type="password" name="password" autocomplete="current-password" placeholder="••••••••" required />
+                <button type="button" class="mono" data-show aria-pressed="false">Show</button>
+              </span>
+            </label>
+            <label class="chk">
+              <input type="checkbox" name="remember" />
+              <i aria-hidden="true"></i>
+              <span>Keep me logged in on this computer</span>
+            </label>
+            <p class="err mono" data-err role="alert" hidden>Enter your email and password.</p>
+            <button type="submit" class="btn btn--dark lg__submit"><span class="btn__l">Log in</span></button>
+          </form>
+
+          <p class="lg__alt rv" style="--d:.18s">
+            New to BatchRx? <a href={site.registerUrl}>Get started</a>
+          </p>
+          <p class="mono lg__safe">HIPAA compliant · all 50 states</p>
+        </div>
+
+        <aside class="lg__side" aria-label="BatchRx in numbers">
+          <div class="lg__lead">
+            <span class="mono">{lead.label}</span>
+            <b class="tnum">{fmt(lead)}</b>
+          </div>
+          <ul class="lg__stats">
+            {
+              rest.map((s, i) => (
+                <li>
+                  <span class="mono">{String(i + 2).padStart(3, '0')}</span>
+                  <b class="tnum">{fmt(s)}</b>
+                  <span class="mono">{s.label}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <figure class="lg__quote">
+            <blockquote>“{quote.quote}”</blockquote>
+            <figcaption>
+              <span class="av">{quote.name[0]}</span>
+              <span>
+                <b>{quote.name}</b>
+                <small class="mono">{quote.place}</small>
+              </span>
+            </figcaption>
+          </figure>
+          <div class="lg__hatch" aria-hidden="true"></div>
+        </aside>
+      </div>
+    </section>
+    <Gap />
+    <Footer />
+  </main>
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-login]');
+  if (form) {
+    const pw = form.querySelector<HTMLInputElement>('input[name="password"]')!;
+    const show = form.querySelector<HTMLButtonElement>('[data-show]')!;
+    const err = form.querySelector<HTMLElement>('[data-err]')!;
+    show.addEventListener('click', () => {
+      const on = pw.type === 'password';
+      pw.type = on ? 'text' : 'password';
+      show.textContent = on ? 'Hide' : 'Show';
+      show.setAttribute('aria-pressed', String(on));
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        err.hidden = false;
+        form.querySelector<HTMLInputElement>(':invalid')?.focus();
+        return;
+      }
+      // Not wired to auth yet: nothing is sent, the real app login takes over.
+      location.href = form.dataset.to!;
+    });
+    form.addEventListener('input', () => (err.hidden = true));
+  }
+</script>
+
+<style>
+  .mono {
+    font: 400 12px/1.35 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .lg__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: min(820px, calc(100vh - 64px - 24px));
+  }
+
+  /* ---------- Form ---------- */
+  .lg__form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(32px, 4vw, 56px) clamp(16px, 2.8vw, 40px) 24px;
+  }
+  .lg h1 {
+    margin-top: 22px;
+    font-size: clamp(46px, 6vw, 88px);
+    line-height: 1;
+    letter-spacing: -0.032em;
+  }
+  .lg__lede {
+    max-width: 34ch;
+    margin-top: 18px;
+    font-size: 15.5px;
+    line-height: 1.45;
+  }
+  form {
+    display: grid;
+    gap: 16px;
+    width: 100%;
+    max-width: 440px;
+    margin-top: clamp(28px, 3.4vw, 48px);
+  }
+  .f {
+    display: grid;
+    gap: 8px;
+  }
+  .f__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .f__link {
+    color: #000;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .f__link:hover {
+    color: var(--ok);
+  }
+  input[type='email'],
+  input[type='password'],
+  input[type='text'] {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--sage-3);
+    border-radius: 0;
+    background: var(--sage);
+    color: #000;
+    font: inherit;
+    font-size: 15.5px;
+    outline: none;
+    transition:
+      border-color 0.18s,
+      background 0.18s;
+  }
+  input::placeholder {
+    color: var(--ink-4);
+  }
+  input:hover {
+    border-color: var(--ink-4);
+  }
+  input:focus-visible {
+    border-color: #000;
+    background: #fff;
+    box-shadow: inset 0 -2px 0 var(--glow);
+  }
+  .f__pw {
+    position: relative;
+    display: block;
+  }
+  .f__pw input {
+    padding-right: 72px;
+  }
+  .f__pw button {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 6px 8px;
+    border: 0;
+    background: #fff;
+    color: #000;
+    cursor: pointer;
+  }
+  .f__pw button:hover {
+    background: var(--glow);
+  }
+
+  .chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    font-size: 14.5px;
+    cursor: pointer;
+  }
+  .chk input {
+    position: absolute;
+    opacity: 0;
+  }
+  .chk i {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 1px solid #000;
+    background: #fff;
+  }
+  .chk input:checked + i {
+    background: #000;
+    box-shadow: inset 0 0 0 3px #000, inset 0 0 0 16px var(--glow);
+  }
+  .chk input:focus-visible + i {
+    outline: 2px solid var(--glow);
+    outline-offset: 2px;
+  }
+  .err {
+    color: #c2261a;
+  }
+  .lg__submit {
+    width: 100%;
+    padding-block: 14px;
+    cursor: pointer;
+  }
+  .lg__alt {
+    margin-top: 20px;
+    font-size: 14.5px;
+    color: var(--ink-2);
+  }
+  .lg__alt a {
+    color: #000;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .lg__alt a:hover {
+    color: var(--ok);
+  }
+  .lg__safe {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 40px;
+  }
+  .lg__safe::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    background: var(--glow);
+  }
+
+  /* ---------- Green slab ---------- */
+  .lg__side {
+    display: flex;
+    flex-direction: column;
+    background: var(--glow);
+    color: #000;
+    --rule: rgba(0, 0, 0, 0.28);
+  }
+  .lg__side .mono {
+    color: rgba(0, 0, 0, 0.62);
+  }
+  .lg__lead {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    min-height: 240px;
+    padding: 20px 24px 24px;
+  }
+  .lg__lead b {
+    font-size: clamp(96px, 13vw, 200px);
+    font-weight: 400;
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+  }
+  .lg__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--rule);
+  }
+  .lg__stats li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 132px;
+    padding: 12px 12px 16px 24px;
+  }
+  .lg__stats li + li {
+    border-left: 1px solid var(--rule);
+  }
+  .lg__stats b {
+    margin-top: auto;
+    font-size: clamp(28px, 3.2vw, 46px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .lg__quote {
+    display: grid;
+    gap: 20px;
+    padding: 24px;
+    background: #000;
+    color: #fff;
+  }
+  .lg__quote blockquote {
+    max-width: 46ch;
+    font-size: clamp(17px, 1.5vw, 21px);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .lg__quote figcaption {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .lg__quote b {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 500;
+  }
+  .lg__side .lg__quote .mono {
+    color: rgba(255, 255, 255, 0.62);
+  }
+  .av {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    background: var(--glow);
+    color: #000;
+    font-weight: 500;
+  }
+  .lg__hatch {
+    height: 22px;
+    background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--rule) 6px 7px);
+  }
+
+  @media (max-width: 900px) {
+    .lg__grid {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    .lg__form {
+      padding-bottom: 32px;
+    }
+    form {
+      max-width: none;
+    }
+  }
+  @media (max-width: 480px) {
+    .lg__stats li {
+      min-height: 104px;
+      padding-left: 14px;
+    }
+  }
+</style>
