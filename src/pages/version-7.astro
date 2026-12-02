@@ -1,0 +1,1318 @@
+---
+/**
+ * BatchRx — Version 7.
+ * Layout language and design system after usepylon.com:
+ * dismissible deep-green announcement bar; floating black glass navbar;
+ * BatchRx-green lightspeed streak hero with split display headline and inline
+ * email-capture form; seamless logo ticker; 4-tab top-accent interactive
+ * product stage; endless capability slider with full-black hover inversions;
+ * 3-column dashed integrations matrix; luminous radial-ray testimonial card;
+ * hairline 3-plan pricing, resource playbook cards, FAQ; conical electric
+ * indigo closing CTA; and pure black 5-column architectural footer.
+ */
+import '../v7/v7.css';
+import { site, plans, payers, pmsSystems, wholesalers, testimonials } from '../site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const home = `${base}/version-7`;
+const year = new Date().getFullYear();
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://batchrx.com');
+
+const LOGO_PATH =
+  'M18.39 4.53 15.7 1.84a2.6 2.6 0 0 0-3.68 0L9.34 4.53a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM10.89 12.03 8.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM25.89 12.03 23.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM18.39 19.53l-2.69-2.69a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67Z';
+
+const versions = [
+  ['Version 1', `${base}/`],
+  ['Version 2', `${base}/version-2`],
+  ['Version 3', `${base}/version-3`],
+  ['Version 4', `${base}/version-4`],
+  ['Version 5', `${base}/version-5`],
+  ['Version 6', `${base}/version-6`],
+  ['Version 7', home],
+  ['Version 8', `${base}/version-8`],
+  ['Version 9', `${base}/version-9`],
+  ['Version 10', `${base}/version-10`],
+  ['Version 11', `${base}/version-11`],
+  ['Version 12', `${base}/version-12`],
+  ['Version 13', `${base}/version-13`],
+  ['Version 14', `${base}/version-14`],
+];
+
+const tickerItems = [
+  ['CVS Caremark', 'PBM'],
+  ['Express Scripts', 'PBM'],
+  ['OptumRx', 'PBM'],
+  ['PrimeRx', 'PMS'],
+  ['Pioneer', 'PMS'],
+  ['McKesson', 'WHOLESALER'],
+  ['Kinray', 'WHOLESALER'],
+  ['AmerisourceBergen', 'WHOLESALER'],
+  ['Datascan', 'PMS'],
+  ['DigitalRx', 'PMS'],
+  ['BestRx', 'PMS'],
+  ['Liberty', 'PMS'],
+  ['MedImpact', 'PBM'],
+  ['Prime Therapeutics', 'PBM'],
+];
+
+const stageTabs = [
+  {
+    id: 'reconcile',
+    crumb: 'Workspace / Inventory Reconciliation',
+    badge: 'Live NDC Match',
+    title: 'Connect & reconcile',
+    desc: 'Compare wholesaler purchases against billed claims across every NDC. Surface shortages, pack-size mismatches, and missing invoices automatically.',
+  },
+  {
+    id: 'exposure',
+    crumb: 'Workspace / PBM Exposure',
+    badge: 'Ranked by Payer',
+    title: 'PBM exposure',
+    desc: 'Quantify exact dollar exposure by payer before an audit notice lands in your fax. Focus your team on the discrepancies that matter most.',
+  },
+  {
+    id: 'claims',
+    crumb: 'Workspace / Claim Intelligence',
+    badge: 'BIN & Outlier Scan',
+    title: 'Claim intelligence',
+    desc: 'Search any prescription by BIN, NDC, or date in seconds. Flag early refills, quantity spikes, and aberrant claim patterns early.',
+  },
+  {
+    id: 'defense',
+    crumb: 'Workspace / Specialist Defense',
+    badge: '1-on-1 Audit Desk',
+    title: 'Audit defense',
+    desc: 'Open every audit notice with a dedicated specialist and an organized document vault—wholesaler invoices, signature logs, and hard copies ready.',
+  },
+];
+
+const reconRows = [
+  { drug: 'Apixaban 5 mg', ndc: '00003-0894-21', purchased: '540', billed: '600', delta: '−60', status: 'Review', exposure: '$482.00', payer: 'CVS Caremark' },
+  { drug: 'Atorvastatin 20 mg', ndc: '00071-0156-23', purchased: '1,200', billed: '1,230', delta: '−30', status: 'Review', exposure: '$126.00', payer: 'Express Scripts' },
+  { drug: 'Semaglutide 1 mg pen', ndc: '00169-4132-12', purchased: '22', billed: '24', delta: '−2', status: 'Review', exposure: '$1,640.00', payer: 'OptumRx' },
+  { drug: 'Metformin ER 500 mg', ndc: '68382-0028-01', purchased: '3,000', billed: '3,000', delta: '0', status: 'Matched', exposure: '$0.00', payer: 'Prime Therapeutics' },
+  { drug: 'Lisinopril 20 mg', ndc: '68180-0981-01', purchased: '1,800', billed: '1,800', delta: '0', status: 'Matched', exposure: '$0.00', payer: 'MedImpact' },
+];
+
+const capabilities = [
+  {
+    tag: '01 · INVENTORY',
+    metric: 'NDC-level match',
+    rows: [
+      ['Primary wholesaler', 'Kinray · 1,240 units', 'ok'],
+      ['Secondary invoice', 'TopRx · 180 units', 'ok'],
+      ['Unmatched delta', '−30 units flagged', 'neg'],
+    ],
+    title: 'Inventory reconciliation',
+    desc: 'Automated purchase-versus-billed reconciliation across primary and secondary wholesalers so missing invoices never turn into clawbacks.',
+    href: '#platform',
+  },
+  {
+    tag: '02 · PAYERS',
+    metric: '10+ major PBMs',
+    rows: [
+      ['CVS Caremark', '$4,180 est. exposure', 'neg'],
+      ['Express Scripts', '$2,960 est. exposure', 'neg'],
+      ['OptumRx', '$1,240 est. exposure', ''],
+    ],
+    title: 'PBM exposure reports',
+    desc: 'See exactly where your recoupment risk sits by payer and BIN—giving pharmacy owners a prioritized action list every single month.',
+    href: '#platform',
+  },
+  {
+    tag: '03 · SPECIALISTS',
+    metric: 'Desktop · OnSite · CMS',
+    rows: [
+      ['Audit notice intake', 'Reviewed within 24h', 'ok'],
+      ['Response packet', '14 / 14 Rx verified', 'ok'],
+      ['Dedicated specialist', 'Assigned end-to-end', ''],
+    ],
+    title: 'Dedicated audit specialist',
+    desc: 'Real pharmacy audit experts in your corner from initial request to final submission—for desktop, onsite, CMS, and investigative audits.',
+    href: '#pricing',
+  },
+  {
+    tag: '04 · CLAIMS',
+    metric: 'Instant BIN lookup',
+    rows: [
+      ['Early refill alert', '6 days prior · Review', 'neg'],
+      ['Quantity variance', '90-day vs 30-day', 'neg'],
+      ['BIN 004336 export', 'Ready in 1.2s', 'ok'],
+    ],
+    title: 'Claim & BIN intelligence',
+    desc: 'Pull complete claim histories by drug, date, payer, or BIN in seconds and spot aberrant dispensing patterns before payers flag them.',
+    href: '#platform',
+  },
+  {
+    tag: '05 · VAULT',
+    metric: 'Cloud or Desktop App',
+    rows: [
+      ['Wholesaler invoices', 'Indexed by NDC', 'ok'],
+      ['Signature logs', 'Linked to Rx #', 'ok'],
+      ['Zero-cloud option', 'Local Desktop App', ''],
+    ],
+    title: 'Audit-ready document vault',
+    desc: 'Keep every wholesaler invoice, signature log, and hard copy prescription indexed around your audit workflow—in the cloud or strictly on your PC.',
+    href: `${base}/pricing`,
+  },
+];
+
+const connectionColumns = [
+  [
+    { code: 'PR', name: pmsSystems[0], cat: 'PMS' },
+    { code: 'PI', name: pmsSystems[1], cat: 'PMS' },
+    { code: 'DS', name: pmsSystems[2], cat: 'PMS' },
+    { code: 'DR', name: pmsSystems[3], cat: 'PMS' },
+    { code: 'BR', name: pmsSystems[4], cat: 'PMS' },
+    { code: 'LB', name: pmsSystems[5], cat: 'PMS' },
+    { code: 'DA', name: 'Desktop Audits', cat: 'Audit Defense' },
+    { code: 'OS', name: 'OnSite Audits', cat: 'Audit Defense' },
+  ],
+  [
+    { code: 'CV', name: payers[0], cat: 'PBM' },
+    { code: 'ES', name: payers[1], cat: 'PBM' },
+    { code: 'OR', name: payers[2], cat: 'PBM' },
+    { code: 'PT', name: payers[3], cat: 'PBM' },
+    { code: 'MI', name: payers[4], cat: 'PBM' },
+    { code: 'NV', name: payers[5], cat: 'PBM' },
+    { code: 'MD', name: payers[7], cat: 'Government' },
+    { code: 'MC', name: payers[8], cat: 'CMS / Part B' },
+  ],
+  [
+    { code: 'MK', name: wholesalers[1], cat: 'Wholesaler' },
+    { code: 'KR', name: wholesalers[0], cat: 'Wholesaler' },
+    { code: 'AB', name: wholesalers[2], cat: 'Wholesaler' },
+    { code: 'RV', name: wholesalers[3], cat: 'Wholesaler' },
+    { code: 'TR', name: wholesalers[4], cat: 'Wholesaler' },
+    { code: 'AH', name: wholesalers[5], cat: 'Wholesaler' },
+    { code: 'KS', name: wholesalers[10], cat: 'Wholesaler' },
+    { code: 'PC', name: 'Local Desktop App', cat: 'Zero Cloud' },
+  ],
+];
+
+const quoteBadges = [
+  { org: 'NY State Pharmacy Group', stat: '12', sub: 'Pharmacy locations monitored from a single audit dashboard.' },
+  { org: 'Brooklyn Pharmacy', stat: '$50M+', sub: 'In PBM audit recoupments saved across BatchRx pharmacies.' },
+  { org: 'Queens Pharmacy', stat: '13.5k+', sub: 'Audit reports generated and defended with invoice proof.' },
+  { org: 'Manhattan Pharmacy', stat: '50', sub: 'States served with dedicated one-on-one audit specialists.' },
+];
+
+const playbooks = [
+  {
+    cat: 'AUDIT PLAYBOOK',
+    title: 'How to close NDC invoice shortages before a CVS Caremark or OptumRx desktop audit arrives',
+    author: 'BatchRx Audit Desk',
+    date: 'Updated 2026',
+    href: '#platform',
+  },
+  {
+    cat: 'MULTI-STORE OPS',
+    title: 'Overseeing 10+ independent pharmacy locations from one reconciliation and exposure view',
+    author: 'BatchRx Team',
+    date: 'Guide · 6 min read',
+    href: '#testimonials',
+  },
+  {
+    cat: 'DATA SECURITY',
+    title: 'Cloud workspace vs. Zero-Cloud Desktop App: choosing the right compliance setup for your store',
+    author: 'BatchRx Security',
+    date: 'Compare plans',
+    href: `${base}/pricing`,
+  },
+];
+
+const faqs = [
+  [
+    'What does BatchRx help my pharmacy do?',
+    'BatchRx compares wholesaler purchases with billed claims at the NDC level, surfaces exposure by PBM, organizes invoices and signature logs, and pairs you with a dedicated audit specialist for desktop, onsite, CMS, and investigative audits.',
+  ],
+  [
+    'Will it work with my current pharmacy management system?',
+    `Yes. BatchRx supports major pharmacy systems including ${pmsSystems.join(', ')}, alongside primary and secondary wholesalers like ${wholesalers.slice(0, 6).join(', ')} and more.`,
+  ],
+  [
+    'What happens when an audit letter arrives?',
+    'On the Platform + Specialist ($350/mo) and Desktop App ($450/mo) plans, a dedicated specialist works one-on-one with your team to review the audit notice, assemble wholesaler proof and signature logs, and submit a complete response on time.',
+  ],
+  [
+    'Can I manage more than one pharmacy location?',
+    'Yes. Multi-store owners oversee reconciliation health, PBM exposure, and active audit timelines across every pharmacy location from one unified screen.',
+  ],
+  [
+    'Does my pharmacy data have to live in the cloud?',
+    'No. Alongside our secure cloud platform, our $450/month Desktop App installs directly on your own pharmacy computer with zero patient or claim data stored in the cloud.',
+  ],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx — The Pharmacy Audit &amp; Reconciliation Platform</title>
+    <meta
+      name="description"
+      content="BatchRx lets independent pharmacies reconcile wholesaler purchases, quantify PBM exposure, and defend every audit with a dedicated specialist."
+    />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#1d5043" />
+    <meta property="og:title" content="BatchRx — The Pharmacy Audit & Reconciliation Platform" />
+    <meta property="og:description" content="Continuous wholesaler reconciliation and dedicated one-on-one PBM audit defense for independent pharmacies." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Fixed Announcement Bar + Floating Black Navbar (Pylon style) -->
+    <div class="pyl-header-shell">
+      <div class="pyl-banner" data-banner role="region" aria-label="Announcement">
+        <span class="pyl-banner-copy">Independent pharmacy audit defense — $50M+ in recoupments saved across 50 states</span>
+        <a class="pyl-banner-cta" href="#pricing">Compare plans</a>
+        <button type="button" class="pyl-banner-close" data-banner-close aria-label="Dismiss announcement">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M3 3l8 8M11 3l-8 8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="pyl-nav-wrap">
+        <header class="pyl-nav">
+          <a class="pyl-brand" href={home} aria-label="BatchRx home">
+            <span class="pyl-brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 28 24" fill="currentColor"><path d={LOGO_PATH} /></svg>
+            </span>
+            <span>batchrx</span>
+          </a>
+
+          <nav class="pyl-nav-links" aria-label="Primary navigation">
+            <details class="pyl-nav-drop">
+              <summary>
+                Platform
+                <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </summary>
+              <div class="pyl-drop-panel wide">
+                <a class="pyl-drop-item" href="#platform" data-jump-tab="reconcile">
+                  <b>Inventory reconciliation</b>
+                  <span>Purchased vs. billed for every NDC across wholesalers.</span>
+                </a>
+                <a class="pyl-drop-item" href="#platform" data-jump-tab="exposure">
+                  <b>PBM exposure reports</b>
+                  <span>Shortage risk quantified and ranked by payer.</span>
+                </a>
+                <a class="pyl-drop-item" href="#platform" data-jump-tab="claims">
+                  <b>Claim &amp; BIN intelligence</b>
+                  <span>Instant claim search and aberrant refill detection.</span>
+                </a>
+                <a class="pyl-drop-item" href="#platform" data-jump-tab="defense">
+                  <b>Audit defense &amp; vault</b>
+                  <span>Invoices, signature logs, and a dedicated specialist.</span>
+                </a>
+              </div>
+            </details>
+
+            <a class="pyl-nav-link" href="#capabilities">Audit support</a>
+            <a class="pyl-nav-link" href="#integrations">Integrations</a>
+            <a class="pyl-nav-link" href="#testimonials">Customers</a>
+            <a class="pyl-nav-link" href="#pricing">Pricing</a>
+            <a class="pyl-nav-link" href="#faq">FAQ</a>
+
+            <details class="pyl-nav-drop">
+              <summary>
+                Versions
+                <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </summary>
+              <div class="pyl-drop-panel versions">
+                {versions.map(([label, href]) => (
+                  <a class="pyl-drop-item" href={href} aria-current={href === home ? 'page' : undefined}>
+                    <b>
+                      {label}
+                      {href === home && <i class="pyl-drop-dot" aria-hidden="true" />}
+                    </b>
+                  </a>
+                ))}
+              </div>
+            </details>
+          </nav>
+
+          <div class="pyl-nav-actions">
+            <a class="pyl-signin" href={site.loginUrl}>Sign in</a>
+            <a class="pyl-btn pyl-btn-nav" href={site.registerUrl}>Book a demo</a>
+            <button type="button" class="pyl-menu-btn" data-mobile-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M2.5 5h13M2.5 9h13M2.5 13h13" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <nav class="pyl-mobile-drawer" id="mobile-menu" aria-label="Mobile navigation" hidden>
+          <div class="pyl-mobile-links">
+            <a href="#platform">Platform</a>
+            <a href="#capabilities">Audit support</a>
+            <a href="#integrations">Integrations</a>
+            <a href="#testimonials">Customers</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#faq">FAQ</a>
+            <details>
+              <summary>
+                Design versions
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </summary>
+              <div class="pyl-mobile-sub">
+                {versions.map(([label, href]) => (
+                  <a href={href} aria-current={href === home ? 'page' : undefined}>{label}</a>
+                ))}
+              </div>
+            </details>
+          </div>
+          <div class="pyl-mobile-ctas">
+            <a class="pyl-btn" style="border-color:rgba(255,255,255,.35)" href={site.loginUrl}>Sign in</a>
+            <a class="pyl-btn pyl-btn-nav" href={site.registerUrl}>Book a demo</a>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <main id="main">
+      <!-- SECTION 1: BatchRx Green Lightspeed Hero -->
+      <section class="pyl-hero">
+        <div class="pyl-hero-bg" aria-hidden="true">
+          <canvas class="pyl-hero-canvas" data-hero-canvas></canvas>
+          <div class="pyl-hero-streaks"></div>
+          <div class="pyl-hero-fade"></div>
+        </div>
+
+        <div class="pyl-container pyl-hero-inner">
+          <div class="pyl-hero-left">
+            <div class="pyl-eyebrow pyl-hero-eyebrow">The Pharmacy Audit Defense Platform</div>
+            <h1 class="pyl-display">The new way to run pharmacy audits.</h1>
+          </div>
+
+          <div class="pyl-hero-right">
+            <p class="pyl-h4 pyl-hero-lead">
+              BatchRx unites continuous wholesaler reconciliation with a dedicated audit specialist—catching shortages, organizing proof, and defending every PBM claim.
+            </p>
+
+            <form class="pyl-email-form" data-demo-form>
+              <label class="sr-only" for="hero-email">Work email</label>
+              <input
+                class="pyl-email-input"
+                id="hero-email"
+                name="email"
+                type="email"
+                required
+                placeholder="What's your pharmacy email?"
+              />
+              <button class="pyl-email-submit" type="submit">Book a demo</button>
+              <div class="pyl-form-msg" data-form-msg hidden role="status" aria-live="polite"></div>
+            </form>
+
+            <div class="pyl-hero-meta">
+              <span>$50M+ Saved</span>
+              <span>13,500+ Audits</span>
+              <span>400+ Pharmacies</span>
+              <span>Zero-Cloud Option</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Logo Ticker -->
+      <section class="pyl-logos" aria-label="Supported pharmacy systems, payers, and wholesalers">
+        <div class="pyl-container pyl-logos-inner">
+          <p class="pyl-body-l pyl-logos-label">
+            Trusted by <strong>400+ independent pharmacies</strong> across 50 states—built for the systems you already run
+          </p>
+          <div class="pyl-ticker-box">
+            <div class="pyl-ticker-track">
+              {[0, 1].map((copy) => (
+                <div class="pyl-ticker-group" aria-hidden={copy === 1 ? 'true' : undefined}>
+                  {tickerItems.map(([name, tag]) => (
+                    <span class="pyl-logo-item">
+                      <span class="pyl-logo-word">{name}</span>
+                      <span class="pyl-logo-tag">{tag}</span>
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: 4-Tab Interactive Product Showcase (Pylon Stage + Top-Border Tabs) -->
+      <section class="pyl-stage-section" id="platform">
+        <div class="pyl-container">
+          <div class="pyl-stage-frame">
+            <div class="pyl-app-window">
+              <div class="pyl-app-chrome">
+                <div class="pyl-app-chrome-left">
+                  <span class="pyl-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="pyl-crumb" data-stage-crumb>Workspace / <strong>Inventory Reconciliation</strong></span>
+                </div>
+                <span class="pyl-live-pill" data-stage-badge>Live NDC Match</span>
+              </div>
+
+              <!-- Pane 1: Reconcile -->
+              <div class="pyl-pane" id="pane-reconcile" role="tabpanel" aria-labelledby="tab-reconcile" data-stage-pane="reconcile">
+                <div class="pyl-kpi-row">
+                  <div class="pyl-kpi">
+                    <span>NDCs audited</span>
+                    <strong>5</strong>
+                  </div>
+                  <div class="pyl-kpi is-alert">
+                    <span>Est. PBM exposure</span>
+                    <strong>$2,248</strong>
+                  </div>
+                  <div class="pyl-kpi">
+                    <span>Shortages flagged</span>
+                    <strong>3</strong>
+                  </div>
+                  <div class="pyl-kpi is-brand">
+                    <span>Wholesalers synced</span>
+                    <strong>Kinray + TopRx</strong>
+                  </div>
+                </div>
+
+                <div class="pyl-toolbar">
+                  <label class="pyl-search">
+                    <span class="sr-only">Filter sample medications or NDC</span>
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <circle cx="7" cy="7" r="4.8" /><path d="m10.8 10.8 3.2 3.2" stroke-linecap="round" />
+                    </svg>
+                    <input type="search" placeholder="Search medication, NDC, or payer..." data-recon-search />
+                  </label>
+                  <div class="pyl-tool-right">
+                    <button type="button" class="pyl-filter-chip" data-shortages-only aria-pressed="false">Shortages only</button>
+                    <button type="button" class="pyl-btn pyl-btn-blueprint" data-export-csv>Export CSV</button>
+                  </div>
+                </div>
+
+                <div class="pyl-table-wrap">
+                  <table class="pyl-table">
+                    <thead>
+                      <tr>
+                        <th>Medication / NDC</th>
+                        <th>Payer</th>
+                        <th>Purchased</th>
+                        <th>Billed</th>
+                        <th>Delta</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {reconRows.map((r) => (
+                        <tr
+                          data-recon-row
+                          data-search-text={`${r.drug} ${r.ndc} ${r.payer}`.toLowerCase()}
+                          data-is-short={r.status === 'Review' ? 'true' : 'false'}
+                        >
+                          <td class="pyl-drug">
+                            <b>{r.drug}</b>
+                            <small>{r.ndc}</small>
+                          </td>
+                          <td>{r.payer}</td>
+                          <td>{r.purchased}</td>
+                          <td>{r.billed}</td>
+                          <td class={r.status === 'Review' ? 'pyl-delta-neg' : 'pyl-delta-ok'}>{r.delta}</td>
+                          <td>
+                            {r.status === 'Review' ? (
+                              <button
+                                type="button"
+                                class="pyl-status is-review"
+                                data-open-review
+                                data-drug={r.drug}
+                                data-ndc={r.ndc}
+                                data-payer={r.payer}
+                                data-purchased={r.purchased}
+                                data-billed={r.billed}
+                                data-delta={r.delta}
+                                data-exposure={r.exposure}
+                              >
+                                Review ↗
+                              </button>
+                            ) : (
+                              <span class="pyl-status is-matched">✓ Matched</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="pyl-pane-foot">
+                  <span data-recon-count>Showing 5 sample medications</span>
+                  <span>Illustrative data · Click any Review flag to inspect</span>
+                </div>
+              </div>
+
+              <!-- Pane 2: PBM Exposure -->
+              <div class="pyl-pane" id="pane-exposure" role="tabpanel" aria-labelledby="tab-exposure" data-stage-pane="exposure" hidden>
+                <div class="pyl-split-pane">
+                  <div class="pyl-subpanel">
+                    <div class="pyl-overline">Potential exposure by PBM · Last 90 days</div>
+                    {[
+                      [payers[0], '$4,180.00', 100, false],
+                      [payers[1], '$2,960.00', 71, false],
+                      [payers[2], '$1,640.00', 39, false],
+                      [payers[3], '$410.00', 10, true],
+                      [payers[4], '$0.00', 0, true],
+                    ].map(([name, amt, pct, muted]) => (
+                      <div class="pyl-bar-row">
+                        <div class="pyl-bar-head">
+                          <b>{name}</b>
+                          <span>{amt}</span>
+                        </div>
+                        <div class="pyl-bar-track">
+                          <div class={`pyl-bar-fill ${muted ? 'is-muted' : ''}`} style={`width:${pct}%`} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div class="pyl-subpanel is-tinted">
+                    <div class="pyl-overline">Recommended action</div>
+                    <h3 class="pyl-h4" style="color:var(--black)">Prioritize 3 secondary wholesaler invoices</h3>
+                    <p class="pyl-body-s" style="color:var(--n-600)">
+                      82% of current quarter exposure traces to three NDCs missing secondary wholesaler transfers from TopRx and KeySource. Attaching those invoices clears $7,140 in potential recoupment.
+                    </p>
+                    <div class="pyl-specialist-note" style="margin-top:auto">
+                      <span class="pyl-overline">Specialist status</span>
+                      <p>Your dedicated specialist automatically reviews high-exposure PBMs each cycle before an audit letter arrives.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="pyl-pane-foot">
+                  <span>10+ PBM plans supported</span>
+                  <span>Illustrative exposure report</span>
+                </div>
+              </div>
+
+              <!-- Pane 3: Claim Intelligence -->
+              <div class="pyl-pane" id="pane-claims" role="tabpanel" aria-labelledby="tab-claims" data-stage-pane="claims" hidden>
+                <div class="pyl-kpi-row">
+                  <div class="pyl-kpi"><span>Claims scanned</span><strong>14,820</strong></div>
+                  <div class="pyl-kpi is-alert"><span>Outliers flagged</span><strong>3</strong></div>
+                  <div class="pyl-kpi"><span>Avg BIN lookup</span><strong>&lt; 1.2s</strong></div>
+                  <div class="pyl-kpi is-brand"><span>Audit risk score</span><strong>Low</strong></div>
+                </div>
+                <div class="pyl-flag-list">
+                  <div class="pyl-flag-item">
+                    <div>
+                      <b>Refill interval outlier · Atorvastatin 20 mg</b>
+                      <p>BIN 004336 · Refill dispensed 6 days ahead of expected 30-day schedule. Confirm prescriber dose change note.</p>
+                    </div>
+                    <span class="pyl-status is-review">Review</span>
+                  </div>
+                  <div class="pyl-flag-item">
+                    <div>
+                      <b>Quantity variance · Apixaban 5 mg (60 ct)</b>
+                      <p>BIN 610014 · Billed quantity exceeds primary wholesaler purchase log by 60 units. Match secondary invoice.</p>
+                    </div>
+                    <span class="pyl-status is-review">Review</span>
+                  </div>
+                  <div class="pyl-flag-item">
+                    <div>
+                      <b>Signature log verified · Semaglutide 1 mg pen</b>
+                      <p>BIN 610011 · Delivery signature and prescriber hard copy indexed and linked to claim #88412.</p>
+                    </div>
+                    <span class="pyl-status is-matched">✓ Ready</span>
+                  </div>
+                </div>
+                <div class="pyl-pane-foot">
+                  <span>Search by BIN, NDC, prescriber, or date range</span>
+                  <span>Illustrative claim intelligence view</span>
+                </div>
+              </div>
+
+              <!-- Pane 4: Audit Defense -->
+              <div class="pyl-pane" id="pane-defense" role="tabpanel" aria-labelledby="tab-defense" data-stage-pane="defense" hidden>
+                <div class="pyl-split-pane">
+                  <div class="pyl-subpanel">
+                    <div class="pyl-overline">Active Desktop Audit · Packet 94% complete</div>
+                    <div class="pyl-checklist">
+                      {[
+                        ['Wholesaler purchase invoices', 'Kinray, McKesson, AmerisourceBergen · 14 NDCs', 'Attached', true],
+                        ['Patient signature logs', '14 / 14 audited prescriptions verified', 'Attached', true],
+                        ['Prescription hard copies', 'Indexed by BIN and fill date', 'Attached', true],
+                        ['Specialist response cover letter', 'Final QA before PBM portal submission', 'In review', false],
+                      ].map(([name, sub, state, done]) => (
+                        <div class="pyl-check-row">
+                          <div>
+                            <b>{name}</b>
+                            <small>{sub}</small>
+                          </div>
+                          <span class={`pyl-status ${done ? 'is-matched' : 'is-review'}`}>{done ? '✓ ' : ''}{state}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div class="pyl-specialist-note">
+                    <span class="pyl-overline">Dedicated Audit Specialist</span>
+                    <h3 class="pyl-h4" style="color:var(--white)">One person on your side, from notice to closure.</h3>
+                    <p>
+                      “We’ve matched all 14 billed claims against your Kinray and secondary TopRx invoices and compiled the signature logs. Ready for your sign-off ahead of Friday’s PBM deadline.”
+                    </p>
+                    <p style="font-family:var(--mono);font-size:12px;color:var(--blueprint-2);margin-top:auto">
+                      SUPPORTS: DESKTOP · ONSITE · CMS · INVESTIGATIVE
+                    </p>
+                  </div>
+                </div>
+                <div class="pyl-pane-foot">
+                  <span>All supporting records stored audit-ready</span>
+                  <span>Cloud or Zero-Cloud Desktop App</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Signature Pylon 4-column Tab Menu beneath Stage -->
+          <div class="pyl-tabs-menu" role="tablist" aria-label="Explore the BatchRx workflow">
+            {stageTabs.map((t, i) => (
+              <button
+                type="button"
+                class="pyl-tab-btn"
+                id={`tab-${t.id}`}
+                role="tab"
+                aria-selected={i === 0 ? 'true' : 'false'}
+                aria-controls={`pane-${t.id}`}
+                tabindex={i === 0 ? 0 : -1}
+                data-stage-tab={t.id}
+                data-crumb={t.crumb}
+                data-badge={t.badge}
+              >
+                <span class="pyl-tab-title">{t.title}</span>
+                <span class="pyl-tab-desc">{t.desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: Endless Capability Slider (Pylon .links-block inversion on hover) -->
+      <section class="pyl-slider-section" id="capabilities">
+        <div class="pyl-container">
+          <div class="pyl-head">
+            <div class="pyl-head-copy">
+              <h2 class="pyl-h2">Stop scrambling for invoices.<br />Start preventing recoupments.</h2>
+              <p class="pyl-body">
+                BatchRx checks your purchases against billed claims before an auditor ever does—while pairing your pharmacy with a dedicated specialist when a letter lands.
+              </p>
+            </div>
+            <div class="pyl-slider-controls">
+              <button type="button" class="pyl-arrow-btn" data-slider-prev aria-label="Previous capability">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10.5 3.5 6 8l4.5 4.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+              <button type="button" class="pyl-arrow-btn" data-slider-next aria-label="Next capability">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5.5 3.5 10 8l-4.5 4.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="pyl-slider-track" data-slider-track>
+            {capabilities.map((card) => (
+              <a class="pyl-cap-card" href={card.href}>
+                <div class="pyl-cap-art" aria-hidden="true">
+                  <div class="pyl-art-tag">
+                    <span>{card.tag}</span>
+                    <span>{card.metric}</span>
+                  </div>
+                  <div class="pyl-art-mini">
+                    {card.rows.map(([k, v, tone]) => (
+                      <div class="pyl-art-row">
+                        <span>{k}</span>
+                        <code class={tone}>{v}</code>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div class="pyl-cap-btm">
+                  <h3 class="pyl-h4">{card.title}</h3>
+                  <p>{card.desc}</p>
+                  <span class="pyl-diag-arrow" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 13.5 13.5 4.5M6.5 4.5h7v7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: 3-Column Dashed Integrations Matrix (Pylon .connections) -->
+      <section class="pyl-section less-top" id="integrations">
+        <div class="pyl-container">
+          <div class="pyl-head">
+            <div class="pyl-head-copy">
+              <h2 class="pyl-h2">Turn raw pharmacy exports into audit-ready defense.</h2>
+              <p class="pyl-body">
+                Connect exports from your pharmacy management system, primary and secondary wholesalers, and every major PBM—then surface every discrepancy in one workspace.
+              </p>
+            </div>
+            <div>
+              <a class="pyl-btn" href={site.registerUrl}>Book a demo</a>
+            </div>
+          </div>
+
+          <div class="pyl-connections-grid">
+            {connectionColumns.map((col) => (
+              <div class="pyl-conn-col">
+                {col.map((item) => (
+                  <a class="pyl-conn-row" href={site.registerUrl}>
+                    <span class="pyl-conn-icon" aria-hidden="true">{item.code}</span>
+                    <span class="pyl-conn-txt">
+                      <span class="pyl-conn-name">{item.name}</span>
+                      <span class="pyl-conn-cat">{item.cat}</span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: Luminous Radial-Ray Testimonial Card (Pylon .section.quote) -->
+      <section class="pyl-quote-section" id="testimonials" aria-label="Customer testimonials">
+        <div class="pyl-container">
+          <div class="pyl-quote-card">
+            <div class="pyl-quote-top">
+              <div class="pyl-quote-org" data-quote-org>{quoteBadges[0].org}</div>
+              <div class="pyl-quote-switcher" role="tablist" aria-label="Pharmacy owner testimonials">
+                {testimonials.map((t, i) => (
+                  <button
+                    type="button"
+                    class="pyl-quote-pill"
+                    role="tab"
+                    aria-selected={i === 0 ? 'true' : 'false'}
+                    data-quote-tab={String(i)}
+                  >
+                    {t.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div class="pyl-quote-body">
+              {testimonials.map((t, i) => (
+                <div class="pyl-quote-grid" data-quote-panel={String(i)} hidden={i !== 0}>
+                  <div>
+                    <blockquote class="pyl-quote-text">“{t.quote}”</blockquote>
+                    <div class="pyl-quote-author">
+                      <b>{t.name}</b>
+                      <span>{t.place}</span>
+                    </div>
+                  </div>
+                  <div class="pyl-quote-badge">
+                    <span class="pyl-overline">Verified Pharmacy</span>
+                    <div>
+                      <div class="pyl-quote-stat">{quoteBadges[i].stat}</div>
+                      <p class="pyl-quote-stat-sub">{quoteBadges[i].sub}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: Transparent Pricing (Pylon hairline grid-3) -->
+      <section class="pyl-section" id="pricing">
+        <div class="pyl-container">
+          <div class="pyl-head">
+            <div class="pyl-head-copy">
+              <h2 class="pyl-h2">Simple plans built for independent pharmacies.</h2>
+              <p class="pyl-body">
+                Start with the full reconciliation platform, add a dedicated specialist for every audit, or run completely offline with our zero-cloud Desktop App.
+              </p>
+            </div>
+            <div>
+              <a class="pyl-btn pyl-btn-ghost" href={`${base}/pricing`}>Compare all plans</a>
+            </div>
+          </div>
+
+          <div class="pyl-grid-3">
+            {plans.map((plan) => (
+              <article class={`pyl-plan-card ${plan.featured ? 'is-featured' : ''}`}>
+                <div class="pyl-plan-top">
+                  <span class="pyl-overline">{plan.name}</span>
+                  {plan.featured && <span class="pyl-plan-badge">Most Popular</span>}
+                </div>
+                <div class="pyl-plan-price">
+                  <strong>${plan.price}</strong>
+                  <span>/ pharmacy / month</span>
+                </div>
+                <p class="pyl-body-s" style="color:var(--n-600)">{plan.line}</p>
+                <ul class="pyl-plan-points">
+                  {plan.points.map((pt) => (
+                    <li>
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3.2 8.4 6.4 11.6 12.8 4.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+                <a class={`pyl-btn ${plan.featured ? '' : 'pyl-btn-ghost'}`} href={site.registerUrl}>
+                  Get started
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: Latest Guides & Playbooks + Hairline FAQ -->
+      <section class="pyl-section less-top" id="faq">
+        <div class="pyl-container">
+          <div class="pyl-head">
+            <div class="pyl-head-copy">
+              <h2 class="pyl-h2">The latest from BatchRx</h2>
+              <p class="pyl-body">
+                Playbooks, compliance workflows, and practical guidance from the specialists defending independent pharmacies every day.
+              </p>
+            </div>
+            <div>
+              <a class="pyl-btn" href={site.registerUrl}>Talk to a specialist</a>
+            </div>
+          </div>
+
+          <div class="pyl-grid-3">
+            {playbooks.map((item) => (
+              <a class="pyl-blog-card" href={item.href}>
+                <span class="pyl-blog-cat">{item.cat}</span>
+                <h3 class="pyl-blog-title">{item.title}</h3>
+                <div class="pyl-blog-meta">
+                  <span class="pyl-blog-dot" aria-hidden="true">
+                    <svg width="12" height="12" viewBox="0 0 28 24" fill="currentColor"><path d={LOGO_PATH} /></svg>
+                  </span>
+                  <span>{item.author}</span>
+                  <span>·</span>
+                  <span>{item.date}</span>
+                </div>
+                <span class="pyl-diag-arrow" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 13.5 13.5 4.5M6.5 4.5h7v7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </span>
+              </a>
+            ))}
+          </div>
+
+          <div class="pyl-faq-wrap">
+            <div>
+              <span class="pyl-overline">Questions &amp; Answers</span>
+              <h2 class="pyl-h2" style="margin-top:12px">Straight answers before your next audit.</h2>
+              <p class="pyl-body" style="margin-top:14px">
+                Have a multi-store setup or specific wholesaler export question? Book a quick walkthrough with our team.
+              </p>
+            </div>
+            <div class="pyl-faq-list">
+              {faqs.map(([q, a]) => (
+                <details class="pyl-faq-item">
+                  <summary>
+                    <span>{q}</span>
+                    <svg class="pyl-faq-plus" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <path d="M10 4v12M4 10h12" stroke-linecap="round" />
+                    </svg>
+                  </summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 9: Conical BatchRx Green Closing CTA (pylon-wallpaper) -->
+      <section class="pyl-cta" id="demo">
+        <div class="pyl-cta-inner">
+          <h2 class="pyl-display">Stay Audit-Ready.</h2>
+          <p class="pyl-body-l pyl-cta-sub">
+            Reconcile every wholesaler invoice, quantify PBM exposure, and put a dedicated audit specialist in your corner.
+          </p>
+          <form class="pyl-email-form" data-demo-form>
+            <label class="sr-only" for="cta-email">Work email</label>
+            <input
+              class="pyl-email-input"
+              id="cta-email"
+              name="email"
+              type="email"
+              required
+              placeholder="What's your pharmacy email?"
+            />
+            <button class="pyl-email-submit" type="submit">Book a demo</button>
+            <div class="pyl-form-msg" data-form-msg hidden role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- SECTION 10: Pure Black 5-Column Architectural Footer -->
+    <footer class="pyl-footer">
+      <div class="pyl-container">
+        <div class="pyl-footer-grid">
+          <div>
+            <a class="pyl-brand" href={home} aria-label="BatchRx home">
+              <span class="pyl-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 28 24" fill="currentColor"><path d={LOGO_PATH} /></svg>
+              </span>
+              <span>batchrx</span>
+            </a>
+          </div>
+
+          <div class="pyl-h3 pyl-footer-tagline">
+            The Pharmacy Audit<br />Defense Platform
+          </div>
+
+          <div class="pyl-footer-col">
+            <div>
+              <div class="pyl-footer-group-title">Platform</div>
+              <div class="pyl-footer-links">
+                <a href="#platform" data-jump-tab="reconcile">Inventory reconciliation</a>
+                <a href="#platform" data-jump-tab="exposure">PBM exposure reports</a>
+                <a href="#platform" data-jump-tab="claims">Claim &amp; BIN search</a>
+                <a href="#platform" data-jump-tab="defense">Document vault</a>
+              </div>
+            </div>
+            <div>
+              <div class="pyl-footer-group-title">Audit Support</div>
+              <div class="pyl-footer-links">
+                <a href="#capabilities">Desktop audits</a>
+                <a href="#capabilities">OnSite audits</a>
+                <a href="#capabilities">CMS audits</a>
+                <a href="#capabilities">Investigative audits</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="pyl-footer-col">
+            <div>
+              <div class="pyl-footer-group-title">Resources</div>
+              <div class="pyl-footer-links">
+                <a href="#integrations">Supported PMS &amp; PBMs</a>
+                <a href="#testimonials">Customer stories</a>
+                <a href={`${base}/pricing`}>Pricing &amp; plans</a>
+                <a href="#faq">FAQ</a>
+              </div>
+            </div>
+            <div>
+              <div class="pyl-footer-group-title">Account</div>
+              <div class="pyl-footer-links">
+                <a href={site.loginUrl}>Sign in</a>
+                <a href={site.registerUrl}>Book a demo</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="pyl-footer-col">
+            <div>
+              <div class="pyl-footer-group-title">Design Versions</div>
+              <div class="pyl-footer-links">
+                {versions.map(([label, href]) => (
+                  <a href={href} aria-current={href === home ? 'page' : undefined}>{label}</a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pyl-footer-bottom">
+          <span>© {year} BatchRx. Built for independent pharmacies.</span>
+          <div class="pyl-footer-legal">
+            <a href={`${site.appUrl}/privacy-policy`}>Privacy Policy</a>
+            <a href={`${site.appUrl}/terms-of-service`}>Terms of Service</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Discrepancy Review Dialog -->
+    <dialog class="pyl-dialog" data-review-dialog aria-labelledby="dlg-title">
+      <div class="pyl-dialog-top">
+        <span class="pyl-overline" data-dlg-payer>Sample Discrepancy</span>
+        <button type="button" class="pyl-dialog-close" data-dlg-close aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3l8 8M11 3l-8 8" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <h3 class="pyl-h3" id="dlg-title" data-dlg-drug></h3>
+      <p class="pyl-body-s" style="font-family:var(--mono);color:var(--n-600);margin-top:4px" data-dlg-ndc></p>
+      <div class="pyl-dialog-nums">
+        <div><span>Purchased</span><b data-dlg-purchased></b></div>
+        <div><span>Billed</span><b data-dlg-billed></b></div>
+        <div><span>Delta</span><b data-dlg-delta style="color:var(--red)"></b></div>
+      </div>
+      <div class="pyl-dialog-exp">
+        <span>Illustrative PBM exposure</span>
+        <b data-dlg-exposure></b>
+      </div>
+      <p class="pyl-body-s" style="color:var(--n-600);margin-bottom:18px">
+        Verify secondary wholesaler transfers, pack-size conversions, and claim reversals before an audit request arrives.
+      </p>
+      <button type="button" class="pyl-btn" style="width:100%" data-dlg-done>Back to workspace</button>
+    </dialog>
+
+    <div class="pyl-toast" role="status" aria-live="polite" data-toast hidden></div>
+
+    <script define:vars={{ registerUrl: site.registerUrl, quoteOrgs: quoteBadges.map((q) => q.org) }}>
+      // 1. Dismissible announcement bar
+      const banner = document.querySelector('[data-banner]');
+      const bannerClose = document.querySelector('[data-banner-close]');
+      bannerClose?.addEventListener('click', () => {
+        if (banner) banner.hidden = true;
+      });
+
+      // 2. Mobile menu & desktop dropdowns
+      const mobileBtn = document.querySelector('[data-mobile-toggle]');
+      const mobileDrawer = document.getElementById('mobile-menu');
+      const closeMobile = () => {
+        if (!mobileDrawer || !mobileBtn) return;
+        mobileDrawer.hidden = true;
+        mobileBtn.setAttribute('aria-expanded', 'false');
+      };
+      mobileBtn?.addEventListener('click', () => {
+        if (!mobileDrawer) return;
+        const open = mobileDrawer.hidden;
+        mobileDrawer.hidden = !open;
+        mobileBtn.setAttribute('aria-expanded', String(open));
+      });
+      mobileDrawer?.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMobile));
+
+      const drops = [...document.querySelectorAll('.pyl-nav-drop')];
+      document.addEventListener('click', (e) => {
+        drops.forEach((d) => {
+          if (!d.contains(e.target)) d.open = false;
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeMobile();
+          drops.forEach((d) => (d.open = false));
+        }
+      });
+
+      // 3. Subtle horizontal lightspeed streak canvas in hero
+      const canvas = document.querySelector('[data-hero-canvas]');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (canvas instanceof HTMLCanvasElement && !prefersReduced) {
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          let w = 0;
+          let h = 0;
+          const streaks = Array.from({ length: 34 }, (_, i) => ({
+            y: (i / 34) * 0.78 + 0.04,
+            x: Math.random(),
+            len: 0.18 + Math.random() * 0.45,
+            speed: 0.0005 + Math.random() * 0.0014,
+            thickness: 1 + Math.random() * 6,
+            alpha: 0.08 + Math.random() * 0.28,
+            white: i % 3 === 0,
+          }));
+          const resize = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = canvas.clientWidth;
+            h = canvas.clientHeight;
+            canvas.width = Math.max(1, Math.floor(w * dpr));
+            canvas.height = Math.max(1, Math.floor(h * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+          resize();
+          window.addEventListener('resize', resize, { passive: true });
+          const tick = () => {
+            ctx.clearRect(0, 0, w, h);
+            for (const s of streaks) {
+              s.x += s.speed;
+              if (s.x > 1.2) s.x = -s.len - 0.1;
+              const x0 = s.x * w;
+              const x1 = x0 + s.len * w;
+              const y = s.y * h;
+              const grad = ctx.createLinearGradient(x0, y, x1, y);
+              const rgb = s.white ? '255,255,255' : '175,235,205';
+              grad.addColorStop(0, `rgba(${rgb},0)`);
+              grad.addColorStop(0.55, `rgba(${rgb},${s.alpha})`);
+              grad.addColorStop(1, `rgba(${rgb},0)`);
+              ctx.fillStyle = grad;
+              ctx.fillRect(x0, y, x1 - x0, s.thickness);
+            }
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+      }
+
+      // 4. Inline Pylon email capture forms
+      document.querySelectorAll('[data-demo-form]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = form.querySelector('input[type="email"]');
+          const msg = form.querySelector('[data-form-msg]');
+          if (!input || !msg) return;
+          const email = input.value.trim();
+          if (!email) return;
+          msg.innerHTML = `Got it — we've reserved a walkthrough slot for <strong>${email.replace(/[<>&"]/g, '')}</strong>. <a href="${registerUrl}">Continue to BatchRx setup →</a>`;
+          msg.hidden = false;
+          input.value = '';
+        });
+      });
+
+      // 5. Interactive 4-Tab Product Stage
+      const stageTabs = [...document.querySelectorAll('[data-stage-tab]')];
+      const stagePanes = [...document.querySelectorAll('[data-stage-pane]')];
+      const stageCrumb = document.querySelector('[data-stage-crumb]');
+      const stageBadge = document.querySelector('[data-stage-badge]');
+
+      const activateStage = (id, focusTab = false) => {
+        stageTabs.forEach((tab) => {
+          const active = tab.dataset.stageTab === id;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          if (active) {
+            if (stageCrumb && tab.dataset.crumb) {
+              const parts = tab.dataset.crumb.split(' / ');
+              stageCrumb.innerHTML = `${parts[0]} / <strong>${parts[1] ?? ''}</strong>`;
+            }
+            if (stageBadge && tab.dataset.badge) {
+              stageBadge.textContent = tab.dataset.badge;
+            }
+            if (focusTab) tab.focus();
+          }
+        });
+        stagePanes.forEach((pane) => {
+          pane.hidden = pane.dataset.stagePane !== id;
+        });
+      };
+
+      stageTabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => activateStage(tab.dataset.stageTab));
+        tab.addEventListener('keydown', (e) => {
+          let next = idx;
+          if (e.key === 'ArrowRight') next = (idx + 1) % stageTabs.length;
+          else if (e.key === 'ArrowLeft') next = (idx - 1 + stageTabs.length) % stageTabs.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = stageTabs.length - 1;
+          else return;
+          e.preventDefault();
+          activateStage(stageTabs[next].dataset.stageTab, true);
+        });
+      });
+
+      document.querySelectorAll('[data-jump-tab]').forEach((link) => {
+        link.addEventListener('click', () => {
+          const id = link.dataset.jumpTab;
+          if (id) activateStage(id);
+          drops.forEach((d) => (d.open = false));
+        });
+      });
+
+      // 6. Table search, shortage toggle, CSV export, and discrepancy modal
+      const reconSearch = document.querySelector('[data-recon-search]');
+      const shortageBtn = document.querySelector('[data-shortages-only]');
+      const reconRows = [...document.querySelectorAll('[data-recon-row]')];
+      const reconCount = document.querySelector('[data-recon-count]');
+      let shortagesOnly = false;
+
+      const filterRecon = () => {
+        const q = (reconSearch?.value || '').trim().toLowerCase();
+        let visible = 0;
+        reconRows.forEach((row) => {
+          const matchText = (row.dataset.searchText || '').includes(q);
+          const matchShort = !shortagesOnly || row.dataset.isShort === 'true';
+          row.hidden = !(matchText && matchShort);
+          if (!row.hidden) visible++;
+        });
+        if (reconCount) {
+          reconCount.textContent = `Showing ${visible} of ${reconRows.length} sample medications`;
+        }
+      };
+
+      reconSearch?.addEventListener('input', filterRecon);
+      shortageBtn?.addEventListener('click', () => {
+        shortagesOnly = !shortagesOnly;
+        shortageBtn.setAttribute('aria-pressed', String(shortagesOnly));
+        filterRecon();
+      });
+
+      const toast = document.querySelector('[data-toast]');
+      let toastTimer;
+      const showToast = (msg) => {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.hidden = true;
+        }, 4000);
+      };
+
+      document.querySelector('[data-export-csv]')?.addEventListener('click', () => {
+        const csvRows = [['Medication', 'NDC', 'Payer', 'Purchased', 'Billed', 'Delta', 'Status']];
+        reconRows
+          .filter((r) => !r.hidden)
+          .forEach((r) => {
+            const tds = r.querySelectorAll('td');
+            csvRows.push([
+              tds[0].querySelector('b')?.textContent?.trim() || '',
+              tds[0].querySelector('small')?.textContent?.trim() || '',
+              tds[1].textContent?.trim() || '',
+              tds[2].textContent?.trim() || '',
+              tds[3].textContent?.trim() || '',
+              tds[4].textContent?.trim() || '',
+              tds[5].textContent?.replace('↗', '').replace('✓', '').trim() || '',
+            ]);
+          });
+        const csv = '\uFEFF' + csvRows.map((row) => row.map((v) => `"${v.replaceAll('"', '""')}"`).join(',')).join('\r\n');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'batchrx-reconciliation-sample.csv';
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Sample reconciliation CSV exported.');
+      });
+
+      const dlg = document.querySelector('[data-review-dialog]');
+      document.querySelectorAll('[data-open-review]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!dlg) return;
+          const d = btn.dataset;
+          dlg.querySelector('[data-dlg-payer]').textContent = `${d.payer || ''} · Discrepancy`;
+          dlg.querySelector('[data-dlg-drug]').textContent = d.drug || '';
+          dlg.querySelector('[data-dlg-ndc]').textContent = `NDC ${d.ndc || ''}`;
+          dlg.querySelector('[data-dlg-purchased]').textContent = d.purchased || '';
+          dlg.querySelector('[data-dlg-billed]').textContent = d.billed || '';
+          dlg.querySelector('[data-dlg-delta]').textContent = `${d.delta || ''} units`;
+          dlg.querySelector('[data-dlg-exposure]').textContent = d.exposure || '';
+          dlg.showModal();
+        });
+      });
+      dlg?.querySelector('[data-dlg-close]')?.addEventListener('click', () => dlg.close());
+      dlg?.querySelector('[data-dlg-done]')?.addEventListener('click', () => dlg.close());
+      dlg?.addEventListener('click', (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+
+      // 7. Endless capability slider Prev/Next
+      const sliderTrack = document.querySelector('[data-slider-track]');
+      document.querySelector('[data-slider-prev]')?.addEventListener('click', () => {
+        sliderTrack?.scrollBy({ left: -460, behavior: 'smooth' });
+      });
+      document.querySelector('[data-slider-next]')?.addEventListener('click', () => {
+        sliderTrack?.scrollBy({ left: 460, behavior: 'smooth' });
+      });
+
+      // 8. Testimonial switcher
+      const qTabs = [...document.querySelectorAll('[data-quote-tab]')];
+      const qPanels = [...document.querySelectorAll('[data-quote-panel]')];
+      const qOrg = document.querySelector('[data-quote-org]');
+      qTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const i = Number(tab.dataset.quoteTab);
+          qTabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+          qPanels.forEach((p) => (p.hidden = Number(p.dataset.quotePanel) !== i));
+          if (qOrg && quoteOrgs[i]) qOrg.textContent = quoteOrgs[i];
+        });
+      });
+    </script>
+  </body>
+</html>

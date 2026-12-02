@@ -1,0 +1,611 @@
+---
+/**
+ * BatchRx — Version 13.
+ * Layout language after mintlify.com: a near-black page, a serif display line
+ * over Inter, square white buttons, and one narrow column whose two hairline
+ * rails run the length of the page. Section heads carry a green tick on the
+ * rail and a two-tone headline; sheaves of fine green lines pinch and fan
+ * behind a product window, a bento of feature cards, a purchased-against-billed
+ * figure, tinted audit covers, quote cards, plans, an accordion and a closing
+ * strip. Every line is generated here; every screen is markup with sample data.
+ */
+import '../v13/v13.css';
+import { site, plans, stats, pmsSystems, wholesalers, testimonials } from '../site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const year = new Date().getFullYear();
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://adnangodance.github.io');
+const THIS = 'Version 13';
+
+const LOGO =
+  'M18.39 4.53 15.7 1.84a2.6 2.6 0 0 0-3.68 0L9.34 4.53a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM10.89 12.03 8.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM25.89 12.03 23.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM18.39 19.53l-2.69-2.69a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67Z';
+const mark = (s: number) =>
+  `<svg viewBox="0 0 27.7279 27.7279" width="${s}" height="${s}" aria-hidden="true"><path d="${LOGO}" fill="currentColor"/></svg>`;
+const CHEV =
+  '<svg class="m-chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m4.5 2.5 3.5 3.500-3.500 3.500"/></svg>';
+const DOWN =
+  '<svg class="m-down" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m2.500 4.500 3.500 3.500 3.500-3.500"/></svg>';
+const TICK =
+  '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 6.400 2.600 2.500L10 3.400"/></svg>';
+const ico = (d: string, s = 16) =>
+  `<svg viewBox="0 0 20 20" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+
+const versions = [
+  ['Version 1', `${base}/`],
+  ['Version 1B', `${base}/version-1b`],
+  ['Version 2', `${base}/version-2`],
+  ['Version 3', `${base}/version-3`],
+  ['Version 4', `${base}/version-4`],
+  ['Version 5', `${base}/version-5`],
+  ['Version 6', `${base}/version-6`],
+  ['Version 7', `${base}/version-7`],
+  ['Version 8', `${base}/version-8`],
+  ['Version 9', `${base}/version-9`],
+  ['Version 10', `${base}/version-10`],
+  ['Version 11', `${base}/version-11`],
+  ['Version 12', `${base}/version-12`],
+  ['Version 13', `${base}/version-13`],
+  ['Version 14', `${base}/version-14`],
+];
+const nav = [
+  ['Platform', '#platform'],
+  ['Results', '#results'],
+  ['Audits', '#audits'],
+  ['Stories', '#stories'],
+  ['Pricing', '#plans'],
+];
+
+const fmt = (s: (typeof stats)[number]) =>
+  `${'prefix' in s ? (s.prefix ?? '') : ''}${s.value.toLocaleString('en-US')}${s.suffix ?? ''}`;
+
+/* ---------- Line art ----------
+ * A sheaf is n cubic curves; each of its four control points sweeps from one
+ * position to another across the set, so the lines pinch where the sweeps cross
+ * and fan where they part. */
+type P = [number, number];
+type Sweep = [P, P];
+const sheaf = (n: number, a: Sweep, c1: Sweep, c2: Sweep, b: Sweep) =>
+  Array.from({ length: n }, (_, i) => {
+    const t = n === 1 ? 0 : i / (n - 1);
+    const p = (q: Sweep) =>
+      `${(q[0][0] + (q[1][0] - q[0][0]) * t).toFixed(1)} ${(q[0][1] + (q[1][1] - q[0][1]) * t).toFixed(1)}`;
+    return `M${p(a)}C${p(c1)} ${p(c2)} ${p(b)}`;
+  });
+let gid = 0;
+const lines = (vb: string, sets: string[][], o: { cls?: string; mono?: boolean; draw?: boolean; fit?: string } = {}) => {
+  const id = `m-g${gid++}`;
+  const stroke = o.mono ? 'currentColor' : `url(#${id})`;
+  const body = o.draw
+    ? sets.flat().map((d, i) => `<path d="${d}" pathLength="1" style="--i:${i}"/>`).join('')
+    : `<path d="${sets.flat().join('')}"/>`;
+  return `<svg class="m-lines ${o.cls ?? ''}" viewBox="${vb}" preserveAspectRatio="${o.fit ?? 'xMidYMid slice'}" fill="none" stroke="${stroke}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0c8c5e"/><stop offset=".5" stop-color="#18e299"/><stop offset="1" stop-color="#c2f04e"/></linearGradient></defs>${body}</svg>`;
+};
+
+const art = {
+  hero: lines(
+    '0 0 1440 720',
+    [
+      sheaf(15, [[-40, 430], [-40, 760]], [[420, 330], [300, 760]], [[330, 700], [520, 600]], [[690, 300], [1010, 200]]),
+      sheaf(9, [[120, 760], [330, 760]], [[330, 690], [420, 660]], [[520, 520], [640, 470]], [[780, 220], [980, 215]]),
+    ],
+    { cls: 'm-hero__lines', draw: true, fit: 'xMidYMax slice' },
+  ),
+  ask: lines('0 0 600 280', [
+    sheaf(9, [[-10, 30], [-10, 120]], [[200, 60], [140, 260]], [[330, 230], [380, 150]], [[610, 190], [610, 215]]),
+  ]),
+  flag: lines('0 0 300 280', [sheaf(1, [[-10, 20], [-10, 20]], [[20, 200], [20, 200]], [[190, 200], [190, 200]], [[310, 262], [310, 262]])]),
+  link: lines('0 0 300 280', [
+    sheaf(7, [[-10, 100], [-10, 150]], [[90, 160], [90, 110]], [[210, 90], [210, 150]], [[310, 150], [310, 100]]),
+  ]),
+  deskL: lines('0 0 240 320', [
+    sheaf(13, [[-10, 60], [-10, 250]], [[90, 40], [80, 300]], [[150, 240], [170, 110]], [[250, 110], [250, 215]]),
+  ]),
+  deskR: lines('0 0 240 320', [
+    sheaf(13, [[-10, 110], [-10, 215]], [[80, 240], [70, 110]], [[150, 40], [160, 300]], [[250, 60], [250, 250]]),
+  ]),
+  end: lines('0 0 320 120', [sheaf(12, [[60, 130], [300, 130]], [[120, 90], [330, 110]], [[200, 40], [360, 70]], [[330, -10], [420, 40]])]),
+};
+// Purchased units (grey) and billed units (green) run apart, then meet once reconciled.
+const figure = {
+  bought: lines(
+    '0 0 1000 260',
+    [sheaf(11, [[0, 150], [0, 215]], [[260, 170], [300, 120]], [[520, 60], [560, 170]], [[1000, 120], [1000, 132]])],
+    { mono: true, cls: 'm-fig__grey', fit: 'none' },
+  ),
+  billed: lines(
+    '0 0 1000 260',
+    [sheaf(13, [[0, 230], [0, 252]], [[330, 252], [300, 215]], [[540, 240], [600, 60]], [[1000, 20], [1000, 134]])],
+    { fit: 'none' },
+  ),
+};
+const cover = (k: number) =>
+  lines(
+    '0 0 240 260',
+    [
+      [
+        sheaf(14, [[-10, 250], [120, 270]], [[40, 120], [170, 210]], [[110, 200], [140, 30]], [[150, -10], [250, 60]]),
+        sheaf(14, [[-10, 40], [-10, 200]], [[90, 30], [70, 250]], [[150, 250], [170, 30]], [[250, 30], [250, 230]]),
+        sheaf(14, [[20, -10], [230, -10]], [[20, 120], [230, 90]], [[230, 150], [20, 170]], [[230, 270], [20, 270]]),
+        sheaf(14, [[250, 240], [100, 270]], [[200, 130], [60, 190]], [[150, 180], [90, 40]], [[90, -10], [-10, 70]]),
+      ][k],
+    ],
+    { mono: true },
+  );
+
+/* ---------- Hero window ---------- */
+const side = [
+  ['M5 3h8l3 3v11H5zM8 9h6M8 12h6M8 15h3', 'Inventory report', 'on'],
+  ['M4 16V8M8.500 16V4M13 16v-6M17 16v-9', 'PBM report', ''],
+  ['M4 5h12v10H4zM4 9h12', 'Billed report', ''],
+  ['M10 3 18 16H2zM10 8v4M10 14v.200', 'Aberrant claims', ''],
+  ['M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12ZM13.500 13.500 17 17', 'BIN search', ''],
+  ['M4 5h5l1.500 2H16v9H4z', 'Document vault', ''],
+];
+const sideDim = ['Desktop audit', 'OnSite audit', 'CMS audit', 'Investigative', 'Signature logs', 'Invoices'];
+const report = [
+  ['Lisinopril 10 mg', '0071-0155-23', '120', '150', 'Short 30', 'bad'],
+  ['Omeprazole 20 mg', '0093-5264-56', '90', '110', 'Short 20', 'bad'],
+  ['Atorvastatin 20 mg', '0093-0150-01', '240', '240', 'Matched', 'ok'],
+  ['Metformin 500 mg', '0093-1048-01', '500', '500', 'Matched', 'ok'],
+  ['Eliquis 5 mg', '0003-0894-21', '180', '180', 'Matched', 'ok'],
+  ['Amlodipine 5 mg', '0069-1530-68', '300', '300', 'Matched', 'ok'],
+];
+
+const logos = ['PrimeRx', 'Pioneer', 'Kinray', 'McKesson', 'Datascan', 'BestRx', 'Liberty', 'DigitalRx'];
+
+/* ---------- Audit covers ---------- */
+const audits = [
+  ['M3 4.500h14v9H3zM7 17h6M10 13.500V17', 'Desktop', 'The document request arrives by mail or fax. Invoices and signature logs go back complete and on time.'],
+  ['M3 17V8l7-5 7 5v9zM8 17v-5h4v5', 'OnSite', 'An auditor visits the pharmacy. Your specialist prepares the records and the team before the day.'],
+  ['M10 2.500 16 5v4.600c0 3.600-2.500 6.400-6 7.900-3.500-1.500-6-4.300-6-7.900V5zM7.300 10l2 2 3.500-4', 'CMS', 'Medicare reviews with their own rules and deadlines, answered from a record that is already in order.'],
+  ['M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12ZM13.500 13.500 17 17', 'Investigative', 'A deeper look at purchases against billing. Every unit is traced back to the invoice that supports it.'],
+];
+
+const statIcons = [
+  'M10 2.500 16 5v4.600c0 3.600-2.500 6.400-6 7.900-3.500-1.500-6-4.300-6-7.900V5z',
+  'M5 3h8l3 3v11H5zM8 9h6M8 12h6',
+  'M3 17V8l7-5 7 5v9zM8 17v-5h4v5',
+  'M10 17s5-4.600 5-8.500a5 5 0 0 0-10 0C5 12.400 10 17 10 17ZM10 10.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
+];
+
+const faqs = [
+  [
+    'What does BatchRx actually do?',
+    'BatchRx reconciles the medication you purchase from wholesalers against the claims you bill to each PBM, flags discrepancies like shortages and aberrant claims, and organises the documents auditors request.',
+  ],
+  [
+    'Which pharmacy management systems do you support?',
+    `BatchRx works with all major systems, including ${pmsSystems.slice(0, -1).join(', ')} and ${pmsSystems.at(-1)}.`,
+  ],
+  ['Which wholesalers do you work with?', `All primary and secondary wholesalers, including ${wholesalers.slice(0, -1).join(', ')} and ${wholesalers.at(-1)}.`],
+  [
+    'What types of audits do you help with?',
+    'Desktop, OnSite, CMS and investigative audits, plus the inventory reconciliation PBMs use to find shortages. A dedicated specialist on every audit comes with Platform + Specialist and the Desktop App.',
+  ],
+  [
+    'How much does it cost?',
+    `${plans.map((p) => `${p.name} is $${p.price} a month`).join(', ')}. Billed monthly per pharmacy, no setup fees, cancel anytime.`,
+  ],
+  [
+    'Is my pharmacy’s data secure?',
+    'Yes. BatchRx is HIPAA compliant and built to protect patient health information end to end. If you would rather keep nothing off-site, the Desktop App runs on your own computer with zero data on the cloud.',
+  ],
+  ['I own several pharmacies. Can I manage them together?', 'Yes. Multi-store owners can oversee every location’s reports and audits from one screen.'],
+  ['Where do you operate?', 'BatchRx serves independent and multi-store pharmacies in all 50 states.'],
+];
+
+const foot = [
+  ['Explore', [['Platform', '#platform'], ['Results', '#results'], ['Audit types', '#audits'], ['Stories', '#stories']]],
+  ['Resources', [['Pricing', `${base}/pricing`], ['Plans', '#plans'], ['Questions', '#faq']]],
+  ['Account', [['Log in', `${base}/login`], ['Get started', site.registerUrl]]],
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx — The audit platform for independent pharmacies</title>
+    <meta
+      name="description"
+      content={`BatchRx reconciles what your pharmacy bought against what it billed, flags shortages before PBMs do, and puts a specialist on every audit. From $${plans[0].price}/month, HIPAA compliant.`}
+    />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#08090a" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="m-skip">Skip to main content</a>
+
+    <!-- ================= Header ================= -->
+    <header class="m-top">
+      <div class="m-top__in">
+        <a href={`${base}/version-13`} class="m-brand" aria-label="BatchRx home"><Fragment set:html={mark(18)} />BatchRx</a>
+        <nav class="m-nav" aria-label="Primary">
+          {nav.map(([t, href]) => <a href={href}>{t}</a>)}
+          <div class="m-drop">
+            <button type="button" aria-haspopup="true">Versions <Fragment set:html={DOWN} /></button>
+            <div class="m-drop__menu">
+              {versions.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+            </div>
+          </div>
+        </nav>
+        <div class="m-top__end">
+          <a href={`${base}/login`} class="m-login">Log in</a>
+          <a href={site.registerUrl} class="m-btn m-btn--sm">Get started</a>
+          <button type="button" class="m-burger" aria-expanded="false" aria-controls="m-sheet" data-burger>
+            <span class="m-sr">Menu</span><i aria-hidden="true"></i><i aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <nav class="m-sheet" id="m-sheet" aria-label="Mobile" hidden data-sheet>
+        {nav.map(([t, href]) => <a href={href}>{t}</a>)}
+        <a href={`${base}/login`}>Log in</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <!-- ================= Hero ================= -->
+      <section class="m-hero" aria-labelledby="m-hero-title">
+        <Fragment set:html={art.hero} />
+        <div class="m-col m-hero__in">
+          <div class="m-hero__copy">
+            <a href="#results" class="m-chip">Audits generated <b>{fmt(stats[1])}</b><Fragment set:html={CHEV} /></a>
+            <h1 id="m-hero-title">The intelligent audit platform for pharmacies</h1>
+            <p>Reconciliation for <b>every wholesaler</b>, <b>every PBM</b>, and <b>every NDC</b>.</p>
+            <div class="m-hero__go">
+              <a href={site.registerUrl} class="m-btn">Get started <Fragment set:html={CHEV} /></a>
+              <a href="#plans" class="m-btn m-btn--dark">See pricing</a>
+            </div>
+            <p class="m-hero__note"><i aria-hidden="true"></i>HIPAA compliant · From ${plans[0].price} a month</p>
+          </div>
+
+          <div class="m-app" role="img" aria-label="Sample BatchRx inventory report: six drugs with purchased and billed units, two of them flagged short.">
+            <div class="m-app__side" aria-hidden="true">
+              <p class="m-app__brand"><Fragment set:html={mark(15)} />BatchRx</p>
+              <ul>
+                {side.map(([d, t, on]) => <li class={on}><Fragment set:html={ico(d, 13)} />{t}</li>)}
+              </ul>
+              <ul class="dim">
+                {sideDim.map((t) => <li><i></i>{t}</li>)}
+              </ul>
+            </div>
+            <div class="m-app__main" aria-hidden="true">
+              <div class="m-app__bar">
+                <span class="on">Reports</span><span>Audits</span><span>Vault</span>
+                <span class="m-app__find"><Fragment set:html={ico('M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12ZM13.500 13.500 17 17', 12)} />Search NDC, BIN or claim<kbd>⌘K</kbd></span>
+                <span class="m-app__ask">Ask a specialist</span>
+              </div>
+              <div class="m-app__body">
+                <div>
+                  <p class="m-app__eye">Inventory report</p>
+                  <p class="m-app__title">October reconciliation</p>
+                  <p class="m-app__sub">Purchased units against billed units, NDC by NDC</p>
+                  <ul class="m-rep">
+                    <li class="k"><span>Drug</span><span>NDC</span><span>Bought</span><span>Billed</span><span>Result</span></li>
+                    {report.map(([d, n, a, b, r, k]) => (
+                      <li><span>{d}</span><span>{n}</span><span>{a}</span><span>{b}</span><span><em class={k}>{r}</em></span></li>
+                    ))}
+                  </ul>
+                </div>
+                <ul class="m-app__toc">
+                  <li>On this report</li>
+                  <li class="on">All payers</li>
+                  <li>Shortages</li>
+                  <li>Matched</li>
+                  <li>Notes</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Systems ================= -->
+      <section class="m-band" aria-labelledby="m-join-title">
+        <div class="m-col m-join">
+          <div class="m-join__text">
+            <h2 id="m-join-title">Join <b>{fmt(stats[2])}</b> pharmacies reconciling every claim on the systems they already run.</h2>
+            <a href="#stories" class="m-btn m-btn--sm">Read customer stories <Fragment set:html={CHEV} /></a>
+          </div>
+          <ul class="m-join__grid">
+            {logos.map((n) => <li>{n}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section class="m-band" aria-label="BatchRx to date">
+        <div class="m-col m-tape">
+          <p>BatchRx to date</p>
+          <ul>
+            {stats.map((s) => <li>{s.label} <b>{fmt(s)}</b></li>)}
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= Platform ================= -->
+      <section class="m-band" id="platform" aria-labelledby="m-plat-title">
+        <div class="m-col">
+          <div class="m-head" data-rv>
+            <h2 id="m-plat-title">One platform for your entire audit trail. <span>Specialists who stay with you on every audit.</span></h2>
+            <a href={site.registerUrl} class="m-btn">Get started <Fragment set:html={CHEV} /></a>
+          </div>
+          <div class="m-bento">
+            <article class="m-card m-card--2" data-rv>
+              <div class="m-card__art" aria-hidden="true">
+                <Fragment set:html={art.ask} />
+                <p class="m-ask">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M7 1.500 8.400 5.600 12.500 7 8.400 8.400 7 12.500 5.600 8.400 1.500 7 5.600 5.600zM12.500 10.500l.700 1.800 1.800.700-1.800.700-.700 1.800-.700-1.800-1.800-.700 1.800-.700z" /></svg>
+                  Search any NDC, BIN or claim…
+                  <Fragment set:html={CHEV} />
+                </p>
+              </div>
+              <h3>Purchases reconciled against billing</h3>
+            </article>
+
+            <article class="m-card" data-rv style="--d:80ms">
+              <div class="m-card__art" aria-hidden="true">
+                <Fragment set:html={art.flag} />
+                <ul class="m-flags">
+                  <li><i></i>Lisinopril 10 mg<b>Short 30</b></li>
+                  <li><i></i>Omeprazole 20 mg<b>Short 20</b></li>
+                  <li><i></i>Eliquis 5 mg<b>Early refill</b></li>
+                </ul>
+              </div>
+              <h3>Shortages flagged before a PBM finds them</h3>
+            </article>
+
+            <article class="m-card" data-rv>
+              <div class="m-card__art" aria-hidden="true">
+                <ul class="m-roles">
+                  <li><i></i><span></span><b>Pharmacy owner</b></li>
+                  <li class="on"><i><Fragment set:html={ico('M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM4.500 16a5.500 5.500 0 0 1 11 0', 12)} /></i><span></span><b>Your specialist</b></li>
+                  <li><i></i><span></span><b>PBM auditor</b></li>
+                </ul>
+              </div>
+              <h3>A specialist on every audit</h3>
+            </article>
+
+            <article class="m-card" data-rv style="--d:80ms">
+              <div class="m-card__art" aria-hidden="true">
+                <Fragment set:html={art.link} />
+                <ul class="m-tiles">
+                  <li>PMS</li>
+                  <li class="on"><Fragment set:html={mark(20)} /></li>
+                  <li>PBM</li>
+                </ul>
+              </div>
+              <h3>Connects with your systems</h3>
+            </article>
+
+            <article class="m-card" data-rv style="--d:160ms">
+              <div class="m-card__art" aria-hidden="true">
+                <div class="m-doc">
+                  <p><span class="on">Inventory</span><span>PBM</span><span>Billed</span><span>Aberrant</span></p>
+                  <i style="--w:72%"></i><i style="--w:54%"></i><i style="--w:80%"></i><i style="--w:40%"></i><i style="--w:66%"></i><i style="--w:58%"></i>
+                  <b class="a">Short 30</b><b class="b">Matched</b><b class="c">Early refill</b>
+                </div>
+              </div>
+              <h3>Reports that match the paperwork</h3>
+            </article>
+
+            <article class="m-card m-card--3" data-rv>
+              <div class="m-card__art" aria-hidden="true">
+                <Fragment set:html={art.deskL} />
+                <Fragment set:html={art.deskR} />
+                <div class="m-desk">
+                  <p><i></i><i></i><i></i><span>BatchRx Desktop</span></p>
+                  <div>
+                    <ul><li class="on"></li><li></li><li></li><li></li><li></li><li></li></ul>
+                    <section><i></i><i></i><i></i><i></i><i></i><i></i></section>
+                  </div>
+                </div>
+                <b class="m-pin m-pin--a"><em></em>Stored on this computer</b>
+                <b class="m-pin m-pin--b"><em></em>Zero data on the cloud</b>
+              </div>
+              <h3>Or run it on your own computer, with nothing on the cloud</h3>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Results ================= -->
+      <section class="m-band" id="results" aria-labelledby="m-res-title">
+        <div class="m-col">
+          <div class="m-head" data-rv>
+            <h2 id="m-res-title">Built to hold up under audit. <span>Every unit purchased, matched to every unit billed.</span></h2>
+            <a href="#plans" class="m-btn">See the plans <Fragment set:html={CHEV} /></a>
+          </div>
+          <div class="m-fig" data-rv role="img" aria-label="Two sets of lines, purchased units and billed units, run apart and then meet once they are reconciled.">
+            <Fragment set:html={figure.bought} />
+            <Fragment set:html={figure.billed} />
+            <span class="m-fig__a">Billed</span>
+            <span class="m-fig__b">Purchased</span>
+            <p><span>Wholesaler invoices</span><span>NDC by NDC</span><span>Reconciled</span></p>
+          </div>
+          <ul class="m-stats">
+            {stats.map((s, i) => (
+              <li>
+                <Fragment set:html={ico(statIcons[i])} />
+                <b data-count={s.value} data-pre={'prefix' in s ? s.prefix : undefined} data-suf={s.suffix}>{fmt(s)}</b>
+                <span>{s.label.toLowerCase()}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= Audits ================= -->
+      <section class="m-band" id="audits" aria-labelledby="m-aud-title">
+        <div class="m-col">
+          <div class="m-head" data-rv>
+            <h2 id="m-aud-title">Ready for every kind of audit. <span>Whichever letter arrives, the record is already in order.</span></h2>
+            <a href={site.registerUrl} class="m-btn">Get started <Fragment set:html={CHEV} /></a>
+          </div>
+          <ul class="m-covers">
+            {audits.map(([d, t, s], i) => (
+              <li data-rv style={`--d:${i * 70}ms`}>
+                <div class={`m-cover m-cover--${i + 1}`} aria-hidden="true">
+                  <Fragment set:html={cover(i)} />
+                  <span><Fragment set:html={ico(d, 22)} /></span>
+                </div>
+                <h3>{t} audit</h3>
+                <p>{s}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= Stories ================= -->
+      <section class="m-band" id="stories" aria-labelledby="m-sto-title">
+        <div class="m-col">
+          <div class="m-head" data-rv>
+            <h2 id="m-sto-title">Trusted by pharmacies that get audited.</h2>
+            <a href={site.registerUrl} class="m-btn">Join them <Fragment set:html={CHEV} /></a>
+          </div>
+          <div class="m-quotes">
+            {testimonials.map((t, i) => (
+              <figure class="m-card m-quote" data-rv style={`--d:${(i % 2) * 80}ms`}>
+                <figcaption>
+                  <i aria-hidden="true">{t.name[0]}</i>
+                  <b>{t.name}</b>
+                  <span>{t.place}</span>
+                </figcaption>
+                <blockquote>{t.quote}</blockquote>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Plans ================= -->
+      <section class="m-band" id="plans" aria-labelledby="m-plans-title">
+        <div class="m-col">
+          <div class="m-head" data-rv>
+            <h2 id="m-plans-title">Three plans, one platform. <span>Billed monthly per pharmacy. No setup fees, cancel anytime.</span></h2>
+            <a href={`${base}/pricing`} class="m-btn">Compare plans <Fragment set:html={CHEV} /></a>
+          </div>
+          <ul class="m-plans">
+            {plans.map((p, i) => (
+              <li class:list={['m-card', { on: 'featured' in p && p.featured }]} data-rv style={`--d:${i * 80}ms`}>
+                <p class="m-plans__name">{p.name}{'featured' in p && p.featured && <em>Most chosen</em>}</p>
+                <p class="m-plans__price"><b>${p.price}</b> / month</p>
+                <p class="m-plans__line">{p.line}</p>
+                <ul>
+                  {p.points.map((pt) => <li><Fragment set:html={TICK} />{pt}</li>)}
+                </ul>
+                <a href={site.registerUrl} class:list={['m-btn', { 'm-btn--dark': !('featured' in p && p.featured) }]}>Choose {p.name}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= Questions ================= -->
+      <section class="m-band" id="faq" aria-labelledby="m-faq-title">
+        <div class="m-col m-faq">
+          <h2 id="m-faq-title">Frequently Asked Questions</h2>
+          <div>
+            {faqs.map(([q, a], i) => (
+              <details name="m-faq" open={i === 0}>
+                <summary>{q}<Fragment set:html={DOWN} /></summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Closing ================= -->
+      <section class="m-band" aria-labelledby="m-end-title">
+        <div class="m-col m-end">
+          <h2 id="m-end-title">The audit platform built for independent pharmacies</h2>
+          <Fragment set:html={art.end} />
+          <div>
+            <a href={`${base}/login`} class="m-btn m-btn--dark">Log in</a>
+            <a href={site.registerUrl} class="m-btn">Get started <Fragment set:html={CHEV} /></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= Footer ================= -->
+    <footer class="m-foot">
+      <div class="m-foot__dots" aria-hidden="true"></div>
+      <div class="m-col m-foot__in">
+        <div class="m-foot__lead">
+          <a href={`${base}/version-13`} class="m-brand" aria-label="BatchRx home"><Fragment set:html={mark(18)} />BatchRx</a>
+          <p class="m-foot__ok"><i aria-hidden="true"></i>HIPAA compliant</p>
+        </div>
+        {foot.map(([h, links]) => (
+          <nav aria-label={h}>
+            <h3>{h}</h3>
+            {links.map(([t, href]) => <a href={href}>{t}</a>)}
+          </nav>
+        ))}
+        <nav class="m-foot__versions" aria-label="Versions">
+          <h3>Versions</h3>
+          <div>
+            {versions.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+          </div>
+        </nav>
+        <p class="m-foot__base"><span>© {year} BatchRx. All rights reserved.</span><span>Serving independent pharmacies in all 50 states</span></p>
+      </div>
+    </footer>
+
+    <script>
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Mobile menu.
+      const burger = document.querySelector<HTMLButtonElement>('[data-burger]')!;
+      const sheet = document.querySelector<HTMLElement>('[data-sheet]')!;
+      const setMenu = (open: boolean) => {
+        burger.setAttribute('aria-expanded', String(open));
+        sheet.hidden = !open;
+      };
+      burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+      sheet.addEventListener('click', (e) => (e.target as HTMLElement).closest('a') && setMenu(false));
+      addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
+
+      // Rise-in on first view.
+      const seen = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('in');
+            seen.unobserve(e.target);
+          }),
+        { rootMargin: '0px 0px -6% 0px', threshold: 0.08 },
+      );
+      document.querySelectorAll('[data-rv]').forEach((el) => seen.observe(el));
+
+      // Count the headline figures up once.
+      const counter = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            counter.unobserve(e.target);
+            const el = e.target as HTMLElement;
+            const end = Number(el.dataset.count);
+            const pre = el.dataset.pre ?? '';
+            const suf = el.dataset.suf ?? '';
+            if (reduce || !end) return;
+            const t0 = performance.now();
+            const tick = (now: number) => {
+              const k = Math.min(1, (now - t0) / 1400);
+              el.textContent = pre + Math.round(end * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US') + suf;
+              if (k < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          }),
+        { threshold: 0.6 },
+      );
+      document.querySelectorAll('[data-count]').forEach((el) => counter.observe(el));
+    </script>
+  </body>
+</html>

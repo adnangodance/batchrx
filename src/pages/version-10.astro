@@ -1,0 +1,874 @@
+---
+/**
+ * BatchRx — Version 10.
+ * Layout language after docker.com: a floating dark nav bar over a black hero
+ * with rounded bottom corners, a particle field and floating status chips;
+ * warm paper sections with boxed mono tags and two-tone headings set against a
+ * right-aligned aside; product tiles, sand feature cards, a dark integrations
+ * block, a pinned three-part story beside tall product cards, a full-bleed blue
+ * customer mosaic that runs into an oversized marquee, tabbed plans, FAQ, a
+ * boxed closing band, and a dark footer under a cropped gradient wordmark. The
+ * hero field is drawn on a canvas; all other visuals are markup and SVG with
+ * sample data.
+ */
+import '../v10/v10.css';
+import { site, plans, stats, payers, pmsSystems, wholesalers, testimonials } from '../site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const year = new Date().getFullYear();
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://adnangodance.github.io');
+const THIS = 'Version 10';
+
+const LOGO =
+  'M18.39 4.53 15.7 1.84a2.6 2.6 0 0 0-3.68 0L9.34 4.53a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM10.89 12.03 8.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM25.89 12.03 23.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM18.39 19.53l-2.69-2.69a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67Z';
+const ARROW =
+  '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 7h11M8 3l4 4-4 4"/></svg>';
+
+const versions = [
+  ['Version 1', `${base}/`],
+  ['Version 1B', `${base}/version-1b`],
+  ['Version 2', `${base}/version-2`],
+  ['Version 3', `${base}/version-3`],
+  ['Version 4', `${base}/version-4`],
+  ['Version 5', `${base}/version-5`],
+  ['Version 6', `${base}/version-6`],
+  ['Version 7', `${base}/version-7`],
+  ['Version 8', `${base}/version-8`],
+  ['Version 9', `${base}/version-9`],
+  ['Version 10', `${base}/version-10`],
+  ['Version 11', `${base}/version-11`],
+  ['Version 12', `${base}/version-12`],
+  ['Version 13', `${base}/version-13`],
+  ['Version 14', `${base}/version-14`],
+];
+const nav = [
+  ['Platform', '#platform'],
+  ['Audits', '#audits'],
+  ['Integrations', '#integrations'],
+  ['Customers', '#customers'],
+  ['Pricing', '#pricing'],
+  ['FAQ', '#faq'],
+];
+
+const fmt = (s: (typeof stats)[number]) =>
+  `${'prefix' in s ? (s.prefix ?? '') : ''}${s.value.toLocaleString('en-US')}${s.suffix ?? ''}`;
+
+/* ---------- Hero particle field: seeded, so every build draws the same cloud ---------- */
+let seed = 20261202;
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+const dots = Array.from({ length: 520 }, () => {
+  const y = rnd() * 640;
+  // A loose vertical stream that leans across the right half of the hero.
+  const centre = 760 + Math.sin(y / 110) * 90 - y * 0.12;
+  const spread = (rnd() + rnd() + rnd() - 1.5) * 300;
+  const s = rnd() < 0.2 ? 3.2 : rnd() < 0.5 ? 2.2 : 1.4;
+  return { x: centre + spread, y, s, o: 0.18 + rnd() * 0.75, tw: rnd() < 0.3, d: (rnd() * 4).toFixed(2) };
+});
+const chips = [
+  ['Invoice matched', 47, 22, '', 0],
+  ['Claim billed', 52, 47, '', 2.4],
+  ['Shortage −60', 60, 69, 'warn', 1.2],
+  ['Packet ready', 82, 20, '', 3.6],
+  ['NDC reconciled', 38, 73, '', 0.6],
+  ['Early refill', 78, 73, 'warn', 4.4],
+] as const;
+
+/* ---------- Sample product data ---------- */
+const recon = [
+  ['Atorvastatin 40 mg', '1,260 / 1,260', 'Matched', ''],
+  ['Metformin ER 500 mg', '2,400 / 2,300', 'Matched', ''],
+  ['Apixaban 5 mg', '540 / 600', 'Shortage', 'warn'],
+  ['Semaglutide 1 mg', '22 / 24', 'Shortage', 'warn'],
+];
+const exposure = [
+  [payers[0], '$4,180', 100],
+  [payers[1], '$2,960', 71],
+  [payers[2], '$1,240', 30],
+  [payers[3], '$410', 10],
+];
+const packet = [
+  ['Wholesaler invoices', 'Kinray, McKesson', 'Attached', ''],
+  ['Signature logs', '14 prescriptions', 'Attached', ''],
+  ['Claim history export', 'By BIN and date', 'Attached', ''],
+  ['Cover letter', 'With your specialist', 'In review', 'warn'],
+];
+const reports = [
+  ['Inventory report', 'Purchased versus billed, for every NDC'],
+  ['PBM report', 'Shortage exposure ranked by payer'],
+  ['Billed & BIN search', 'Any claim by drug, date, payer or BIN'],
+  ['Aberrant claims', 'Early refills and quantity spikes, flagged'],
+  ['Document vault', 'Invoices and signatures, stored audit-ready'],
+];
+const audits = [
+  ['Desktop', 'Complete packets, submitted before the deadline.'],
+  ['OnSite', 'Records organised before the auditor walks in.'],
+  ['CMS', 'Medicare reviews answered requirement by requirement.'],
+  ['Investigative', 'Focused support when the stakes are highest.'],
+];
+const log = [
+  ['match', 'invoices → claims · 13,016', ''],
+  ['flag', 'early refill · 6 days ahead', 'w'],
+  ['store', 'signature log · 14 scripts', ''],
+  ['attach', 'packet · 24 of 26 documents', ''],
+  ['review', 'specialist · cover letter', 'w'],
+  ['ready', 'desktop audit · due in 9 days', ''],
+];
+const flow = [
+  ['Connect', 'Bring in purchase invoices from every wholesaler and billed claims from your pharmacy system.'],
+  ['Reconcile', 'Each month BatchRx matches purchased against billed and shows shortages by NDC and by payer.'],
+  ['Respond', 'When a letter arrives, the documents are organised and a specialist works the audit with you.'],
+];
+const faqs = [
+  ['What does BatchRx actually do?', 'BatchRx reconciles the medication you purchase from wholesalers against the claims you bill to each PBM, flags discrepancies like shortages and aberrant claims, and organizes the documents auditors request. When an audit arrives, a dedicated BatchRx specialist helps you through it one-on-one.'],
+  ['Which pharmacy management systems do you support?', `BatchRx works with all major PMS systems, including ${pmsSystems.slice(0, -1).join(', ')} and ${pmsSystems.at(-1)}.`],
+  ['Which wholesalers do you work with?', `All primary and secondary wholesalers, including ${wholesalers.slice(0, -1).join(', ')} and ${wholesalers.at(-1)}.`],
+  ['What types of audits do you help with?', 'Desktop, onsite, CMS and investigative audits, plus the inventory (invoice) reconciliation PBMs use to find shortages.'],
+  ['How much does it cost?', `${plans.map((p) => `${p.name} is $${p.price} per month`).join('; ')}. Billed monthly, no setup fees, cancel anytime.`],
+  ['Is my pharmacy’s data secure?', 'Yes. BatchRx is HIPAA compliant and built to protect patient health information end to end. If you want nothing stored on the cloud at all, the Desktop App runs on your own computer.'],
+  ['I own several pharmacies. Can I manage them together?', 'Yes. Multi-store owners can oversee every location’s reports and audits from one screen.'],
+];
+/* ---------- Pinned story: three claims, each with its own card ---------- */
+const story = [
+  {
+    t: 'Found first.',
+    d: 'Shortages, early refills and quantity spikes are flagged each month, while there is still time to fix them.',
+    cta: 'See the reports',
+    href: '#platform',
+  },
+  {
+    t: 'Answered on time.',
+    d: 'Invoices, signature logs and claim history are already stored, so a response is assembled, not hunted for.',
+    cta: 'See audit support',
+    href: '#audits',
+  },
+  {
+    t: 'Compliant by default.',
+    d: 'HIPAA-compliant handling of patient information, with a Desktop App that keeps zero data on the cloud.',
+    cta: 'See the Desktop App',
+    href: '#pricing',
+  },
+];
+// 84 NDC cells: most reconciled, a few still open, two flagged.
+const grid = Array.from({ length: 84 }, (_, i) => ([31, 67].includes(i) ? 'hit' : [5, 22, 40, 47, 64, 79].includes(i) ? '' : 'on'));
+// Documents attached to a response packet, day by day.
+const attached = [2, 5, 6, 11, 11, 14, 19, 21, 24];
+const cx = (i: number) => 24 + i * 69;
+const cy = (v: number) => 236 - (v / 26) * 196;
+const chartLine = attached.map((v, i) => `${i ? 'L' : 'M'}${cx(i)} ${cy(v)}`).join(' ');
+const chartArea = `${chartLine} L${cx(attached.length - 1)} 236 L${cx(0)} 236 Z`;
+const stamps = log.map((_, i) => `14:02:${String(6 + i * 5).padStart(2, '0')}`);
+
+/* ---------- Mosaic art ---------- */
+// A dotted sphere, seen from slightly above.
+const sphere: { x: number; y: number; o: number }[] = [];
+for (let lat = -80; lat <= 80; lat += 10) {
+  const n = Math.max(4, Math.round(36 * Math.cos((lat * Math.PI) / 180)));
+  for (let k = 0; k < n; k++) {
+    const lon = (k / n) * Math.PI * 2 + lat * 0.05;
+    const la = (lat * Math.PI) / 180;
+    const x = Math.cos(la) * Math.sin(lon);
+    const y0 = Math.sin(la);
+    const z0 = Math.cos(la) * Math.cos(lon);
+    const y = y0 * 0.94 - z0 * 0.34;
+    const z = y0 * 0.34 + z0 * 0.94;
+    if (z > -0.15) sphere.push({ x: 120 + x * 110, y: 120 - y * 110, o: 0.2 + Math.max(0, z) * 0.8 });
+  }
+}
+// Pages of a ledger, fanned open.
+const fan = Array.from({ length: 9 }, (_, i) => ({ a: -64 + i * 16, g: i % 3 }));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+const startPlan = Math.max(0, plans.findIndex((p) => 'featured' in p && p.featured));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx — Know your shortages before a PBM does</title>
+    <meta
+      name="description"
+      content={`Wholesaler-to-PBM reconciliation, audit reports and one-on-one audit specialists for independent and multi-store pharmacies. From $${plans[0].price}/month, HIPAA compliant, all 50 states.`}
+    />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#0c0c0d" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+
+    <!-- ================= NAV ================= -->
+    <header class="nav">
+      <div class="wrap">
+        <div class="nav__bar">
+          <a href={`${base}/version-10`} class="brand" aria-label="BatchRx home">
+            <svg viewBox="0 0 27.7279 27.7279" width="22" height="22" aria-hidden="true"><path d={LOGO} fill="currentColor"></path></svg>
+            batchrx
+          </a>
+          <nav class="nav__links" aria-label="Primary">
+            {nav.map(([t, href]) => <a href={href}>{t}</a>)}
+            <div class="nav__drop">
+              <button type="button" aria-haspopup="true">Versions</button>
+              <div class="nav__menu">
+                {versions.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+              </div>
+            </div>
+          </nav>
+          <div class="nav__end">
+            <a href={site.loginUrl} class="nav__login">Log in</a>
+            <a href={site.registerUrl} class="btn btn--s">Get started</a>
+            <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="sheet" data-menu-toggle>
+              <span class="vh">Menu</span><i aria-hidden="true"></i><i aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+        <nav class="sheet" id="sheet" aria-label="Mobile" hidden data-menu>
+          {nav.map(([t, href]) => <a href={href}>{t}</a>)}
+          <a href={site.loginUrl}>Log in</a>
+          <hr />
+          {versions.map(([t, href]) => <a class="is-sub" href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================= HERO ================= -->
+      <section class="hero">
+        <svg class="hero__field" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          {dots.map((d) => (
+            <rect
+              x={d.x.toFixed(1)}
+              y={d.y.toFixed(1)}
+              width={d.s}
+              height={d.s}
+              opacity={d.o.toFixed(2)}
+              class={d.tw ? 'tw' : undefined}
+              style={d.tw ? `animation-delay:-${d.d}s` : undefined}
+            />
+          ))}
+        </svg>
+        <canvas class="hero__canvas" data-field aria-hidden="true"></canvas>
+        <div class="chips" aria-hidden="true">
+          {chips.map(([t, x, y, k, d]) => (
+            <span class:list={['chip', { 'chip--warn': k === 'warn' }]} style={`left:${x}%;top:${y}%;animation-delay:-${d}s`}>{t}</span>
+          ))}
+        </div>
+
+        <div class="wrap hero__in">
+          <a href="#pricing" class="hero__news">
+            <b>NEW</b>
+            <span>Desktop App: zero data on the cloud</span>
+            <Fragment set:html={ARROW} />
+          </a>
+          <div class="hero__head">
+            <h1 class="h1"><span class="up"><span>Know your shortages</span></span> <span class="up dim"><span>before a PBM does</span></span></h1>
+            <div class="hero__side">
+              <p>
+                BatchRx reconciles what your pharmacy buys against what it bills, so you can answer any audit with
+                confidence.
+              </p>
+              <div class="hero__ctas">
+                <a href={site.registerUrl} class="btn">Get started</a>
+                <a href="#platform" class="btn btn--line-w">See the platform</a>
+              </div>
+            </div>
+          </div>
+          <div class="hero__logos">
+            <p>Reconciles claims billed to</p>
+            <div class="hero__payers">
+              <ul>
+                {[0, 1].map((k) => payers.map((p) => <li aria-hidden={k ? 'true' : undefined}>{p}</li>))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= WHY / PLATFORM ================= -->
+      <section class="sec" id="platform">
+        <div class="wrap">
+          <div class="intro" data-rv>
+            <div>
+              <span class="tag">Why BatchRx</span>
+              <h2 class="h2">PBMs audit on the numbers. <span class="dim">So should you.</span></h2>
+            </div>
+            <p class="intro__side">Every wholesaler invoice matched to every billed claim, every month, before anyone asks.</p>
+          </div>
+
+          <div class="tiles" data-rv-group>
+            <div class="ui">
+              <div class="ui__head"><b>Inventory report</b><span>Purchased / billed</span></div>
+              <div class="ui__body">
+                <ul class="rows">
+                  {recon.map(([d, q, s, k]) => (
+                    <li><span>{d}<small>{q}</small></span><span class:list={['pill', { 'pill--warn': k === 'warn' }]}>{s}</span></li>
+                  ))}
+                </ul>
+              </div>
+              <div class="ui__foot"><span>October</span><span>2 shortages found first</span></div>
+            </div>
+            <div class="ui">
+              <div class="ui__head"><b>PBM report</b><span>Exposure by payer</span></div>
+              <div class="ui__body">
+                <ul class="rows">
+                  {exposure.map(([n, v, w]) => (
+                    <li><span>{n}</span><span class="num">{v}</span><span class="meter"><i style={`--v:${w}`}></i></span></li>
+                  ))}
+                </ul>
+              </div>
+              <div class="ui__foot"><span>Every PBM and plan</span><span>Ranked</span></div>
+            </div>
+            <div class="ui">
+              <div class="ui__head"><b>Response packet</b><span>Desktop audit</span></div>
+              <div class="ui__body">
+                <ul class="rows">
+                  {packet.map(([n, d, s, k]) => (
+                    <li><span>{n}<small>{d}</small></span><span class:list={['pill', { 'pill--warn': k === 'warn' }]}>{s}</span></li>
+                  ))}
+                </ul>
+              </div>
+              <div class="ui__foot"><span>24 of 26 documents</span><span>92% ready</span></div>
+            </div>
+          </div>
+
+          <div class="feats">
+            <article class="feat" data-rv>
+              <div class="feat__text">
+                <h3 class="h3">Monthly reconciliation</h3>
+                <p>
+                  Purchased units from every primary and secondary wholesaler, matched against billed claims. Gaps
+                  surface in a report, not in a recoupment letter.
+                </p>
+                <div class="feat__btns">
+                  <a href="#how" class="btn btn--line">How it works</a>
+                  <a href={site.registerUrl} class="btn">Start reconciling</a>
+                </div>
+              </div>
+              <ul class="stack">
+                {reports.map(([n, d], i) => (
+                  <li><i aria-hidden="true">{String(i + 1).padStart(2, '0')}</i><span>{n}<small>{d}</small></span><span class="pill">Included</span></li>
+                ))}
+              </ul>
+            </article>
+
+            <article class="feat feat--flip" id="audits" data-rv>
+              <div class="feat__text">
+                <h3 class="h3">A specialist on every audit</h3>
+                <p>
+                  When the letter arrives, a dedicated BatchRx specialist works it with you one-on-one, from the first
+                  document request to the final response.
+                </p>
+                <div class="feat__btns">
+                  <a href="#pricing" class="btn">See plans with a specialist</a>
+                </div>
+              </div>
+              <ul class="quad">
+                {audits.map(([n, d], i) => (
+                  <li><span class="mono">{String(i + 1).padStart(2, '0')} / 04</span><b>{n} audit</b>{d}</li>
+                ))}
+              </ul>
+            </article>
+          </div>
+
+          <article class="eco" id="integrations" data-rv>
+            <div class="eco__mock" aria-label="Supported systems">
+              <div class="eco__cmd"><span>batchrx connect --all</span><i aria-hidden="true"></i></div>
+              <div class="eco__group">
+                <p>Pharmacy systems</p>
+                <ul>{pmsSystems.map((s) => <li>{s}</li>)}</ul>
+              </div>
+              <div class="eco__group">
+                <p>Wholesalers</p>
+                <ul>{wholesalers.map((s) => <li>{s}</li>)}</ul>
+              </div>
+            </div>
+            <div class="feat__text">
+              <h3 class="h3">Works with what you already run</h3>
+              <p>
+                Every major pharmacy management system and every primary and secondary wholesaler, in one
+                reconciliation.
+              </p>
+              <div class="feat__btns">
+                <a href={site.registerUrl} class="btn">Connect your pharmacy</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= PINNED STORY ================= -->
+      <section class="sand" id="how">
+        <div class="wrap story" data-story>
+          <div class="story__rail">
+            <span class="tag">Audit-ready, every day</span>
+            <h2 class="h2">Stay ahead of the audit, <span class="dim">not buried under it.</span></h2>
+            <ol class="story__list">
+              {story.map((s, i) => (
+                <li class:list={{ on: i === 0 }} data-story-item>
+                  <h3 class="h4"><a href={`#story-${i + 1}`}>{s.t}</a></h3>
+                  <div class="story__more">
+                    <div>
+                      <p>{s.d}</p>
+                      <a href={s.href} class="btn btn--line btn--s">{s.cta}</a>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div class="story__cards">
+            <!-- 1 · found first -->
+            <article class="card" id="story-1" data-story-card data-rv>
+              <header><h3 class="h3">Flagged before the letter</h3><a href="#platform" class="card__more">Learn more <Fragment set:html={ARROW} /></a></header>
+              <div class="card__vis scan" aria-hidden="true">
+                <div class="scan__grid">{grid.map((c, i) => <i class={c || undefined} style={`--i:${i % 14}`}></i>)}</div>
+                <span class="scan__tip scan__tip--a"><b>Apixaban 5 mg</b>540 bought · 600 billed</span>
+                <span class="scan__tip scan__tip--b"><b>Semaglutide 1 mg</b>22 bought · 24 billed</span>
+              </div>
+              <footer><span>84 NDCs reconciled</span><span>2 shortages · 6 open</span></footer>
+            </article>
+
+            <!-- 2 · answered on time -->
+            <article class="card card--mid" id="story-2" data-story-card data-rv>
+              <header><h3 class="h3">Ready by the deadline</h3><a href="#audits" class="card__more">Learn more <Fragment set:html={ARROW} /></a></header>
+              <div class="card__vis chart" role="img" aria-label="Sample chart: documents attached to a desktop audit packet rise from 2 on day one to 24 of 26 by day nine.">
+                <div class="chart__plot">
+                  <svg viewBox="0 0 600 270" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="v10-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9bff" stop-opacity=".34" /><stop offset="1" stop-color="#7f9bff" stop-opacity="0" /></linearGradient>
+                    </defs>
+                    {[40, 89, 138, 187, 236].map((y) => <line x1="0" x2="600" y1={y} y2={y} class="chart__rule" />)}
+                    <line x1="0" x2="600" y1={cy(26)} y2={cy(26)} class="chart__goal" />
+                    <path d={chartArea} fill="url(#v10-area)" class="chart__area" />
+                    <path d={chartLine} class="chart__line" pathLength="1" />
+                  </svg>
+                  <span class="chart__tip" style={`left:${(cx(attached.length - 1) / 600) * 100}%;top:${(cy(24) / 270) * 100}%`}><i></i>24 of 26</span>
+                </div>
+                <ol class="chart__x">{attached.map((_, i) => <li>{i % 2 === 0 ? `Day ${i + 1}` : ''}</li>)}</ol>
+              </div>
+              <ol class="steps">
+                <li>Letter received</li>
+                <li>Packet assembled</li>
+                <li>Specialist review</li>
+                <li class="todo">Submitted</li>
+              </ol>
+            </article>
+
+            <!-- 3 · compliant by default -->
+            <article class="card" id="story-3" data-story-card data-rv>
+              <header><h3 class="h3">Every step on record</h3><a href="#pricing" class="card__more">Learn more <Fragment set:html={ARROW} /></a></header>
+              <div class="card__vis">
+                <ul class="ledger">
+                  {log.map(([k, t, c], i) => (
+                    <li style={`--i:${i}`}>
+                      <time>{stamps[i]}</time>
+                      <b class={c || undefined}>{k}</b>
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <footer><span>Activity · sample</span><span>HIPAA compliant</span></footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CUSTOMERS ================= -->
+      <section class="blue" id="customers">
+        <div class="wrap">
+          <div data-rv>
+            <span class="tag">In good company</span>
+            <h2 class="h2">Trusted by independents <span>and multi-store groups alike.</span></h2>
+          </div>
+
+          <div class="mosaic" data-rv-group>
+            <figure class="m m--quote m--tall">
+              <blockquote>{testimonials[0].quote}</blockquote>
+              <figcaption><i aria-hidden="true">{testimonials[0].name[0]}</i><span><b>{testimonials[0].name}</b>, {testimonials[0].place}</span></figcaption>
+            </figure>
+            <div class="m m--stat m--wide">
+              <svg class="m__sphere" viewBox="0 0 240 240" aria-hidden="true">{sphere.map((d) => <circle cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r="1.5" opacity={d.o.toFixed(2)} />)}</svg>
+              <b data-count={stats[0].value} data-pre={stats[0].prefix} data-suf={stats[0].suffix}>{fmt(stats[0])}</b>
+              <span>{stats[0].label}</span>
+            </div>
+            <figure class="m m--quote m--small">
+              <blockquote>{testimonials[1].quote}</blockquote>
+              <figcaption><i aria-hidden="true">{testimonials[1].name[0]}</i><span><b>{testimonials[1].name}</b>, {testimonials[1].place}</span></figcaption>
+            </figure>
+            <div class="m m--stat">
+              <b data-count={stats[1].value} data-suf={stats[1].suffix}>{fmt(stats[1])}</b>
+              <span>{stats[1].label}</span>
+            </div>
+            <div class="m m--art" aria-hidden="true">
+              <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="v10-f0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3e6" /><stop offset=".55" stop-color="#ff8f6b" /><stop offset="1" stop-color="#3b2bd6" /></linearGradient>
+                  <linearGradient id="v10-f1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfe8ff" /><stop offset=".6" stop-color="#6f8dff" /><stop offset="1" stop-color="#1a2a9c" /></linearGradient>
+                  <linearGradient id="v10-f2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9d6" /><stop offset=".5" stop-color="#c7b6ff" /><stop offset="1" stop-color="#2b3fd8" /></linearGradient>
+                </defs>
+                <rect width="400" height="260" fill="#16206e" />
+                {fan.map((f) => <rect x="170" y="-10" width="150" height="260" rx="10" fill={`url(#v10-f${f.g})`} transform={`rotate(${f.a} 200 290)`} />)}
+              </svg>
+            </div>
+            <div class="m m--stat">
+              <b data-count={stats[2].value} data-suf={stats[2].suffix}>{fmt(stats[2])}</b>
+              <span>{stats[2].label}</span>
+            </div>
+          </div>
+
+          <div class="seals" data-rv>
+            <p>
+              <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 2.5 4 6v6.5c0 5.2 3.6 9.3 9 11 5.4-1.7 9-5.8 9-11V6l-9-3.5Z" /><path d="m9 13 3 3 5.5-6" /></svg>
+              Security you can count on
+            </p>
+            <ul>
+              <li><b>HIPAA</b>Compliant</li>
+              <li><b>{stats[3].value}</b>States served</li>
+              <li><b>0</b>Cloud data on the Desktop App</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="shout" aria-hidden="true">
+          <div class="shout__row">
+            {[0, 1, 2, 3].map(() => (
+              <span>Audit-ready <svg viewBox="0 0 27.7279 27.7279"><path d={LOGO} fill="currentColor"></path></svg></span>
+            ))}
+          </div>
+          <div class="shout__sub">
+            <div>
+              {[0, 1, 2, 3].map(() => stats.map((s) => <span>{fmt(s)} {s.label}</span>))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PLANS ================= -->
+      <section class="sec" id="pricing">
+        <div class="wrap">
+          <div class="intro" data-rv>
+            <div>
+              <span class="tag">Pricing</span>
+              <h2 class="h2">One platform. <span class="dim">Three ways to run it.</span></h2>
+            </div>
+            <p class="intro__side">Billed monthly per pharmacy. No setup fees, cancel anytime.</p>
+          </div>
+          <div class="plans" data-rv>
+            <div class="plan" data-tabs>
+              <div class="plan__tabs" role="tablist" aria-label="Plans">
+                {plans.map((p, i) => (
+                  <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`plan-${p.id}`} aria-selected={i === startPlan ? 'true' : 'false'} tabindex={i === startPlan ? 0 : -1}>{p.name}</button>
+                ))}
+              </div>
+              {plans.map((p, i) => (
+                <div class="plan__panel" role="tabpanel" id={`plan-${p.id}`} aria-labelledby={`tab-${p.id}`} hidden={i !== startPlan}>
+                  <p class="plan__price"><b>${p.price}</b> per pharmacy / month</p>
+                  <p class="plan__line">{p.line}</p>
+                  <ul class="plan__points">{p.points.map((pt) => <li>{pt}</li>)}</ul>
+                  <div class="plan__btns">
+                    <a href={site.registerUrl} class="btn">Get started with {p.name}</a>
+                    <a href={`${base}/pricing`} class="more">Compare plans <Fragment set:html={ARROW} /></a>
+                  </div>
+                </div>
+              ))}
+              <p class="plan__note">HIPAA compliant · All 50 states</p>
+            </div>
+            <ol class="flow">
+              {flow.map(([t, d], i) => (
+                <li><i aria-hidden="true">{String(i + 1).padStart(2, '0')}</i><div><h3 class="h4">{t}</h3><p>{d}</p></div></li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section class="sec sec--tight" id="faq">
+        <div class="wrap faq" data-rv>
+          <div>
+            <span class="tag">FAQ</span>
+            <h2 class="h2">Questions, <span class="dim">answered.</span></h2>
+          </div>
+          <div class="faq__list">
+            {faqs.map(([q, a], i) => (
+              <details open={i === 0}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CLOSING ================= -->
+      <section class="sec sec--tight">
+        <div class="wrap">
+          <div class="close" data-rv>
+            <h2 class="h1">Be ready <span class="dim">before the letter.</span></h2>
+            <div class="close__side">
+              <p>Start reconciling this month. Add a specialist or the Desktop App whenever you need them.</p>
+              <div>
+                <a href={site.registerUrl} class="btn">Get started</a>
+                <a href={`${base}/pricing`} class="btn btn--line-w">See pricing</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="foot">
+      <div class="foot__mark" aria-hidden="true">
+        <svg viewBox="0 0 1000 222">
+          <defs>
+            <linearGradient id="v10-mark" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
+              <stop offset="0" stop-color="#1b2a8f" />
+              <stop offset=".1" stop-color="#ff6a4d" />
+              <stop offset=".27" stop-color="#ffe3d0" />
+              <stop offset=".4" stop-color="#dbe4ff" />
+              <stop offset=".56" stop-color="#1f5bff" />
+              <stop offset=".7" stop-color="#7a5cff" />
+              <stop offset=".86" stop-color="#ff6a4d" />
+              <stop offset="1" stop-color="#ffe7d6" />
+            </linearGradient>
+          </defs>
+          <text x="0" y="252" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#v10-mark)">batchrx</text>
+        </svg>
+      </div>
+      <div class="foot__body">
+        <div class="wrap">
+          <div class="foot__grid">
+            <div class="foot__about">
+              <a href={`${base}/version-10`} class="brand" aria-label="BatchRx home">
+                <svg viewBox="0 0 27.7279 27.7279" width="22" height="22" aria-hidden="true"><path d={LOGO} fill="currentColor"></path></svg>
+                batchrx
+              </a>
+              <p>Reconciliation, audit reports and audit specialists for independent and multi-store pharmacies.</p>
+              <a href={site.registerUrl} class="btn btn--s">Get started</a>
+            </div>
+            <div>
+              <h2>Product</h2>
+              <ul>
+                <li><a href="#platform">Platform</a></li>
+                <li><a href="#audits">Audit support</a></li>
+                <li><a href="#integrations">Integrations</a></li>
+                <li><a href="#how">How it works</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>Company</h2>
+              <ul>
+                <li><a href="#customers">Customers</a></li>
+                <li><a href={`${base}/pricing`}>Pricing</a></li>
+                <li><a href="#faq">FAQ</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>Account</h2>
+              <ul>
+                <li><a href={site.loginUrl}>Log in</a></li>
+                <li><a href={site.registerUrl}>Get started</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>Versions</h2>
+              <ul class="foot__two">
+                {versions.map(([t, href]) => <li><a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a></li>)}
+              </ul>
+            </div>
+          </div>
+          <div class="foot__base">
+            <span>© {year} BatchRx. All rights reserved.</span>
+            <span>HIPAA compliant · Serving all 50 states</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Hero field: a column of drifting points that parts around the pointer.
+      const canvas = document.querySelector<HTMLCanvasElement>('[data-field]');
+      const hero = canvas?.parentElement;
+      const ctx = canvas?.getContext('2d');
+      if (canvas && hero && ctx && !reduce) {
+        const bell = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) / 2;
+        const points = Array.from({ length: innerWidth < 700 ? 480 : 1300 }, () => ({
+          u: Math.random(),
+          off: bell(),
+          stray: Math.random() < 0.14 ? Math.random() : -1,
+          size: Math.random() < 0.1 ? 3 : Math.random() < 0.45 ? 2 : 1.3,
+          alpha: 0.2 + Math.random() * 0.8,
+          speed: 0.01 + Math.random() * 0.028,
+          phase: Math.random() * 6.283,
+          blink: Math.random() < 0.35,
+        }));
+        let w = 0;
+        let h = 0;
+        let mx = -999;
+        let my = -999;
+        let last = 0;
+        let raf = 0;
+        const fit = () => {
+          const dpr = Math.min(devicePixelRatio || 1, 2);
+          w = hero.clientWidth;
+          h = hero.clientHeight;
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        const draw = (now: number) => {
+          const dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = '#fff';
+          const mid = w * (w > 900 ? 0.6 : 0.5);
+          for (const p of points) {
+            p.u += p.speed * dt;
+            if (p.u > 1) p.u -= 1;
+            let y = h * (1.04 - p.u * 1.08);
+            const pinch = Math.pow(Math.abs(p.u - 0.5) * 2, 1.5);
+            let x =
+              p.stray >= 0
+                ? p.stray * w
+                : mid - (y - h / 2) * 0.24 + Math.sin(y / 140 + now / 4200) * w * 0.035 + p.off * w * (0.045 + 0.2 * pinch);
+            const dx = x - mx;
+            const dy = y - my;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < 19600) {
+              const d = Math.sqrt(d2) || 1;
+              const push = (1 - d / 140) * 34;
+              x += (dx / d) * push;
+              y += (dy / d) * push;
+            }
+            const edge = Math.min(1, Math.sin(p.u * Math.PI) * 2.4);
+            ctx.globalAlpha = p.alpha * edge * (p.blink ? 0.55 + 0.45 * Math.sin(now / 650 + p.phase) : 1);
+            ctx.fillRect(x, y, p.size, p.size);
+          }
+          raf = requestAnimationFrame(draw);
+        };
+        fit();
+        addEventListener('resize', fit);
+        hero.addEventListener('pointermove', (e) => {
+          const r = hero.getBoundingClientRect();
+          mx = e.clientX - r.left;
+          my = e.clientY - r.top;
+        });
+        hero.addEventListener('pointerleave', () => (mx = my = -999));
+        hero.classList.add('has-canvas');
+        new IntersectionObserver(([e]) => {
+          cancelAnimationFrame(raf);
+          if (e.isIntersecting) {
+            last = performance.now();
+            raf = requestAnimationFrame(draw);
+          }
+        }).observe(hero);
+      }
+
+      // Rise-in on first view; groups stagger their children.
+      const seen = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('in');
+            seen.unobserve(e.target);
+          }),
+        { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
+      );
+      document.querySelectorAll<HTMLElement>('[data-rv-group]').forEach((g) =>
+        [...g.children].forEach((c, i) => {
+          c.setAttribute('data-rv', '');
+          (c as HTMLElement).style.setProperty('--d', `${i * 90}ms`);
+        }),
+      );
+      document.querySelectorAll('[data-rv]').forEach((el) => seen.observe(el));
+
+      // Pinned story: the rail follows whichever card is in the middle of the screen.
+      const items = [...document.querySelectorAll<HTMLElement>('[data-story-item]')];
+      const cards = [...document.querySelectorAll<HTMLElement>('[data-story-card]')];
+      const mark = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            const n = cards.indexOf(e.target as HTMLElement);
+            items.forEach((it, k) => it.classList.toggle('on', k === n));
+          }),
+        { rootMargin: '-45% 0px -45% 0px' },
+      );
+      cards.forEach((c) => mark.observe(c));
+
+      // Count the headline figures up once.
+      const counter = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            counter.unobserve(e.target);
+            const el = e.target as HTMLElement;
+            const end = Number(el.dataset.count);
+            const pre = el.dataset.pre ?? '';
+            const suf = el.dataset.suf ?? '';
+            if (reduce || !end) return;
+            const t0 = performance.now();
+            const tick = (now: number) => {
+              const k = Math.min(1, (now - t0) / 1400);
+              el.textContent = pre + Math.round(end * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US') + suf;
+              if (k < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          }),
+        { threshold: 0.6 },
+      );
+      document.querySelectorAll('[data-count]').forEach((el) => counter.observe(el));
+
+      // Mobile menu
+      const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+      const sheet = document.querySelector<HTMLElement>('[data-menu]');
+      const setMenu = (open: boolean) => {
+        if (!toggle || !sheet) return;
+        toggle.setAttribute('aria-expanded', String(open));
+        sheet.hidden = !open;
+      };
+      toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+      sheet?.addEventListener('click', (e) => (e.target as HTMLElement).closest('a') && setMenu(false));
+      addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
+
+      // Plan tabs
+      document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+        const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+        const go = (n: number, focus = false) => {
+          const idx = (n + tabs.length) % tabs.length;
+          tabs.forEach((t, k) => {
+            const on = k === idx;
+            t.setAttribute('aria-selected', String(on));
+            t.tabIndex = on ? 0 : -1;
+            const panel = document.getElementById(t.getAttribute('aria-controls')!);
+            if (panel) panel.hidden = !on;
+            if (on && focus) t.focus();
+          });
+        };
+        tabs.forEach((t, k) => {
+          t.addEventListener('click', () => go(k));
+          t.addEventListener('keydown', (e) => {
+            const d = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key];
+            if (!d) return;
+            e.preventDefault();
+            go(k + d, true);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -45,6 +45,17 @@ body main > .hk-scope {
 main > .hk-scope {
   overflow: hidden;
 }
+/* The hero's beam dissolves into the white panel instead of being cut at its edge.
+   Sits above the glass and below the dashboard, which is one layer up. */
+main > .hk-scope::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 0;
+  height: 220px;
+  pointer-events: none;
+  background: linear-gradient(transparent, #fff 92%);
+}
 body .on-dk {
   background-color: #000;
   color: #fff;

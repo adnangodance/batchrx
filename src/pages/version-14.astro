@@ -1,0 +1,520 @@
+---
+/**
+ * BatchRx — Version 14.
+ * Layout language after interfere.com: a near-black page in Inter, a small
+ * serif wordmark, keyboard hints on the header actions, and one band of
+ * red-to-violet-to-blue light behind the hero and the closing call. The hero
+ * is a split headline over a product window that runs off the right edge; then
+ * a statement whose words light up as it scrolls, three small cards, a quote
+ * in a glowing frame, three feature rows with their own windows and hairline
+ * capability lists, a security card, plans as three ruled columns, and a
+ * footer that ends in a tiled wordmark. Every screen is markup with sample data.
+ */
+import '../v14/v14.css';
+import { site, plans, stats, payers, pmsSystems, wholesalers, testimonials } from '../site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const year = new Date().getFullYear();
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://adnangodance.github.io');
+const THIS = 'Version 14';
+
+const LOGO =
+  'M18.39 4.53 15.7 1.84a2.6 2.6 0 0 0-3.68 0L9.34 4.53a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM10.89 12.03 8.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM25.89 12.03 23.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM18.39 19.53l-2.69-2.69a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67Z';
+const CHEV =
+  '<svg class="i-chev" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m4.500 2.500 3.500 3.500-3.500 3.500"/></svg>';
+
+const versions = [
+  ['Version 1', `${base}/`],
+  ['Version 1B', `${base}/version-1b`],
+  ['Version 2', `${base}/version-2`],
+  ['Version 3', `${base}/version-3`],
+  ['Version 4', `${base}/version-4`],
+  ['Version 5', `${base}/version-5`],
+  ['Version 6', `${base}/version-6`],
+  ['Version 7', `${base}/version-7`],
+  ['Version 8', `${base}/version-8`],
+  ['Version 9', `${base}/version-9`],
+  ['Version 10', `${base}/version-10`],
+  ['Version 11', `${base}/version-11`],
+  ['Version 12', `${base}/version-12`],
+  ['Version 13', `${base}/version-13`],
+  ['Version 14', `${base}/version-14`],
+];
+const nav = [
+  ['Product', '#product'],
+  ['Security', '#security'],
+  ['Pricing', '#plans'],
+];
+
+const fmt = (s: (typeof stats)[number]) =>
+  `${'prefix' in s ? (s.prefix ?? '') : ''}${s.value.toLocaleString('en-US')}${s.suffix ?? ''}`;
+
+/* ---------- The sample issue shown in the product windows ---------- */
+const issue = {
+  id: '#120',
+  title: 'Lisinopril 10 mg shortage',
+  body: 'Billed units exceed purchased units for this NDC across two payers this quarter.',
+};
+const props = [
+  ['Drug', 'Lisinopril 10 mg', ''],
+  ['Priority', 'High', 'bars'],
+  ['Owner', 'Your specialist', 'dot'],
+  ['Status', 'Active', 'spark'],
+  ['Payers', 'Express Scripts', 'ring'],
+  ['', 'CVS Caremark', 'ring'],
+];
+const facts = [
+  ['Recurring', 'Yes', 'warn'],
+  ['First detection', '36 minutes ago', ''],
+  ['Latest detection', 'Just now', ''],
+  ['Period', 'Jul – Sep', ''],
+  ['Findings', '14 findings', ''],
+];
+// Timeline rows: [kind, label, age, text]. A 'file' row renders the invoice block.
+const timeline = [
+  ['dot', 'Shortage detected', '4 min ago', 'BatchRx found 150 units billed against 120 purchased for NDC 0071-0155-23.'],
+  ['spark', 'Status updated to Investigating', '4 min ago', ''],
+  ['dot', 'Finding', '3 min ago', 'An August invoice from Kinray appears to be missing from the upload.'],
+  ['file', '', '', ''],
+  ['dot', 'Fact', '3 min ago', 'The gap between billed and purchased units went from 0 to 30 in August.'],
+  ['user', 'Assigned to your specialist', '3 min ago', ''],
+  ['bars', 'Priority set to High', '3 min ago', ''],
+  ['note', 'Your specialist commented', '2h ago', 'Looks related to the wholesaler switch in August.'],
+  ['dot', 'Suggesting a fix…', '', 'Upload the 18 August Kinray invoice to close the gap before the next Express Scripts audit window.'],
+] as const;
+const lines = [
+  ['7', '', 'ndc,drug,qty,invoice_date'],
+  ['8', '', '00071015523,LISINOPRIL 10MG TAB,60,08-04'],
+  ['9', '', ''],
+  ['10', 'del', '00071015523,LISINOPRIL 10MG TAB,0,08-18'],
+  ['11', 'add', '00071015523,LISINOPRIL 10MG TAB,30,08-18'],
+  ['12', '', ''],
+  ['13', '', '00071015523,LISINOPRIL 10MG TAB,60,09-02'],
+  ['14', '', 'purchased_total,150'],
+];
+const board = [
+  {
+    name: 'Under review',
+    cards: [
+      ['#87', 'Omeprazole 20 mg short 20 units', 'High', '2 payers', 'Reconciling'],
+      ['#93', 'Signature log is missing a date', 'Medium', '1 payer', ''],
+      ['#99', 'Aberrant quantity on Eliquis 5 mg', 'Low', '1 payer', 'Reconciling'],
+    ],
+  },
+  {
+    name: 'Active',
+    cards: [
+      ['#120', 'Lisinopril 10 mg shortage', 'High', '2 payers', ''],
+      ['#108', 'Early refill on a 30-day supply', 'Medium', '1 payer', ''],
+      ['#95', 'Invoice uploaded without an NDC', 'Low', '1 payer', ''],
+    ],
+  },
+  {
+    name: 'Resolved',
+    cards: [
+      ['#81', 'Atorvastatin 20 mg matched', 'Low', '3 payers', ''],
+      ['#79', 'Desktop audit response sent', 'High', '1 payer', ''],
+    ],
+  },
+];
+
+/* ---------- Statement: words light up with scroll; [word, mark] ---------- */
+const statement: [string, string?][] = [
+  ['BatchRx'], ['finds', 'box'], ['shortages'], ['in'], ['your'], ['claims,'], ['understands', 'box'], ['what’s'], ['behind'], ['them,'],
+  ['and'], ['owns'], ['the'], ['response', 'blue'], ['from'], ['first'], ['flag'], ['to'], ['final'], ['audit.'],
+];
+
+const cards = [
+  ['Learn about shortages before your PBM does', 'BatchRx continuously reconciles purchases against billing and notices when a drug drifts, before an audit letter does.'],
+  ['Understand what is going wrong', 'It goes beyond totals. BatchRx finds the NDC, the payer and the missing invoice behind every gap, and explains why.'],
+  ['Answer audits with confidence', 'A dedicated specialist turns findings into a response, with the invoices and signatures already organised.'],
+];
+
+const features = [
+  {
+    title: 'Learn about shortages before your PBM does',
+    body: 'BatchRx continuously reconciles what you bought against what you billed and notices when a drug drifts, before a recoupment lands.',
+    list: 'Full-inventory understanding',
+    items: ['Inventory reports', 'PBM reports', 'Billed reports', 'Aberrant claims', 'BIN search'],
+  },
+  {
+    title: 'Understand what is going wrong',
+    body: 'BatchRx goes beyond totals. It finds the exact NDC and payer behind each gap and shows what is supported and what is missing.',
+    list: 'Zero-guess triage',
+    items: ['Shortage by drug', 'Shortage by payer', 'Invoice matching', 'Document vault'],
+  },
+  {
+    title: 'Answer audits with confidence',
+    body: 'When the letter arrives, a dedicated specialist works it with you from the first request to the final response. You are always in control.',
+    list: 'Built for one store or fifty',
+    items: ['Desktop audits', 'OnSite audits', 'CMS audits', 'Investigative audits', 'Multi-store view', 'Desktop App'],
+  },
+];
+
+const foot = [
+  ['Product', [['Reconciliation', '#product'], ['Audit support', '#product'], ['Reports', '#product'], ['Security', '#security']]],
+  ['Company', [['Pricing', `${base}/pricing`], ['Log in', `${base}/login`], ['Get started', site.registerUrl]]],
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx — Run a pharmacy that never fails an audit</title>
+    <meta
+      name="description"
+      content={`BatchRx reconciles what your pharmacy bought against what it billed, flags shortages before PBMs do, and puts a specialist on every audit. From $${plans[0].price}/month, HIPAA compliant.`}
+    />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#0b0b0b" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="i-skip">Skip to main content</a>
+
+    <!-- ================= Header ================= -->
+    <header class="i-top">
+      <div class="i-wrap i-top__in">
+        <a href={`${base}/version-14`} class="i-brand" aria-label="BatchRx home">
+          <svg viewBox="0 0 27.7279 27.7279" width="16" height="16" aria-hidden="true"><path d={LOGO} fill="currentColor"></path></svg>
+          BatchRx
+        </a>
+        <nav class="i-nav" aria-label="Primary">
+          {nav.map(([t, href]) => <a href={href}>{t}</a>)}
+          <div class="i-drop">
+            <button type="button" aria-haspopup="true">Versions</button>
+            <div class="i-drop__menu">
+              {versions.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+            </div>
+          </div>
+        </nav>
+        <div class="i-top__end">
+          <a href={`${base}/login`} class="i-link" data-key="l">Login <kbd aria-hidden="true">L</kbd></a>
+          <a href={site.registerUrl} class="i-btn i-btn--dim" data-key="g">Get started <kbd aria-hidden="true">G</kbd></a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================= Hero ================= -->
+      <section class="i-hero" aria-labelledby="i-hero-title">
+        <div class="i-glow" aria-hidden="true"></div>
+        <div class="i-wrap i-hero__copy">
+          <h1 id="i-hero-title">Run a pharmacy that<br />never fails an audit</h1>
+          <div>
+            <p>
+              BatchRx gives owners, pharmacists and billing teams a real-time understanding of shortages and claim issues
+              that used to stay unseen until the audit.
+            </p>
+            <a href={site.registerUrl} class="i-btn">Get started</a>
+          </div>
+        </div>
+
+        <div class="i-wrap">
+          <div class="i-win i-win--hero" role="img" aria-label="Sample BatchRx issue: a Lisinopril 10 mg shortage with its details on the left and a timeline of findings on the right.">
+            <div class="i-win__rail" aria-hidden="true">
+              <svg viewBox="0 0 27.7279 27.7279" width="14" height="14"><path d={LOGO} fill="currentColor"></path></svg>
+              {Array.from({ length: 12 }, (_, i) => <i class:list={{ on: i === 8, gap: i === 5 }}></i>)}
+            </div>
+            <div class="i-win__main" aria-hidden="true">
+              <p class="i-win__bar"><span>Inbox</span><b>{issue.title}</b><em>Subscribed</em></p>
+              <div class="i-win__cols">
+                <div class="i-issue">
+                  <span class="i-issue__ico">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.500" y="7" width="15" height="6" rx="3" transform="rotate(-45 10 10)"></rect><path d="m7.900 7.900 4.200 4.200"></path></svg>
+                  </span>
+                  <small>{issue.id}</small>
+                  <h3>{issue.title}</h3>
+                  <p>{issue.body}</p>
+                  <dl>
+                    {props.map(([k, v, ico]) => (<><dt>{k}</dt><dd><i class={ico}></i>{v}</dd></>))}
+                  </dl>
+                  <dl>
+                    {facts.map(([k, v, ico]) => (<><dt>{k}</dt><dd><i class={ico}></i>{v}</dd></>))}
+                  </dl>
+                  <p class="i-issue__num"><small>Units short</small>30</p>
+                </div>
+                <div class="i-feed">
+                  <p class="i-tabs"><span class="on">Activity</span><span>Invoices</span><span>Findings</span></p>
+                  <ol>
+                    {timeline.map(([kind, label, age, text]) =>
+                      kind === 'file' ? (
+                        <li class="i-file">
+                          <p>kinray / august-invoices.csv</p>
+                          <pre>{lines.map(([n, k, t]) => <span class={k}><b>{n}</b>{t}{'\n'}</span>)}</pre>
+                        </li>
+                      ) : (
+                        <li class={kind}>
+                          <p><i></i>{label}{age && <span> · {age}</span>}</p>
+                          {text && <p>{text}</p>}
+                        </li>
+                      ),
+                    )}
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="i-wrap i-trust">
+          <p>Works with</p>
+          <ul>
+            {[...pmsSystems.slice(0, 3), ...wholesalers.slice(0, 3)].map((n) => <li>{n}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= Statement + cards ================= -->
+      <section class="i-sec" aria-labelledby="i-say">
+        <div class="i-wrap">
+          <h2 class="i-say" id="i-say" data-say>
+            {statement.map(([w, mark]) => (<><span class={mark} data-w>{w}</span>{' '}</>))}
+          </h2>
+          <ul class="i-cards">
+            {cards.map(([t, d], n) => (
+              <li data-rv style={`--d:${n * 80}ms`}>
+                <div class={`i-mini i-mini--${n + 1}`} aria-hidden="true">
+                  {n === 0 && (<><i></i><i></i><i></i><span>LISINOPRIL 10 MG</span></>)}
+                  {n === 1 && (<><b>Omeprazole 20 mg short 20 units</b><i></i><i></i><i></i><span>Investigating…</span><span>Medium priority</span></>)}
+                  {n === 2 && <pre>{lines.slice(0, 7).map(([num, k, t]) => <span class={k}><b>{num}</b>{t}{'\n'}</span>)}</pre>}
+                </div>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= Quote ================= -->
+      <section class="i-wrap" aria-label="Customer quote">
+        <figure class="i-quote" data-rv>
+          <blockquote>“{testimonials[1].quote}”</blockquote>
+          <figcaption>
+            <i aria-hidden="true">{testimonials[1].name[0]}</i>
+            <span><b>{testimonials[1].name}</b>{testimonials[1].place}</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= Features ================= -->
+      <section class="i-feats" id="product" aria-label="Product">
+        {features.map((f, n) => (
+          <article class="i-wrap i-feat">
+            <div class="i-feat__text">
+              <div data-rv>
+                <h2>{f.title}</h2>
+                <p>{f.body}</p>
+              </div>
+              <div class="i-list" data-rv>
+                <p>{f.list}</p>
+                <ul>{f.items.map((x) => <li>{x}</li>)}</ul>
+              </div>
+            </div>
+            <div class="i-feat__vis" aria-hidden="true">
+              <div class="i-win">
+                <div class="i-win__rail">{Array.from({ length: 4 }, () => <i></i>)}</div>
+                <div class="i-win__main">
+                  <p class="i-win__bar"><span>Inbox</span>{n > 0 && <b>{issue.id}</b>}</p>
+                  {n === 0 && (
+                    <div class="i-board">
+                      {board.map((col) => (
+                        <div>
+                          <p>{col.name}<span>{col.cards.length}</span></p>
+                          {col.cards.map(([id, t, pri, who, state]) => (
+                            <div class="i-card">
+                              <small>{id}</small>
+                              <b>{t}</b>
+                              <p><span class="bars">{pri}</span><span>{who}</span>{state && <span>{state}</span>}</p>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {n === 1 && (
+                    <div class="i-win__cols i-win__cols--solo">
+                      <div class="i-issue">
+                        <span class="i-issue__ico">
+                          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.500" y="7" width="15" height="6" rx="3" transform="rotate(-45 10 10)"></rect><path d="m7.900 7.900 4.200 4.200"></path></svg>
+                        </span>
+                        <small>{issue.id}</small>
+                        <h3>{issue.title}</h3>
+                        <p>{issue.body}</p>
+                        <dl>{props.map(([k, v, ico]) => (<><dt>{k}</dt><dd><i class={ico}></i>{v}</dd></>))}</dl>
+                        <dl>{facts.map(([k, v, ico]) => (<><dt>{k}</dt><dd><i class={ico}></i>{v}</dd></>))}</dl>
+                      </div>
+                      <div class="i-feed">
+                        <p class="i-tabs"><span class="on">Activity</span><span>Invoices</span><span>Findings</span></p>
+                        <ol>
+                          {timeline.slice(0, 3).map(([kind, label, age, text]) => (
+                            <li class={kind}><p><i></i>{label}{age && <span> · {age}</span>}</p>{text && <p>{text}</p>}</li>
+                          ))}
+                        </ol>
+                      </div>
+                    </div>
+                  )}
+                  {n === 2 && (
+                    <div class="i-feed i-feed--solo">
+                      <p class="i-tabs"><span class="on">Activity</span><span>Invoices</span><span>Findings</span></p>
+                      <ol>
+                        {timeline.map(([kind, label, age, text]) =>
+                          kind === 'file' ? (
+                            <li class="i-file">
+                              <p>kinray / august-invoices.csv</p>
+                              <pre>{lines.map(([num, k, t]) => <span class={k}><b>{num}</b>{t}{'\n'}</span>)}</pre>
+                            </li>
+                          ) : (
+                            <li class={kind}><p><i></i>{label}{age && <span> · {age}</span>}</p>{text && <p>{text}</p>}</li>
+                          ),
+                        )}
+                      </ol>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <!-- ================= Security ================= -->
+      <section class="i-wrap" id="security" aria-labelledby="i-safe-title">
+        <div class="i-safe" data-rv>
+          <div>
+            <h2 id="i-safe-title">Secure by design.<br /><span>Safe by default.</span></h2>
+            <a href={`${base}/pricing`} class="i-more">Learn more <Fragment set:html={CHEV} /></a>
+          </div>
+          <div>
+            <span class="i-safe__ico" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 2.500 16 5v4.600c0 3.600-2.500 6.400-6 7.900-3.500-1.500-6-4.300-6-7.900V5z"></path></svg>
+            </span>
+            <h3>HIPAA</h3>
+            <p>Compliant</p>
+            <p class="i-safe__note">Built to protect patient health information on every plan.</p>
+          </div>
+          <div>
+            <span class="i-safe__ico" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.500h14v9H3zM7 17h6M10 13.500V17"></path></svg>
+            </span>
+            <h3>Desktop App</h3>
+            <p>Zero data on the cloud</p>
+            <p class="i-safe__note">Prefer nothing off-site? Run BatchRx on your own computer.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Numbers ================= -->
+      <section class="i-sec i-sec--tight" aria-label="BatchRx in numbers">
+        <ul class="i-wrap i-nums">
+          {stats.map((s) => (
+            <li data-rv><b>{fmt(s)}</b><span>{s.label}</span></li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- ================= Plans ================= -->
+      <section class="i-sec i-sec--tight" id="plans" aria-labelledby="i-plans-title">
+        <div class="i-wrap">
+          <h2 class="i-h" id="i-plans-title">Plans</h2>
+          <ul class="i-plans">
+            {plans.map((p, n) => (
+              <li data-rv style={`--d:${n * 80}ms`}>
+                <small>{'featured' in p && p.featured ? 'Most popular' : 'Per pharmacy'}</small>
+                <h3>{p.name}</h3>
+                <p class="i-plans__price"><b>${p.price}</b> / month</p>
+                <p>{p.line}</p>
+                <ul>{p.points.map((pt) => <li>{pt}</li>)}</ul>
+                <a href={site.registerUrl} class="i-more">Choose {p.name} <Fragment set:html={CHEV} /></a>
+              </li>
+            ))}
+          </ul>
+          <a href={`${base}/pricing`} class="i-more i-more--all">See full pricing <Fragment set:html={CHEV} /></a>
+        </div>
+      </section>
+
+      <!-- ================= Closing ================= -->
+      <section class="i-end" aria-labelledby="i-end-title">
+        <div class="i-glow i-glow--top" aria-hidden="true"></div>
+        <div class="i-wrap">
+          <h2 id="i-end-title">Run a pharmacy that<br />never fails an audit</h2>
+          <a href={site.registerUrl} class="i-btn">Get started</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= Footer ================= -->
+    <footer class="i-foot">
+      <div class="i-wrap">
+        <p class="i-foot__payers">
+          Reconciles claims billed to
+          {payers.slice(0, 5).map((p) => <span>{p}</span>)}
+        </p>
+        <div class="i-foot__cols">
+          {foot.map(([h, links]) => (
+            <nav aria-label={h}>
+              <h3>{h}</h3>
+              {links.map(([t, href]) => <a href={href}>{t}</a>)}
+            </nav>
+          ))}
+          <nav class="i-foot__versions" aria-label="Versions">
+            <h3>Versions</h3>
+            {versions.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+          </nav>
+          <svg viewBox="0 0 27.7279 27.7279" width="16" height="16" aria-hidden="true"><path d={LOGO} fill="currentColor"></path></svg>
+        </div>
+        <div class="i-foot__base">
+          <p>Copyright © {year} BatchRx. All rights reserved.</p>
+          <p>HIPAA compliant. Serving independent pharmacies in all 50 states.</p>
+        </div>
+      </div>
+      <p class="i-foot__mark" aria-hidden="true">
+        <svg viewBox="0 0 27.7279 27.7279"><path d={LOGO} fill="currentColor"></path></svg>
+        BatchRx
+      </p>
+    </footer>
+
+    <script>
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Header shortcuts: L opens the login, G starts registration.
+      addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const t = e.target as HTMLElement;
+        if (t.closest('input, textarea, select, [contenteditable]')) return;
+        document.querySelector<HTMLAnchorElement>(`[data-key="${e.key.toLowerCase()}"]`)?.click();
+      });
+
+      // Rise-in on first view.
+      const seen = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('in');
+            seen.unobserve(e.target);
+          }),
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.1 },
+      );
+      document.querySelectorAll('[data-rv]').forEach((el) => seen.observe(el));
+
+      // Statement: words light up one after another as the block crosses the viewport.
+      const say = document.querySelector<HTMLElement>('[data-say]')!;
+      const words = [...say.querySelectorAll<HTMLElement>('[data-w]')];
+      const paint = () => {
+        const r = say.getBoundingClientRect();
+        const k = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (innerHeight * 0.5)));
+        const lit = reduce ? words.length : Math.round(k * words.length);
+        words.forEach((w, i) => w.classList.toggle('lit', i < lit));
+      };
+      addEventListener('scroll', paint, { passive: true });
+      addEventListener('resize', paint);
+      paint();
+    </script>
+  </body>
+</html>

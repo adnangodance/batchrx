@@ -1,0 +1,735 @@
+---
+/**
+ * BatchRx — Version 5.
+ * Layout language after bayesline.com, dark from top to bottom: a gridded
+ * stage with a boxed, segmented sticky nav and a separate news cell; an
+ * indented hero with a dimmed second line and a tilted, clipped product
+ * frame; a thesis block over a row of moving stroke fields; mono tabs over a
+ * framed product; a tall card beside two stacked cards; one oversized quote;
+ * a yellow card breaking out of a panel; and a quiet footer.
+ * Motion: headlines light up word by word, the headline figure scrambles
+ * into place, stroke fields drift and turn toward the pointer, the grid
+ * brightens under the cursor, the product frame levels out as you scroll,
+ * and the tabs advance on a timer. Colours are BatchRx green rather than the
+ * reference's aubergine. Visuals are markup and generated SVG, sample data.
+ */
+import '../version5/v5.css';
+import { fieldSvg, type Kind } from '../version5/fields';
+import { site, plans, stats, payers, pmsSystems, wholesalers, testimonials } from '../site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const year = new Date().getFullYear();
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://adnangodance.github.io');
+const THIS = 'Version 5';
+
+const LOGO =
+  'M18.39 4.53 15.7 1.84a2.6 2.6 0 0 0-3.68 0L9.34 4.53a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM10.89 12.03 8.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM25.89 12.03 23.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM18.39 19.53l-2.69-2.69a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67Z';
+const ARROW =
+  '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 7h11M8 3l4 4-4 4"/></svg>';
+
+const versions = [
+  ['Version 1', `${base}/`],
+  ['Version 1B', `${base}/version-1b`],
+  ['Version 2', `${base}/version-2`],
+  ['Version 3', `${base}/version-3`],
+  ['Version 4', `${base}/version-4`],
+  ['Version 5', `${base}/version-5`],
+  ['Version 6', `${base}/version-6`],
+  ['Version 7', `${base}/version-7`],
+  ['Version 8', `${base}/version-8`],
+  ['Version 9', `${base}/version-9`],
+  ['Version 10', `${base}/version-10`],
+  ['Version 11', `${base}/version-11`],
+  ['Version 12', `${base}/version-12`],
+  ['Version 13', `${base}/version-13`],
+  ['Version 14', `${base}/version-14`],
+];
+const nav = [
+  ['Platform', '#platform'],
+  ['Audits', '#audits'],
+  ['Pricing', '#pricing'],
+  ['Log in', site.loginUrl],
+];
+// stats[0] is "$50M+ saved"; the hero spells the same figure out so it can scramble digit by digit.
+const saved = stats[0];
+const savedLong = `${saved.prefix}${(saved.value * 1_000_000).toLocaleString('en-US')}+`;
+
+/* ---------- Generated visuals ---------- */
+let seed = 5;
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+const tiles: Kind[] = ['wave', 'ring', 'radial', 'fan', 'swirl', 'mix'];
+
+/** Barcode strip, doubled so it can loop: `n` bars of seeded width and gap. */
+const strip = (n: number, dense: number) => {
+  const bars = Array.from({ length: n }, () => {
+    const w = rnd() < 0.25 ? 3 : rnd() < 0.5 ? 2 : 1;
+    const gap = rnd() < dense ? 1 : rnd() < 0.85 ? 3 : 12;
+    return `<i style="width:${w}px;margin-right:${gap}px;opacity:${(0.45 + rnd() * 0.55).toFixed(2)}"></i>`;
+  }).join('');
+  return `<span style="--t:${Math.round(24 + rnd() * 22)}s">${bars}${bars}</span>`;
+};
+
+/** Mosaic of small shapes, each shimmering on its own offset. */
+const mosaic = (() => {
+  const n = 14;
+  const cols = ['#9bedc2', '#f4d57e', '#eef5f1', '#4fd893', '#e58a4f'];
+  let out = '';
+  for (let r = 0; r < n; r++)
+    for (let c = 0; c < n; c++) {
+      const s = 100 / n;
+      const cx = (c + 0.5) * s;
+      const cy = (r + 0.5) * s;
+      const col = cols[Math.floor(rnd() * cols.length)];
+      const k = rnd();
+      const h = s * 0.36;
+      const d = `style="animation-delay:-${(rnd() * 4).toFixed(2)}s"`;
+      if (k < 0.3) out += `<circle ${d} cx="${cx}" cy="${cy}" r="${h}" stroke="${col}" fill="none"/>`;
+      else if (k < 0.55) out += `<rect ${d} x="${cx - h}" y="${cy - h}" width="${h * 2}" height="${h * 2}" fill="${col}"/>`;
+      else if (k < 0.8) out += `<path ${d} d="M${cx} ${cy - h}l${h} ${h}-${h} ${h}-${h}-${h}z" stroke="${col}" fill="none"/>`;
+      else out += `<rect ${d} x="${cx - h}" y="${cy - h}" width="${h * 2}" height="${h * 2}" stroke="${col}" fill="none"/>`;
+    }
+  return `<svg viewBox="0 0 100 100" stroke-width=".7" aria-hidden="true">${out}</svg>`;
+})();
+
+/** Three widening brackets joined by flowing dashed runs: connect, reconcile, respond. */
+const diagram = (() => {
+  const stages = [
+    { x: 70, n: 3, label: 'I' },
+    { x: 190, n: 6, label: 'II' },
+    { x: 310, n: 9, label: 'III' },
+  ];
+  const mid = 150;
+  const gap = 18;
+  let out = '';
+  stages.forEach((s, i) => {
+    const top = mid - ((s.n - 1) * gap) / 2 - (i * gap) / 2;
+    out += `<path d="M${s.x + 8} ${top - 9}h-8v${(s.n - 1) * gap + 18}h8" fill="none" stroke="currentColor" stroke-width="1.2"/>`;
+    out += `<text x="${s.x + 4}" y="${top - 18}" text-anchor="middle">${s.label}</text>`;
+    for (let k = 0; k < s.n; k++) {
+      const y = top + k * gap;
+      const endX = stages[i + 1] ? stages[i + 1].x : 400;
+      out += `<circle class="node" style="animation-delay:-${((k * 0.27 + i * 0.5) % 2.4).toFixed(2)}s" cx="${s.x + 8}" cy="${y}" r="1.6"/>`;
+      out += `<path d="M${s.x + 14} ${y}H${endX - 6}" class="run"/>`;
+      if (i > 0 && k % 2 === 0) out += `<path d="M${s.x - 40} ${y + (k < s.n / 2 ? 26 : -26)}L${s.x - 6} ${y}" class="run"/>`;
+    }
+  });
+  out += `<path d="M0 ${mid}H64" class="run"/>`;
+  return `<svg class="diagram" viewBox="0 0 400 300" aria-hidden="true">${out}</svg>`;
+})();
+
+/* ---------- Sample product data ---------- */
+const heat = [
+  ['Atorvastatin 40 mg', '1,260', '1,260', '0', '', '0', ''],
+  ['Metformin ER 500 mg', '2,400', '2,300', '+100', 'g2', '0', ''],
+  ['Apixaban 5 mg', '540', '600', '−60', 'r2', '−$4,180', 'r2'],
+  ['Lisinopril 20 mg', '1,800', '1,800', '0', '', '0', ''],
+  ['Semaglutide 1 mg', '22', '24', '−2', 'r1', '−$1,860', 'r2'],
+  ['Rosuvastatin 10 mg', '900', '870', '+30', 'g1', '0', ''],
+  ['Empagliflozin 25 mg', '330', '330', '0', '', '0', ''],
+  ['Amlodipine 10 mg', '1,500', '1,410', '+90', 'g2', '0', ''],
+  ['Rivaroxaban 20 mg', '300', '330', '−30', 'r1', '−$1,240', 'r1'],
+  ['Losartan 50 mg', '2,100', '2,040', '+60', 'g1', '0', ''],
+  ['Sitagliptin 100 mg', '360', '360', '0', '', '0', ''],
+  ['Levothyroxine 50 mcg', '1,980', '1,900', '+80', 'g2', '0', ''],
+  ['Insulin glargine', '45', '45', '0', '', '0', ''],
+  ['Gabapentin 300 mg', '3,600', '3,480', '+120', 'g2', '0', ''],
+];
+const tabs = [
+  {
+    id: 'inventory',
+    name: 'Inventory report',
+    title: 'Purchased vs. billed',
+    filters: [['Wholesalers', 'Primary + secondary'], ['Period', 'October'], ['Unit', 'Billing units']],
+    cols: ['Drug', 'NDC', 'Purchased', 'Billed', 'Variance', 'Status'],
+    rows: heat.slice(0, 9).map(([d, p, b, v, k], i) => [d, `000${71 + i * 13}-0${155 + i * 7}-${10 + i}`, p, b, v, k.startsWith('r') ? 'Shortage' : 'Matched']),
+  },
+  {
+    id: 'pbm',
+    name: 'PBM exposure',
+    title: 'Shortage exposure by payer',
+    filters: [['Payers', 'Every PBM and plan'], ['Period', 'October'], ['Sort', 'Exposure, high to low']],
+    cols: ['Payer', 'Claims', 'Short NDCs', 'Units short', 'Exposure', 'Status'],
+    rows: [
+      [payers[0], '4,212', '2', '62', '$4,180', 'Shortage'],
+      [payers[1], '3,104', '1', '30', '$2,960', 'Shortage'],
+      [payers[2], '2,887', '1', '30', '$1,240', 'Shortage'],
+      [payers[3], '1,406', '1', '2', '$410', 'Shortage'],
+      [payers[4], '802', '0', '0', '$0', 'Matched'],
+      [payers[5], '605', '0', '0', '$0', 'Matched'],
+      [payers[7], '1,950', '0', '0', '$0', 'Matched'],
+    ],
+  },
+  {
+    id: 'bin',
+    name: 'BIN search',
+    title: 'Billed claims · apixaban 5 mg',
+    filters: [['Search', 'apixaban 5 mg'], ['BIN', 'Any'], ['Date', 'Oct 01 – Oct 31']],
+    cols: ['Payer', 'Date', 'Rx', 'Qty', 'Days supply', 'Status'],
+    rows: [
+      [payers[0], 'Oct 03', '88412', '60', '30', 'Paid'],
+      [payers[2], 'Oct 11', '88790', '60', '30', 'Paid'],
+      [payers[1], 'Oct 24', '89233', '180', '90', 'Paid'],
+      [payers[0], 'Oct 27', '89301', '60', '30', 'Paid'],
+      [payers[3], 'Oct 29', '89377', '60', '30', 'Paid'],
+    ],
+  },
+  {
+    id: 'aberrant',
+    name: 'Aberrant claims',
+    title: 'Flagged before an auditor finds them',
+    filters: [['Rules', 'Early refill, quantity'], ['Period', 'October'], ['Show', 'Flagged only']],
+    cols: ['Drug', 'Rule', 'Detail', 'Payer', 'Date', 'Status'],
+    rows: [
+      ['Semaglutide 1 mg', 'Early refill', '6 days ahead of supply', payers[0], 'Oct 09', 'Flagged'],
+      ['Apixaban 5 mg', 'Quantity spike', '3× the usual quantity', payers[1], 'Oct 24', 'Flagged'],
+      ['Oxycodone 10 mg', 'Controlled count', 'Counts match purchases', payers[2], 'Oct 30', 'Balanced'],
+      ['Insulin glargine', 'Days supply', 'Within plan limit', payers[3], 'Oct 30', 'Balanced'],
+    ],
+  },
+];
+const bad = new Set(['Shortage', 'Flagged']);
+const audits = [
+  ['desktop', 'Packets on time', 96, 0.72],
+  ['onsite', 'Ready at the door', 84, 0.9],
+  ['cms', 'Line by line', 70, 0.5],
+  ['investigative', 'One-on-one', 78, 0.66],
+] as const;
+const quote = testimonials[0];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx — Audit defense for independent pharmacies</title>
+    <meta
+      name="description"
+      content={`Wholesaler-to-PBM reconciliation, audit reports and one-on-one audit specialists for independent and multi-store pharmacies. From $${plans[0].price}/month, HIPAA compliant, all 50 states.`}
+    />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#071712" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+
+    <!-- ================= NAV ================= -->
+    <header class="nav" data-nav>
+      <div class="wrap">
+        <div class="nav__row">
+          <div class="nav__bar">
+            <a href={`${base}/version-5`} class="brand" aria-label="BatchRx home">
+              <svg viewBox="0 0 27.7279 27.7279" width="17" height="17" aria-hidden="true"><path d={LOGO} fill="currentColor"></path></svg>
+              BatchRx
+            </a>
+            <nav class="nav__links" aria-label="Primary">
+              {nav.map(([t, href]) => <a href={href}>{t}</a>)}
+              <div class="nav__drop">
+                <button type="button" aria-haspopup="true">Versions</button>
+                <div class="nav__menu">
+                  {versions.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+                </div>
+              </div>
+              <a href={site.registerUrl} class="is-cta">Get started</a>
+            </nav>
+            <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="sheet" data-menu-toggle>
+              <span class="vh">Menu</span><i aria-hidden="true"></i><i aria-hidden="true"></i>
+            </button>
+          </div>
+          <a href="#audits" class="nav__news">
+            <Fragment set:html={fieldSvg('burst', 7, 0.5)} />
+            <span>New: the Desktop App keeps zero data on the cloud</span>
+            <Fragment set:html={ARROW} />
+          </a>
+        </div>
+        <nav class="sheet" id="sheet" aria-label="Mobile" hidden data-menu>
+          {nav.map(([t, href]) => <a href={href}>{t}</a>)}
+          <a href={site.registerUrl}>Get started</a>
+          {versions.map(([t, href]) => <a class="is-sub" href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="stage" data-glow>
+        <!-- ================= HERO ================= -->
+        <section class="wrap">
+          <div class="hero__head">
+            <h1 class="h1" data-words>Audit defense <span class="dim">for independent pharmacies.</span></h1>
+            <div class="hero__side">
+              <p data-reveal style="--d:3">
+                PBMs audit on purchases versus claims. BatchRx reconciles both every month, so the answer is ready
+                before the letter is.
+              </p>
+              <div data-reveal style="--d:5"><a href={site.registerUrl} class="btn">Get started</a></div>
+            </div>
+          </div>
+
+          <div class="hero__shot" aria-hidden="true" data-tilt>
+            <div class="app">
+              <div class="app__rail"><i></i><i></i><i></i><i class="on"></i></div>
+              <div>
+                <div class="app__top">
+                  <span>Reports</span>
+                  <span class="seg"><b class="on">MONTH</b><b>YEAR</b></span>
+                  <small>SAMPLE DATA</small>
+                </div>
+                <div class="app__cols">
+                  <div class="pane">
+                    <div class="pane__head">Inventory reconciliation</div>
+                    <table class="heat" data-heat>
+                      <thead><tr><th>Drug</th><th>Purchased</th><th>Billed</th><th>Variance</th><th>Exposure</th></tr></thead>
+                      <tbody>
+                        {heat.map(([d, p, b, v, vk, e, ek], i) => (
+                          <tr style={`--r:${i}`}><td>{d}</td><td>{p}</td><td>{b}</td><td class={vk || undefined}>{v}</td><td class={ek || undefined}>{e}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="pane">
+                    <div class="pane__head">Settings</div>
+                    <div class="set">
+                      <span class="set__tab">Brooklyn Pharmacy</span>
+                      <span class="field"><small>Pharmacy system</small>{pmsSystems[0]}</span>
+                      <div class="pair">
+                        <span class="field"><small>Wholesalers</small>{wholesalers[0]} + 3</span>
+                        <span class="field"><small>Payers</small>All ({payers.length})</span>
+                      </div>
+                      <small class="mono" style="opacity:.6">Date range</small>
+                      <div class="chips"><b>1M</b><span>3M</span><span>6M</span><span>YTD</span><span>1Y</span><span>CUSTOM</span></div>
+                      <span class="field"><small>Compare against</small>Billed claims</span>
+                      <span class="field"><small>Unit</small>Billing units</span>
+                      <span class="field"><small>Flag</small>Shortages and aberrant claims</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="trust">
+            <span>The audit platform behind</span>
+            <b data-scramble aria-label={`${saved.prefix}${saved.value} million plus`}>{savedLong}</b> in audit recoupments saved
+          </p>
+        </section>
+
+        <!-- ================= THESIS ================= -->
+        <section class="wrap thesis">
+          <div class="thesis__head">
+            <h2 class="h2" data-words>PBMs move fast. <span class="dim">Your records should too.</span></h2>
+            <p data-reveal style="--d:2">
+              An audit letter asks one question: can you prove you bought what you billed? Most pharmacies start
+              looking for the answer after the deadline clock is already running.
+            </p>
+          </div>
+          <div class="fields" aria-hidden="true">
+            {tiles.map((k, i) => <div data-reveal style={`--d:${i}`} set:html={fieldSvg(k, 13)} />)}
+          </div>
+          <div class="thesis__cols">
+            <p data-reveal>
+              BatchRx brings in purchase invoices from every primary and secondary wholesaler and billed claims from
+              your pharmacy system, then matches them NDC by NDC. Shortages, early refills and quantity spikes surface
+              in a monthly report while there is still time to correct them.
+            </p>
+            <p data-reveal style="--d:1">
+              When a desktop, onsite, CMS or investigative audit does arrive, invoices and signature logs are already
+              stored, and a dedicated specialist works the response with you one-on-one, from the first document
+              request to the final submission.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= PLATFORM ================= -->
+      <section class="plat" id="platform">
+        <div class="wrap">
+          <h2 class="h2" data-words>Every report an auditor asks for.</h2>
+          <p class="plat__lead" data-reveal style="--d:2">
+            Purchased versus billed for every NDC, exposure ranked by payer, any claim found by BIN in seconds, and
+            aberrant claims flagged first. One platform, refreshed every month.
+          </p>
+        </div>
+        <div data-tabs>
+          <div class="tabs mono" role="tablist" aria-label="Reports">
+            {tabs.map((t, i) => (
+              <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.name}</button>
+            ))}
+          </div>
+          <div class="wrap">
+            <div class="stage-box" data-reveal>
+              {tabs.map((t, i) => (
+                <div class="app app--full" role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i !== 0}>
+                  <div class="app__rail" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i></div>
+                  <div class="doc">
+                    <h3>{t.title}</h3>
+                    <p class="doc__sub"><b>{t.name}</b><span>Sample data</span></p>
+                    <div class="doc__filters">
+                      {t.filters.map(([k, v]) => <span class="field"><small>{k}</small>{v}</span>)}
+                    </div>
+                    <table class="grid">
+                      <thead><tr>{t.cols.map((c) => <th>{c}</th>)}</tr></thead>
+                      <tbody>
+                        {t.rows.map((r) => (
+                          <tr>{r.map((c, k) => <td class={k === r.length - 1 ? (bad.has(c) ? 'bad' : 'ok') : undefined}>{c}</td>)}</tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="band">
+        <!-- ================= CARDS ================= -->
+        <section class="wrap cards" id="audits">
+          <article class="card card--deep" data-spot data-reveal>
+            <h3>Built to meet your pharmacy where it is today.</h3>
+            <p>
+              Some owners run one store and want the reports. Some want a specialist beside them on every audit. Some
+              oversee a dozen locations from one screen. BatchRx fits all three, in three steps: connect, reconcile,
+              respond.
+            </p>
+            <a href="#pricing" class="btn btn--s">See the plans</a>
+            <Fragment set:html={diagram} />
+          </article>
+          <div class="cards__col">
+            <article class="card card--sage" data-reveal style="--d:1">
+              <h3>Every audit type.</h3>
+              <p>A dedicated specialist on desktop, onsite, CMS and investigative audits.</p>
+              <a href={site.registerUrl} class="btn btn--s btn--ink">Get audit support</a>
+              <ul class="bars" aria-hidden="true">
+                {audits.map(([k, v, n, d]) => (
+                  <li><span>{k}<small>{v}</small></span><div set:html={strip(n, d)} /></li>
+                ))}
+              </ul>
+            </article>
+            <article class="card card--moss" data-spot data-reveal style="--d:2">
+              <h3>Runs in your environment.</h3>
+              <p>
+                The Desktop App installs on your own computer and keeps zero data on the cloud. HIPAA compliant either
+                way.
+              </p>
+              <div class="env" aria-hidden="true">
+                <span class="env__box">Your data</span>
+                <Fragment set:html={mosaic} />
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================= QUOTE ================= -->
+        <figure class="wrap quote">
+          <blockquote data-words><span class="q">“</span>{quote.quote}<span class="q">”</span></blockquote>
+          <figcaption data-reveal style="--d:4">
+            <i aria-hidden="true">{quote.name[0]}</i>
+            <b>{quote.name}</b>
+            <span>{quote.place}</span>
+          </figcaption>
+        </figure>
+
+        <!-- ================= EVALUATE / PRICING ================= -->
+        <section class="wrap eval" id="pricing">
+          <div class="eval__box" data-reveal>
+            <div class="eval__card">
+              <h2>Find the shortage on your own schedule.</h2>
+              <Fragment set:html={fieldSvg('scatter', 15)} />
+              <p>Without BatchRx <span>After the letter</span></p>
+              <Fragment set:html={fieldSvg('orbit', 15)} />
+              <p>With BatchRx <span>Before the letter</span></p>
+            </div>
+            <div class="eval__main">
+              <p>
+                Reconciliation only helps if it happens before the audit does. Start this month and know where every
+                payer stands.
+              </p>
+              <div class="eval__cta">
+                <a href={site.registerUrl} class="btn">Get started</a>
+                <a href={`${base}/pricing`}>From ${plans[0].price} per pharmacy a month. Compare plans →</a>
+              </div>
+              <div class="eval__shot">
+                <div class="app">
+                  <div class="doc">
+                    <p class="doc__sub"><b>Plans</b><span>Billed monthly</span><span>No setup fees</span></p>
+                    <ul class="plans" style="margin-top:18px">
+                      {plans.map((p) => (
+                        <li><b>{p.name}</b><em><strong>${p.price}</strong> / mo</em><span>{p.line}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="foot">
+      <div class="foot__field" aria-hidden="true"><Fragment set:html={fieldSvg('foot', 26, 0.34)} /></div>
+      <div class="wrap">
+        <p class="foot__top" data-words>Be ready before the letter.</p>
+        <div class="foot__base mono">
+          <ul>
+            {nav.map(([t, href]) => <li><a href={href}>{t}</a></li>)}
+            <li><a href={`${base}/pricing`}>Compare plans</a></li>
+            {versions.map(([t, href]) => <li><a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a></li>)}
+          </ul>
+          <span>© {year} · BatchRx</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import { angle, type Kind } from '../version5/fields';
+
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const fine = matchMedia('(pointer: fine)').matches;
+
+      /* ---------- Mobile menu ---------- */
+      const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+      const sheet = document.querySelector<HTMLElement>('[data-menu]');
+      const setMenu = (open: boolean) => {
+        if (!toggle || !sheet) return;
+        toggle.setAttribute('aria-expanded', String(open));
+        sheet.hidden = !open;
+      };
+      toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+      sheet?.addEventListener('click', (e) => (e.target as HTMLElement).closest('a') && setMenu(false));
+      addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
+
+      /* ---------- Headlines: split into words, light up in view ---------- */
+      document.querySelectorAll<HTMLElement>('[data-words]').forEach((root) => {
+        let i = 0;
+        const split = (node: Node) => {
+          [...node.childNodes].forEach((child) => {
+            if (child.nodeType === Node.TEXT_NODE) {
+              const frag = document.createDocumentFragment();
+              (child.textContent ?? '').split(/(\s+)/).forEach((part) => {
+                if (!part) return;
+                if (/^\s+$/.test(part)) return void frag.append(' ');
+                const w = document.createElement('span');
+                w.className = 'w';
+                w.style.setProperty('--i', String(i++));
+                w.textContent = part;
+                frag.append(w);
+              });
+              child.replaceWith(frag);
+            } else if (child instanceof HTMLElement && !child.classList.contains('q')) split(child);
+          });
+        };
+        split(root);
+      });
+
+      /* ---------- Reveal on scroll ---------- */
+      const seen = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('is-in');
+            seen.unobserve(e.target);
+          }),
+        { rootMargin: '0px 0px -10% 0px' },
+      );
+      document.querySelectorAll('[data-words], [data-reveal]').forEach((el) => seen.observe(el));
+
+      /* ---------- Sticky nav tucks up once the page moves ---------- */
+      const navEl = document.querySelector<HTMLElement>('[data-nav]');
+      const tilt = document.querySelector<HTMLElement>('[data-tilt]');
+      let ticking = false;
+      const onScroll = () => {
+        ticking = false;
+        navEl?.classList.toggle('is-stuck', scrollY > 24);
+        // Product frame leans back at rest and levels out as it climbs the viewport.
+        if (tilt && !reduce) {
+          const r = tilt.getBoundingClientRect();
+          const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * 0.75)));
+          tilt.style.setProperty('--p', p.toFixed(3));
+        }
+      };
+      addEventListener('scroll', () => !ticking && ((ticking = true), requestAnimationFrame(onScroll)), { passive: true });
+      onScroll();
+
+      /* ---------- Pointer light: brighter grid on the stage, soft glow on cards ---------- */
+      if (fine) {
+        document.querySelectorAll<HTMLElement>('[data-glow], [data-spot]').forEach((el) =>
+          el.addEventListener('pointermove', (e) => {
+            const r = el.getBoundingClientRect();
+            el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+            el.style.setProperty('--my', `${e.clientY - r.top}px`);
+          }),
+        );
+      }
+
+      /* ---------- Figure scrambles, then settles left to right ---------- */
+      document.querySelectorAll<HTMLElement>('[data-scramble]').forEach((el) => {
+        const final = el.textContent ?? '';
+        if (reduce) return;
+        el.textContent = '';
+        const chars = [...final].map((c) => {
+          const s = document.createElement('span');
+          s.className = 'ch';
+          s.textContent = c;
+          s.setAttribute('aria-hidden', 'true');
+          el.append(s);
+          return s;
+        });
+        const digits = chars.filter((s) => /\d/.test(s.textContent ?? ''));
+        digits.forEach((s) => s.classList.add('is-live'));
+        const run = () => {
+          const t0 = performance.now();
+          const tick = (t: number) => {
+            const settled = Math.floor((t - t0 - 500) / 110);
+            digits.forEach((s, k) => {
+              const d = final[chars.indexOf(s)];
+              if (k <= settled) {
+                s.textContent = d;
+                s.classList.remove('is-live');
+              } else s.textContent = String(Math.floor(Math.random() * 10));
+            });
+            if (settled < digits.length) setTimeout(() => requestAnimationFrame(tick), 55);
+          };
+          requestAnimationFrame(tick);
+        };
+        new IntersectionObserver(
+          ([e], io) => {
+            if (!e.isIntersecting) return;
+            io.disconnect();
+            run();
+          },
+          { threshold: 1 },
+        ).observe(el);
+      });
+
+      /* ---------- Heat table: a cell lights up now and then ---------- */
+      const heatCells = [...document.querySelectorAll<HTMLElement>('[data-heat] td[class]')];
+      if (heatCells.length && !reduce)
+        setInterval(() => {
+          if (document.hidden) return;
+          const c = heatCells[Math.floor(Math.random() * heatCells.length)];
+          c.classList.remove('flash');
+          void c.offsetWidth;
+          c.classList.add('flash');
+        }, 1300);
+
+      /* ---------- Stroke fields: drift over time, turn toward the pointer ---------- */
+      type Stroke = { el: SVGLineElement; x: number; y: number; cx: number; cy: number };
+      type Field = { svg: SVGSVGElement; kind: Kind; strokes: Stroke[]; on: boolean; px: number; py: number; pull: number; want: number };
+      const fields: Field[] = [...document.querySelectorAll<SVGSVGElement>('svg[data-field]')].map((svg) => ({
+        svg,
+        kind: svg.dataset.field as Kind,
+        strokes: [...svg.querySelectorAll('line')].map((el) => {
+          const [x, y, cx, cy] = (el.dataset.p ?? '').split(',').map(Number);
+          return { el, x, y, cx, cy };
+        }),
+        on: false,
+        px: 0,
+        py: 0,
+        pull: 0,
+        want: 0,
+      }));
+      if (fields.length && !reduce) {
+        const vis = new IntersectionObserver((entries) =>
+          entries.forEach((e) => {
+            const f = fields.find((k) => k.svg === e.target);
+            if (f) f.on = e.isIntersecting;
+          }),
+        );
+        fields.forEach((f) => {
+          vis.observe(f.svg);
+          if (!fine) return;
+          // Track the pointer a little beyond the tile, so neighbours lean in too.
+          const host = f.svg.closest<HTMLElement>('.fields, .foot, .eval__card, .nav__news') ?? f.svg;
+          host.addEventListener('pointermove', (ev) => {
+            const e = ev as PointerEvent;
+            const r = f.svg.getBoundingClientRect();
+            f.px = ((e.clientX - r.left) / r.width) * 2 - 1;
+            f.py = ((e.clientY - r.top) / r.height) * 2 - 1;
+            f.want = 1;
+          });
+          host.addEventListener('pointerleave', () => (f.want = 0));
+        });
+        let last = 0;
+        const frame = (now: number) => {
+          requestAnimationFrame(frame);
+          if (now - last < 33 || document.hidden) return; // ~30fps is plenty for slow drift
+          last = now;
+          const t = now / 1000;
+          for (const f of fields) {
+            if (!f.on) continue;
+            f.pull += (f.want - f.pull) * 0.12;
+            for (const s of f.strokes) {
+              let a = angle(f.kind, s.x, s.y, t);
+              if (f.pull > 0.01) {
+                const dx = s.x - f.px;
+                const dy = s.y - f.py;
+                const w = Math.exp(-(dx * dx + dy * dy) * 1.6) * f.pull;
+                // Strokes have no direction, so blend on the half-turn.
+                let diff = Math.atan2(dy, dx) - a;
+                diff -= Math.PI * Math.round(diff / Math.PI);
+                a += diff * w;
+              }
+              s.el.setAttribute('transform', `rotate(${((a * 180) / Math.PI).toFixed(1)} ${s.cx} ${s.cy})`);
+            }
+          }
+        };
+        requestAnimationFrame(frame);
+      }
+
+      /* ---------- Report tabs: advance on a timer until someone takes over ---------- */
+      document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+        const list = root.querySelector<HTMLElement>('[role="tablist"]')!;
+        const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+        let idx = 0;
+        let auto = !reduce;
+        const go = (n: number, focus = false) => {
+          idx = (n + tabs.length) % tabs.length;
+          tabs.forEach((t, k) => {
+            const on = k === idx;
+            t.setAttribute('aria-selected', String(on));
+            t.tabIndex = on ? 0 : -1;
+            const panel = document.getElementById(t.getAttribute('aria-controls')!);
+            if (panel) panel.hidden = !on;
+            if (on && focus) t.focus();
+            // Keep the active tab in view when the list scrolls sideways on small screens.
+            if (on && list.scrollWidth > list.clientWidth) list.scrollTo({ left: t.offsetLeft - 24, behavior: 'smooth' });
+          });
+        };
+        const stop = () => {
+          auto = false;
+          list.classList.remove('is-auto');
+        };
+        if (auto) {
+          list.classList.add('is-auto', 'is-paused');
+          new IntersectionObserver(([e]) => list.classList.toggle('is-paused', !e.isIntersecting), { threshold: 0.3 }).observe(root);
+          root.addEventListener('pointerenter', () => list.classList.add('is-paused'));
+          root.addEventListener('pointerleave', () => list.classList.remove('is-paused'));
+          list.addEventListener('animationend', (e) => {
+            if (auto && e.animationName === 'fill') go(idx + 1);
+          });
+        }
+        tabs.forEach((t, k) => {
+          t.addEventListener('click', () => {
+            stop();
+            go(k);
+          });
+          t.addEventListener('keydown', (e) => {
+            const d = ({ ArrowRight: 1, ArrowLeft: -1 } as Record<string, number>)[e.key];
+            if (!d) return;
+            e.preventDefault();
+            stop();
+            go(k + d, true);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

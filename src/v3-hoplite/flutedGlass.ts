@@ -28,6 +28,7 @@ uniform float uTime;
 uniform float uFlute;
 uniform float uRise;
 uniform float uPitch;
+uniform float uBeam;
 
 const vec2 ACROSS = vec2(0.9659258, 0.2588190);
 const vec2 ALONG  = vec2(-0.2588190, 0.9659258);
@@ -39,6 +40,8 @@ const vec3 MINT_LIGHT   = vec3(0.561, 0.941, 0.741); // #8ff0bd (--glow-2)
 const vec3 EMERALD_GLOW = vec3(0.180, 0.831, 0.510); // #2ed482 (vivid --glow)
 const vec3 FOREST_TEAL  = vec3(0.067, 0.369, 0.294); // #115e4b (rich clinical teal)
 const vec3 DEEP_PINE    = vec3(0.051, 0.169, 0.153); // #0d2b27 (--dk)
+const vec3 GOLD         = vec3(0.965, 0.745, 0.290); // #f6be4a (warm leading edge of the beam)
+const vec3 BEAM_TEAL    = vec3(0.063, 0.431, 0.451); // #106e73 (cool trailing edge of the beam)
 
 vec3 hueShift(vec3 c, float angle) {
   const vec3 k = vec3(0.57735);
@@ -64,6 +67,31 @@ vec3 sampleAurora(vec2 pCss, float t, vec3 mintCol, vec3 emCol, vec3 tealCol) {
   float flare  = 0.72 + 0.56 * smoothstep(0.22, 1.0, nx);
 
   float d = (n.y - ridgeY) / flare;
+
+  // Beam variant (hoplite.sh manner): one tight two-tone ribbon on clear ground.
+  // A warm edge leads on the upper right and gives way to emerald, then a cool
+  // teal that carries alone down to the lower left; past it the ground returns.
+  if (uBeam > 0.5) {
+    d *= 1.35;
+    float warm = smoothstep(0.30, 0.72, nx);
+    float bGold    = smoothstep(-0.20, -0.08, d) * (1.0 - smoothstep(-0.02, 0.08, d)) * warm;
+    float lead     = mix(-0.16, 0.00, warm);
+    float bEmerald = smoothstep(lead - 0.06, lead + 0.06, d) * (1.0 - smoothstep(0.12, 0.22, d));
+    float bTeal    = smoothstep(0.10, 0.20, d) * (1.0 - smoothstep(0.26, 0.40, d));
+    float bSum = bGold + bEmerald + bTeal;
+    float bInv = bSum > 1.0 ? 1.0 / bSum : 1.0;
+    bGold *= bInv;
+    bEmerald *= bInv;
+    bTeal *= bInv;
+    vec3 beam =
+      GROUND    * max(0.0, 1.0 - (bGold + bEmerald + bTeal)) +
+      GOLD      * bGold +
+      emCol     * bEmerald +
+      BEAM_TEAL * bTeal;
+    // Lift the seams between tones toward white, like light through glass.
+    float seam = exp(-pow((d + 0.03) / 0.05, 2.0)) * warm + exp(-pow((d - 0.16) / 0.05, 2.0));
+    return mix(beam, PURE_WHITE, clamp(seam, 0.0, 1.0) * 0.16);
+  }
 
   // Normalized additive-style weights so emerald/mint/teal stay crystal-clean (zero mud)
   float wMint    = smoothstep(-0.18, -0.02, d) * (1.0 - smoothstep(0.03, 0.14, d));
@@ -192,6 +220,7 @@ export function mountFlutedGlass(canvas: HTMLCanvasElement): () => void {
   const flute = Number(canvas.dataset.flute ?? '1');
   const pitch = Number(canvas.dataset.pitch ?? '56');
   const doRise = canvas.dataset.rise !== undefined;
+  const beam = canvas.dataset.beam !== undefined ? 1 : 0;
 
   let gl: WebGLRenderingContext | null = null;
   try {
@@ -234,6 +263,7 @@ export function mountFlutedGlass(canvas: HTMLCanvasElement): () => void {
   const uFlute = gl.getUniformLocation(prog, 'uFlute');
   const uRise = gl.getUniformLocation(prog, 'uRise');
   const uPitch = gl.getUniformLocation(prog, 'uPitch');
+  const uBeam = gl.getUniformLocation(prog, 'uBeam');
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let visible = true;
@@ -267,6 +297,7 @@ export function mountFlutedGlass(canvas: HTMLCanvasElement): () => void {
     gl!.uniform1f(uFlute, flute);
     gl!.uniform1f(uRise, riseOffset);
     gl!.uniform1f(uPitch, pitch);
+    gl!.uniform1f(uBeam, beam);
     gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
 
     if (!reduced && visible) {

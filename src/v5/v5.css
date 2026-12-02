@@ -224,6 +224,70 @@ hr {
 .nav__links a:hover {
   color: var(--fg);
 }
+.nav__links {
+  align-items: center;
+}
+.nav__drop {
+  position: relative;
+}
+.nav__drop > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--mut);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.nav__drop > button:hover,
+.nav__drop:focus-within > button {
+  color: var(--fg);
+}
+.nav__drop > button::after {
+  content: '';
+  border: 3.5px solid transparent;
+  border-top: 4.5px solid currentColor;
+  border-bottom: 0;
+}
+.nav__menu {
+  position: absolute;
+  top: calc(100% - 10px);
+  left: -14px;
+  display: grid;
+  width: 180px;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.16s,
+    transform 0.16s,
+    visibility 0.16s;
+}
+.nav__drop:hover .nav__menu,
+.nav__drop:focus-within .nav__menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.nav__menu a {
+  padding: 9px 12px;
+  border-radius: 8px;
+}
+.nav__menu a:hover {
+  background: var(--card-2);
+}
+.nav__menu a[aria-current] {
+  color: var(--fg);
+  background: var(--card-2);
+}
 .nav__cta {
   display: flex;
   justify-content: flex-end;

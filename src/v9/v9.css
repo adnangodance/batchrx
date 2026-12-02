@@ -290,6 +290,15 @@ svg {
 .nav__menu a:hover::before {
   background: var(--green);
 }
+.nav__menu--sm {
+  width: 190px;
+}
+.nav__menu--sm a::before {
+  grid-row: auto;
+}
+.nav__menu a[aria-current]::before {
+  background: var(--green);
+}
 .nav__menu small {
   font-size: 13px;
   color: var(--mute);

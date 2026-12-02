@@ -1,0 +1,785 @@
+---
+/**
+ * BatchRx — Version 4.
+ * Layout language after questrade.com: a thin notice bar and a header that
+ * takes the tone of whatever section sits under it; a full-height dark hero
+ * with one centred line, a lime action and a row of proof points over an
+ * oversized ticker; a pinned four-step story on paper; a lime quote band; a
+ * dark product window; a tabbed comparison table with a lime column; one
+ * oversized statement; a portrait-card carousel; a three-up on dark; a closing
+ * headline against a ribbed sculpture; and a footer that ends on a full-width
+ * wordmark. Square corners throughout. Artwork is generated here as SVG and
+ * every screen is built in markup with sample data.
+ */
+import '../version4/version4.css';
+import { site, plans, stats, payers, pmsSystems, wholesalers, testimonials } from '../site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const year = new Date().getFullYear();
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://adnangodance.github.io');
+const THIS = 'Version 4';
+
+const LOGO =
+  'M18.39 4.53 15.7 1.84a2.6 2.6 0 0 0-3.68 0L9.34 4.53a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM10.89 12.03 8.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM25.89 12.03 23.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM18.39 19.53l-2.69-2.69a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67Z';
+const ARROW =
+  '<svg class="q-arr" viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 7h11M8 3l4 4-4 4"/></svg>';
+const CHECK =
+  '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="m6 10.3 2.7 2.7L14.2 7.4" fill="none" stroke-width="1.7"/></svg>';
+const CROSS =
+  '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>';
+
+const versions = [
+  ['Version 1', `${base}/`],
+  ['Version 1B', `${base}/version-1b`],
+  ['Version 2', `${base}/version-2`],
+  ['Version 3', `${base}/version-3`],
+  ['Version 4', `${base}/version-4`],
+  ['Version 5', `${base}/version-5`],
+  ['Version 6', `${base}/version-6`],
+  ['Version 7', `${base}/version-7`],
+  ['Version 8', `${base}/version-8`],
+  ['Version 9', `${base}/version-9`],
+  ['Version 10', `${base}/version-10`],
+  ['Version 11', `${base}/version-11`],
+  ['Version 12', `${base}/version-12`],
+  ['Version 13', `${base}/version-13`],
+  ['Version 14', `${base}/version-14`],
+];
+const nav = [
+  ['Platform', '#platform'],
+  ['Audits', '#compare'],
+  ['Customers', '#stories'],
+  ['Pricing', `${base}/pricing`],
+];
+
+const fmt = (s: (typeof stats)[number]) =>
+  `${'prefix' in s ? (s.prefix ?? '') : ''}${s.value.toLocaleString('en-US')}${s.suffix ?? ''}`;
+const stat = (label: string) => fmt(stats.find((s) => s.label === label) ?? stats[0]);
+
+/* ---------- Ribbed sculptures: fins laid along a curve, shaded by position ---------- */
+type Fin = [x: number, y: number, angle: number, length: number];
+const mix = (a: number[], b: number[], k: number) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+function sculpt(id: string, n: number, thick: number, fin: (t: number) => Fin, greenAt = 0.5, greenWidth = 0.16) {
+  let out = `<defs><linearGradient id="${id}"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></linearGradient></defs>`;
+  for (let i = 0; i < n; i++) {
+    const t = i / n;
+    const [x, y, a, len] = fin(t);
+    const shade = 0.5 + 0.5 * Math.sin(t * Math.PI * 6 + 1);
+    const d = Math.abs(((t - greenAt + 1.5) % 1) - 0.5);
+    const g = Math.max(0, 1 - d / greenWidth);
+    const rgb = mix(mix([34, 40, 36], [236, 240, 232], shade), [150, 226, 132], g * 0.85);
+    const box = `x="${(-len / 2).toFixed(1)}" y="${-thick / 2}" width="${len.toFixed(1)}" height="${thick}" rx="${thick / 2}"`;
+    out += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"><rect ${box} fill="rgb(${rgb})"/><rect ${box} fill="url(#${id})"/></g>`;
+  }
+  return out;
+}
+const TAU = Math.PI * 2;
+// A three-lobed ring whose fins twist as they travel.
+const knot = (id: string, greenAt = 0.5) =>
+  sculpt(
+    id,
+    132,
+    11,
+    (t) => {
+      const th = t * TAU;
+      const r = 205 * (1 + 0.36 * Math.cos(3 * th));
+      return [400 + r * Math.cos(th), 400 + r * Math.sin(th) * 0.86, t * 360 + 62 * Math.sin(3 * th), 250 * (0.72 + 0.28 * Math.cos(3 * th + 1))];
+    },
+    greenAt,
+  );
+// A long ribbon that rolls over itself, for the wide closing artwork.
+const ribbon = sculpt(
+  'q-sh-rib',
+  150,
+  12,
+  (t) => {
+    const p = t * TAU * 1.6 + 0.6;
+    const grow = 0.5 + 0.5 * Math.min(1, t * 4);
+    return [150 + t * 1090, 180 + 130 * Math.sin(p) + t * 70, 90 + 66 * Math.cos(p), 330 * (0.66 + 0.34 * Math.sin(p + 0.2)) * grow];
+  },
+  0.56,
+  0.14,
+);
+
+/* ---------- Hero ticker ---------- */
+const ticker = ['Invoice audits', 'Desktop audits', 'OnSite audits', 'CMS reviews', 'Investigative', 'BIN search', 'Aberrant claims', 'Document vault'];
+
+/* ---------- Pinned story ---------- */
+const steps = [
+  {
+    t: 'Connect every source',
+    d: 'Upload purchase invoices from your primary and secondary wholesalers and billed claims from your pharmacy system.',
+    cta: 'See what connects',
+    href: '#closing',
+  },
+  {
+    t: 'Reconcile by NDC',
+    d: 'BatchRx matches every unit you bought against every unit you billed, and shows the shortages a PBM would find.',
+    cta: 'See the platform',
+    href: '#platform',
+  },
+  {
+    t: 'Answer with a specialist',
+    d: 'When a letter arrives, the documents are already organised and a dedicated specialist works the audit with you.',
+    cta: 'Compare the plans',
+    href: '#compare',
+  },
+  {
+    t: 'Stay audit-ready',
+    d: 'Reports, BIN search and a document vault keep every month closed out, so the next request is never a scramble.',
+    cta: 'Get started',
+    href: site.registerUrl,
+  },
+];
+const sources = [
+  ['PR', 'PrimeRx', 'Billed claims', 'Synced'],
+  ['KN', 'Kinray', 'Primary wholesaler', 'Synced'],
+  ['MC', 'McKesson', 'Secondary wholesaler', 'Synced'],
+  ['RV', 'Real Value', 'Secondary wholesaler', 'Syncing'],
+];
+const recon = [
+  ['Lisinopril 10 mg', '120', '150', '−30', true],
+  ['Omeprazole 20 mg', '90', '110', '−20', true],
+  ['Atorvastatin 20 mg', '240', '240', '0', false],
+  ['Metformin 500 mg', '500', '500', '0', false],
+] as const;
+const packet = [
+  ['Wholesaler invoices', 'Attached'],
+  ['Signature logs', 'Attached'],
+  ['Claim history by BIN', 'Attached'],
+  ['Cover letter', 'In review'],
+];
+const kit = ['Inventory report', 'PBM report', 'Billed & BIN search', 'Aberrant claims', 'Document vault', 'Dedicated specialist'];
+
+/* ---------- Product window ---------- */
+const winTabs = ['Inventory', 'PBM report', 'Billed', 'Aberrant', 'BIN search', 'Documents', 'Audits'];
+const winRows = [
+  ['0071-0155-23', 'Lisinopril 10 mg', 'Kinray', 'Express Scripts', '120', '150', '−30', '$1,950'],
+  ['0093-5264-56', 'Omeprazole 20 mg', 'Kinray + McK', 'CVS Caremark', '90', '110', '−20', '$1,300'],
+  ['0093-0150-01', 'Atorvastatin 20 mg', 'Kinray', 'Express Scripts', '240', '240', '0', '—'],
+  ['0093-1048-01', 'Metformin 500 mg', 'McKesson', 'Prime Therapeutics', '500', '500', '0', '—'],
+  ['0003-0894-21', 'Eliquis 5 mg', 'McKesson', 'OptumRx', '180', '180', '0', '—'],
+  ['0597-0153-30', 'Jardiance 25 mg', 'Real Value', 'CVS Caremark', '60', '60', '0', '—'],
+  ['0169-4132-12', 'Ozempic 1 mg', 'McKesson', 'OptumRx', '24', '24', '0', '—'],
+];
+const exposure = [
+  ['Express Scripts', '$1,950', 100],
+  ['CVS Caremark', '$1,300', 67],
+  ['OptumRx', 'Clear', 0],
+  ['Prime Therapeutics', 'Clear', 0],
+] as const;
+
+/* ---------- Comparison tabs. true = included, false = not, a string = a note ---------- */
+type Cell = boolean | string;
+const tables: { id: string; label: string; cols: string[]; hl: number; rows: [string, string, ...Cell[]][] }[] = [
+  {
+    id: 'platform',
+    label: 'Platform',
+    cols: ['BatchRx', 'Spreadsheets', 'PMS reports'],
+    hl: 0,
+    rows: [
+      ['Purchased vs. billed, by NDC', 'Every wholesaler invoice against every claim.', true, 'By hand', false],
+      ['Shortages ranked by payer', 'See which PBM carries the exposure.', true, false, false],
+      ['Aberrant claim flags', 'Early refills and quantity spikes surfaced.', true, false, 'Limited'],
+      ['BIN search', 'Find any claim by drug, date, payer or BIN.', true, false, 'Limited'],
+      ['Document vault', 'Invoices and signatures stored audit-ready.', true, 'Folders', false],
+      ['Every store on one screen', 'Built for multi-store owners.', true, false, false],
+    ],
+  },
+  {
+    id: 'audits',
+    label: 'Audits',
+    cols: ['BatchRx', 'On your own', 'After the letter'],
+    hl: 0,
+    rows: [
+      ['Invoice audits', 'The reconciliation PBMs run, done first.', true, 'By hand', 'Too late'],
+      ['Desktop audits', 'Complete packets, sent before the deadline.', true, 'By hand', 'Rushed'],
+      ['OnSite audits', 'Records organised before the auditor walks in.', true, false, 'Rushed'],
+      ['CMS reviews', 'Answered requirement by requirement.', true, false, false],
+      ['Investigative audits', 'Focused support when the stakes are highest.', true, false, false],
+      ['A dedicated specialist', 'One-on-one, on every audit.', true, false, false],
+    ],
+  },
+  {
+    id: 'plans',
+    label: 'Plans',
+    cols: plans.map((p) => `${p.name} · $${p.price}`),
+    hl: Math.max(0, plans.findIndex((p) => 'featured' in p && p.featured)),
+    rows: [
+      ['Reports and audit tools', 'Inventory, PBM, billed and aberrant reports.', true, true, true],
+      ['BIN search and document vault', 'Everything an auditor asks for, in one place.', true, true, true],
+      ['A dedicated specialist', 'On every audit, start to finish.', false, true, true],
+      ['Desktop, OnSite, CMS, investigative', 'Worked with you, one-on-one.', false, true, true],
+      ['Runs on your own computer', 'Installed as a desktop application.', false, false, true],
+      ['Zero data on the cloud', 'Nothing stored off your machine.', false, false, true],
+    ],
+  },
+];
+
+/* ---------- Stories ---------- */
+const words = ['protected', 'prepared', 'paid'];
+const tex = ['brand-a', 'brand-c', 'tex-b', 'brand-d'];
+const lines = [
+  'Twelve pharmacies, one screen.',
+  'Compliance without the scramble.',
+  'Recoupments prevented, records in order.',
+  'Peace of mind, every month.',
+];
+
+/* ---------- Three-up ---------- */
+const edge = [
+  ['See it before they do', 'Every unit purchased is matched to every unit billed, so a shortage shows up on your screen, not in a recoupment letter.'],
+  ['Never miss a deadline', 'Audit requests, due dates and the documents each one needs sit in one queue, with nothing left in a filing cabinet.'],
+  ['A specialist on every letter', 'Desktop, OnSite, CMS or investigative: someone who works audits every day stays with you until it closes.'],
+];
+
+/* ---------- Closing proof row ---------- */
+const proof = [
+  ['M3 5h14v11H3zM3 8h14', `${payers.length} payers tracked`, `${payers.slice(0, 3).join(', ')} and more.`],
+  ['M4 3h12v14H4zM7 7h6M7 10h6M7 13h3', 'Every major PMS', `${pmsSystems.slice(0, 3).join(', ')} and more.`],
+  ['M2 8l8-5 8 5v8H2zM7 16v-5h6v5', `${wholesalers.length}+ wholesalers`, 'Primary and secondary, side by side.'],
+  ['M10 2l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V5z', 'HIPAA compliant', 'Or keep everything off the cloud.'],
+];
+
+const foot = [
+  ['Platform', [['Inventory report', '#platform'], ['PBM report', '#platform'], ['Billed & BIN search', '#platform'], ['Aberrant claims', '#platform'], ['Document vault', '#platform']]],
+  ['Audits', [['Invoice audits', '#compare'], ['Desktop audits', '#compare'], ['OnSite audits', '#compare'], ['CMS reviews', '#compare'], ['Investigative', '#compare']]],
+  ['Company', [['Customers', '#stories'], ['Pricing', `${base}/pricing`], ['Log in', `${base}/login`], ['Get started', site.registerUrl]]],
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx — Turn every audit in your favour</title>
+    <meta
+      name="description"
+      content={`BatchRx reconciles what your pharmacy bought against what it billed, flags shortages before PBMs do, and puts a specialist on every audit. From $${plans[0].price}/month, HIPAA compliant.`}
+    />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#131815" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="q-skip">Skip to main content</a>
+
+    <!-- ================= Notice bar + header ================= -->
+    <header class="q-top" data-top data-tone="dark">
+      <p class="q-note">
+        Serving {stat('Active pharmacies')} pharmacies across all 50 states.
+        <a href={`${base}/pricing`}>See plans from ${plans[0].price}/month</a>
+      </p>
+      <div class="q-bar">
+        <a href={`${base}/version-4`} class="q-brand" aria-label="BatchRx home">
+          <svg viewBox="0 0 27.7279 27.7279" width="20" height="20" aria-hidden="true"><path d={LOGO} fill="currentColor"></path></svg>
+          BatchRx
+        </a>
+        <nav class="q-nav" aria-label="Primary">
+          {nav.map(([t, href]) => <a href={href}>{t}</a>)}
+          <div class="q-drop">
+            <button type="button" aria-haspopup="true">Versions</button>
+            <div class="q-drop__menu">
+              {versions.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+            </div>
+          </div>
+        </nav>
+        <div class="q-bar__end">
+          <a href={`${base}/login`} class="q-login">Log in</a>
+          <a href={site.registerUrl} class="q-btn q-btn--sm">Get started</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================= Hero ================= -->
+      <section class="q-hero" data-tone="dark" aria-labelledby="q-hero-title">
+        <div class="q-hero__art" aria-hidden="true" style={`--tex: url('${base}/v2/tex-b.jpg')`}>
+          <svg class="q-hero__knot" viewBox="0 0 800 800" set:html={knot('q-sh-hero', 0.3)} />
+        </div>
+        <div class="q-hero__mid">
+          <h1 id="q-hero-title">Turn every audit in your favour</h1>
+          <a href={site.registerUrl} class="q-btn">Get started <Fragment set:html={ARROW} /></a>
+        </div>
+        <ul class="q-hero__facts">
+          {stats.map((s) => (
+            <li>
+              <b>{fmt(s)}</b>
+              {s.label}
+            </li>
+          ))}
+        </ul>
+        <div class="q-tick" aria-hidden="true">
+          <div class="q-tick__row">
+            {[0, 1].map(() => ticker.map((t) => <span>{t}</span>))}
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Pinned story ================= -->
+      <section class="q-story" data-tone="light" data-story style={`--n: ${steps.length}`} aria-labelledby="q-story-title">
+        <div class="q-story__pin">
+          <div class="q-wrap">
+            <div class="q-head">
+              <h2 id="q-story-title">For independent pharmacies</h2>
+              <p>Reconcile what you bought against what you billed, and face every audit with a specialist beside you.</p>
+            </div>
+            <div class="q-story__grid">
+              <div class="q-panes" style={`--tex: url('${base}/v2/brand-a.jpg')`}>
+                <!-- 1 · sources -->
+                <div class="q-pane q-pane--sage on" data-pane>
+                  <svg class="q-pane__knot" viewBox="0 0 800 800" aria-hidden="true" set:html={knot('q-sh-p1', 0.05)} />
+                  <div class="q-glass-stack">
+                    {sources.map(([code, name, role, st]) => (
+                      <div class="q-glass q-src">
+                        <span class="q-src__code">{code}</span>
+                        <span>
+                          <b>{name}</b>
+                          <small>{role}</small>
+                        </span>
+                        <em class:list={{ wait: st !== 'Synced' }}>{st}</em>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <!-- 2 · reconciliation -->
+                <div class="q-pane q-pane--night" data-pane>
+                  <svg class="q-pane__knot q-pane__knot--low" viewBox="0 0 800 800" aria-hidden="true" set:html={knot('q-sh-p2', 0.75)} />
+                  <div class="q-glass q-recon">
+                    <p class="q-glass__t">October · purchased vs. billed</p>
+                    <table>
+                      <thead>
+                        <tr><th>Drug</th><th>Bought</th><th>Billed</th><th>Variance</th></tr>
+                      </thead>
+                      <tbody>
+                        {recon.map(([drug, b, c, v, bad]) => (
+                          <tr>
+                            <td>{drug}</td>
+                            <td>{b}</td>
+                            <td>{c}</td>
+                            <td><span class:list={['q-tag', bad ? 'q-tag--bad' : 'q-tag--ok']}>{bad ? v : 'Matched'}</span></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <!-- 3 · audit packet -->
+                <div class="q-pane q-pane--sage" data-pane>
+                  <svg class="q-pane__knot q-pane__knot--left" viewBox="0 0 800 800" aria-hidden="true" set:html={knot('q-sh-p3', 0.45)} />
+                  <div class="q-glass-stack">
+                    <div class="q-glass q-letter">
+                      <p class="q-glass__t">Express Scripts <span class="q-tag q-tag--hot">Desktop audit</span></p>
+                      <p>14 prescriptions requested. Response due in 9 days.</p>
+                    </div>
+                    <div class="q-glass q-packet">
+                      {packet.map(([doc, st]) => (
+                        <p>
+                          {doc}
+                          <span class:list={['q-tag', st === 'Attached' ? 'q-tag--ok' : 'q-tag--dim']}>{st}</span>
+                        </p>
+                      ))}
+                    </div>
+                    <div class="q-glass q-who">
+                      <span class="q-who__d">9</span>
+                      <span>
+                        <b>Your specialist</b>
+                        <small>Reviewing the cover letter</small>
+                      </span>
+                      <em>Today</em>
+                    </div>
+                  </div>
+                </div>
+                <!-- 4 · the kit -->
+                <div class="q-pane q-pane--night" data-pane>
+                  <svg class="q-pane__knot q-pane__knot--mid" viewBox="0 0 800 800" aria-hidden="true" set:html={knot('q-sh-p4', 0.6)} />
+                  <div class="q-kit">
+                    {kit.map((k) => <span class="q-glass">{k}</span>)}
+                  </div>
+                </div>
+              </div>
+
+              <ol class="q-steps">
+                {steps.map((s, i) => (
+                  <li class:list={{ on: i === 0 }} data-step>
+                    <button type="button" aria-expanded={i === 0 ? 'true' : 'false'}>{s.t}</button>
+                    <div class="q-steps__body">
+                      <div>
+                        <p>{s.d}</p>
+                        <a href={s.href} class="q-btn q-btn--grey">{s.cta}</a>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Quote band ================= -->
+      <section class="q-quote" data-tone="lime" aria-label="What pharmacy owners say">
+        <figure class="q-wrap" data-rv>
+          <blockquote>“{testimonials[0].quote}”</blockquote>
+          <figcaption>{testimonials[0].name}, {testimonials[0].place}</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= Product window ================= -->
+      <section class="q-made" id="platform" data-tone="dark" aria-labelledby="q-made-title">
+        <div class="q-wrap">
+          <div class="q-head" data-rv>
+            <h2 id="q-made-title">Made to catch it first</h2>
+            <p>One workspace for every report an auditor can ask for. Sample data shown.</p>
+          </div>
+          <div class="q-win" data-rv role="img" aria-label="The BatchRx inventory report: purchased and billed units for each NDC, with two shortages flagged and exposure ranked by payer.">
+            <div class="q-win__rail" aria-hidden="true">
+              <svg viewBox="0 0 27.7279 27.7279" width="16" height="16"><path d={LOGO} fill="currentColor"></path></svg>
+              <i class="on"></i><i></i><i></i><i></i>
+            </div>
+            <div class="q-win__main" aria-hidden="true">
+              <div class="q-win__tabs">
+                {winTabs.map((t, i) => <span class:list={{ on: i === 0 }}>{t}</span>)}
+                <em>October 2026</em>
+              </div>
+              <div class="q-win__body">
+                <table class="q-win__table">
+                  <thead>
+                    <tr><th>NDC</th><th>Drug</th><th>Supplier</th><th>Payer</th><th>Bought</th><th>Billed</th><th>Var.</th><th>At risk</th></tr>
+                  </thead>
+                  <tbody>
+                    {winRows.map((r) => (
+                      <tr class:list={{ bad: r[6] !== '0' }}>
+                        {r.map((c) => <td>{c}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div class="q-win__side">
+                  <p class="q-win__k">Exposure by payer</p>
+                  {exposure.map(([name, amt, pct]) => (
+                    <div class="q-win__exp">
+                      <span>{name}</span>
+                      <b class:list={{ clear: pct === 0 }}>{amt}</b>
+                      <i style={`--p: ${pct}%`}></i>
+                    </div>
+                  ))}
+                  <p class="q-win__k">This month</p>
+                  <div class="q-win__nums">
+                    <span><b>98.6%</b>Units matched</span>
+                    <span><b>2</b>Shortages</span>
+                    <span><b>$3,250</b>At risk</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Comparison ================= -->
+      <section class="q-cmp" id="compare" data-tone="dark" aria-labelledby="q-cmp-title">
+        <div class="q-wrap">
+          <div class="q-head" data-rv>
+            <h2 id="q-cmp-title">Thorough by design</h2>
+          </div>
+          <div class="q-pills" role="tablist" aria-label="Compare" data-rv>
+            {tables.map((t, i) => (
+              <button type="button" role="tab" id={`q-tab-${t.id}`} aria-controls={`q-panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {tables.map((t, i) => (
+            <div class="q-cmp__panel" role="tabpanel" id={`q-panel-${t.id}`} aria-labelledby={`q-tab-${t.id}`} hidden={i !== 0} data-rv={i === 0 ? '' : undefined}>
+              <table>
+                <thead>
+                  <tr>
+                    <td></td>
+                    {t.cols.map((c, k) => <th scope="col" class:list={{ hl: k === t.hl }}>{c}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {t.rows.map(([name, note, ...cells]) => (
+                    <tr>
+                      <th scope="row">
+                        {name}
+                        <small>{note}</small>
+                      </th>
+                      {cells.map((c, k) => (
+                        <td class:list={{ hl: k === t.hl }}>
+                          {c === true ? (
+                            <Fragment>
+                              <Fragment set:html={CHECK} />
+                              <span class="q-sr">Included</span>
+                            </Fragment>
+                          ) : c === false ? (
+                            <Fragment>
+                              <Fragment set:html={CROSS} />
+                              <span class="q-sr">Not included</span>
+                            </Fragment>
+                          ) : (
+                            c
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ================= Statement ================= -->
+      <section class="q-say" data-tone="light" aria-label="The BatchRx record">
+        <div class="q-wrap" data-rv>
+          <p class="q-say__t">
+            Don’t wait for the recoupment letter. Reconcile every unit you buy against every claim you bill, on the platform that has saved pharmacies{' '}
+            {stat('Audit recoupments saved')}.
+          </p>
+          <p class="q-say__n">
+            Audit recoupments saved across {stat('Audits generated')} audits<br />for {stat('Active pharmacies')} active pharmacies.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= Stories ================= -->
+      <section class="q-stories" id="stories" data-tone="light" aria-labelledby="q-stories-title">
+        <div class="q-wrap">
+          <h2 id="q-stories-title" class="q-stories__t">
+            Where pharmacies are
+            <span class="q-sr">protected, prepared and paid</span>
+            <span class="q-rot" data-rot aria-hidden="true">
+              {words.map((w, i) => <span class:list={{ on: i === 0 }}>{w}</span>)}
+            </span>
+          </h2>
+          <p class="q-stories__p">How owners use BatchRx to stay ahead of their PBMs, in their own words.</p>
+        </div>
+        <div class="q-cards" data-cards tabindex="0" role="group" aria-label="Customer stories">
+          {testimonials.map((t, i) => (
+            <figure class="q-card" style={`--tex: url('${base}/v2/${tex[i % tex.length]}.jpg')`}>
+              <span class="q-card__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="q-card__mono" aria-hidden="true">{t.name[0]}</span>
+              <blockquote>
+                <b>“{lines[i % lines.length]}”</b>
+                {t.quote}
+              </blockquote>
+              <figcaption>{t.name} · {t.place}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <div class="q-dashes" data-dashes>
+          {testimonials.map((t, i) => <button type="button" class:list={{ on: i === 0 }} aria-label={`Show story ${i + 1}: ${t.name}`}></button>)}
+        </div>
+      </section>
+
+      <!-- ================= Three-up ================= -->
+      <section class="q-edge" data-tone="dark" aria-labelledby="q-edge-title">
+        <div class="q-wrap">
+          <div class="q-head" data-rv>
+            <h2 id="q-edge-title">Your standing advantage</h2>
+            <p>Know what a PBM will find before it looks, and turn every request into a routine reply.</p>
+          </div>
+          <div class="q-edge__grid" data-rv>
+            {edge.map(([t, d]) => (
+              <div>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Closing ================= -->
+      <section class="q-end" id="closing" data-tone="light" aria-labelledby="q-end-title">
+        <svg class="q-end__art" viewBox="0 0 1200 640" preserveAspectRatio="xMaxYMin meet" aria-hidden="true" set:html={ribbon} />
+        <div class="q-end__copy">
+          <h2 id="q-end-title">Stay ahead of<br />every audit</h2>
+          <a href={site.registerUrl} class="q-btn">Get started with BatchRx <Fragment set:html={ARROW} /></a>
+        </div>
+        <ul class="q-end__proof">
+          {proof.map(([d, t, s]) => (
+            <li>
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d={d}></path></svg>
+              <b>{t}</b>
+              {s}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+
+    <!-- ================= Footer ================= -->
+    <footer class="q-foot" data-tone="light">
+      <div class="q-foot__top">
+        <a href={site.registerUrl} class="q-promo">
+          <span>Every store, one screen</span>
+          <span class="q-promo__mock" aria-hidden="true">
+            {exposure.map(([name, amt, pct]) => (
+              <i>
+                {name}
+                <b class:list={{ clear: pct === 0 }}>{amt}</b>
+              </i>
+            ))}
+          </span>
+          <span class="q-promo__go">Get BatchRx <Fragment set:html={ARROW} /></span>
+        </a>
+        <nav class="q-foot__cols" aria-label="Footer">
+          {foot.map(([title, items]) => (
+            <div>
+              <h2>{title}</h2>
+              {items.map(([t, href]) => <a href={href}>{t}</a>)}
+            </div>
+          ))}
+          <div>
+            <h2>Versions</h2>
+            {versions.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+          </div>
+        </nav>
+      </div>
+      <p class="q-foot__fine">
+        The screens on this page show sample data for illustration. BatchRx is audit software and audit support for pharmacies; it is not legal advice, and results depend on
+        each pharmacy’s records and each payer’s findings. Plans are billed monthly: {plans.map((p) => `${p.name} $${p.price}`).join(', ')}.
+      </p>
+      <svg class="q-foot__mark" viewBox="0 0 1000 196" role="img" aria-label="BatchRx">
+        <text x="0" y="190" textLength="1000" lengthAdjust="spacingAndGlyphs">BatchRx</text>
+      </svg>
+      <div class="q-foot__end">
+        <span>HIPAA compliant</span>
+        <span>© {year} BatchRx</span>
+      </div>
+    </footer>
+
+    <script>
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* Header takes the tone of the section beneath it. */
+      const top = document.querySelector<HTMLElement>('[data-top]')!;
+      const toned = [...document.querySelectorAll<HTMLElement>('main [data-tone], footer[data-tone]')];
+      const setTone = () => {
+        const y = top.offsetHeight / 2;
+        const under = toned.find((s) => {
+          const r = s.getBoundingClientRect();
+          return r.top <= y && r.bottom > y;
+        });
+        if (under) top.dataset.tone = under.dataset.tone;
+        top.classList.toggle('is-solid', scrollY > 24);
+      };
+
+      /* Pinned story: scroll position picks the step on wide screens; taps pick it everywhere. */
+      const story = document.querySelector<HTMLElement>('[data-story]')!;
+      const stepEls = [...story.querySelectorAll<HTMLElement>('[data-step]')];
+      const panes = [...story.querySelectorAll<HTMLElement>('[data-pane]')];
+      const wide = matchMedia('(min-width: 900px) and (min-height: 620px)');
+      let current = 0;
+      const show = (i: number) => {
+        if (i === current) return;
+        current = i;
+        stepEls.forEach((el, k) => {
+          el.classList.toggle('on', k === i);
+          el.querySelector('button')!.setAttribute('aria-expanded', String(k === i));
+        });
+        panes.forEach((p, k) => p.classList.toggle('on', k === i));
+      };
+      const travel = () => story.offsetHeight - innerHeight;
+      const setStep = () => {
+        if (!wide.matches) return;
+        const p = Math.min(0.999, Math.max(0, -story.getBoundingClientRect().top / travel()));
+        show(Math.floor(p * stepEls.length));
+      };
+      stepEls.forEach((el, i) =>
+        el.querySelector('button')!.addEventListener('click', () => {
+          if (!wide.matches) return show(i);
+          const y = story.getBoundingClientRect().top + scrollY + (travel() * (i + 0.5)) / stepEls.length;
+          scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+        }),
+      );
+
+      let queued = false;
+      const onScroll = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          setTone();
+          setStep();
+        });
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', onScroll);
+      setTone();
+      setStep();
+
+      /* Comparison tabs. */
+      const tabs = [...document.querySelectorAll<HTMLElement>('.q-pills [role=tab]')];
+      const pick = (i: number, focus = false) => {
+        tabs.forEach((t, k) => {
+          t.setAttribute('aria-selected', String(k === i));
+          t.tabIndex = k === i ? 0 : -1;
+          const panel = document.getElementById(t.getAttribute('aria-controls')!)!;
+          panel.hidden = k !== i;
+          panel.classList.add('in');
+        });
+        if (focus) tabs[i].focus();
+      };
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => pick(i));
+        t.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') pick((i + 1) % tabs.length, true);
+          if (e.key === 'ArrowLeft') pick((i + tabs.length - 1) % tabs.length, true);
+        });
+      });
+
+      /* Rotating word. */
+      const rot = [...document.querySelectorAll<HTMLElement>('[data-rot] span')];
+      if (!reduce && rot.length > 1) {
+        let w = 0;
+        setInterval(() => {
+          rot[w].classList.remove('on');
+          w = (w + 1) % rot.length;
+          rot[w].classList.add('on');
+        }, 2400);
+      }
+
+      /* Story cards: dashes follow the scroll position and jump to a card. */
+      const cards = document.querySelector<HTMLElement>('[data-cards]')!;
+      const cardEls = [...cards.children] as HTMLElement[];
+      const dashes = [...document.querySelectorAll<HTMLElement>('[data-dashes] button')];
+      const nearest = () => {
+        const mid = cards.scrollLeft + cards.clientWidth / 2;
+        let best = 0;
+        cardEls.forEach((c, i) => {
+          const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+          if (d < Math.abs(cardEls[best].offsetLeft + cardEls[best].offsetWidth / 2 - mid)) best = i;
+        });
+        dashes.forEach((d, i) => d.classList.toggle('on', i === best));
+      };
+      cards.addEventListener('scroll', () => requestAnimationFrame(nearest), { passive: true });
+      dashes.forEach((d, i) =>
+        d.addEventListener('click', () => {
+          const c = cardEls[i];
+          cards.scrollTo({ left: c.offsetLeft - (cards.clientWidth - c.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+        }),
+      );
+
+      /* Rise-in on first view. */
+      const io = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('in');
+            io.unobserve(e.target);
+          }),
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      );
+      document.querySelectorAll('[data-rv]').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

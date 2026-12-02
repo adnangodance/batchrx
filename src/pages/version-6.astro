@@ -211,8 +211,20 @@ const fmt = (s: (typeof stats)[number]) =>
   `${'prefix' in s ? (s.prefix ?? '') : ''}${s.value.toLocaleString('en-US')}${s.suffix ?? ''}`;
 const versions = [
   ['Version 1', `${base}/`],
+  ['Version 1B', `${base}/version-1b`],
   ['Version 2', `${base}/version-2`],
+  ['Version 3', `${base}/version-3`],
+  ['Version 4', `${base}/version-4`],
+  ['Version 5', `${base}/version-5`],
   ['Version 6', `${base}/version-6`],
+  ['Version 7', `${base}/version-7`],
+  ['Version 8', `${base}/version-8`],
+  ['Version 9', `${base}/version-9`],
+  ['Version 10', `${base}/version-10`],
+  ['Version 11', `${base}/version-11`],
+  ['Version 12', `${base}/version-12`],
+  ['Version 13', `${base}/version-13`],
+  ['Version 14', `${base}/version-14`],
 ];
 ---
 
@@ -256,6 +268,12 @@ const versions = [
           <a href="#outcomes">Outcomes</a>
           <a href="#outcomes">Customers</a>
           <a href="#start">Pricing</a>
+          <div class="nav__drop">
+            <button type="button" aria-haspopup="true">Versions</button>
+            <div class="nav__menu nav__menu--sm">
+              {versions.map(([t, href]) => <a href={href} aria-current={t === 'Version 6' ? 'page' : undefined}><b>{t}</b></a>)}
+            </div>
+          </div>
         </nav>
         <div class="nav__right">
           <a href={site.loginUrl} class="nav__login">Log in</a>

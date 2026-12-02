@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+const bars = [32, 44, 39, 57, 48, 64, 54, 73, 67, 80, 74, 91];
+---
+<div class="hero-product" aria-label="Illustrative BatchRx dashboard">
+  <div class="product-orbit orbit-one"></div><div class="product-orbit orbit-two"></div>
+  <div class="mini-window">
+    <div class="mini-top"><span class="mini-mark"><Icon name="grid" size={16} /> batchrx</span><span class="sample-tag">Sample workspace</span><span class="mini-profile">JD</span></div>
+    <div class="mini-body">
+      <div class="mini-rail" aria-hidden="true"><span class="active"><Icon name="grid" size={17} /></span><span><Icon name="chart" size={17} /></span><span><Icon name="file" size={17} /></span><span><Icon name="search" size={17} /></span><span><Icon name="layers" size={17} /></span><span class="rail-bottom"><Icon name="help" size={17} /></span></div>
+      <div class="mini-content">
+        <div class="mini-welcome"><div><small>YOUR PHARMACY, IN FOCUS</small><h2>A clearer picture. Every day.</h2></div><span class="month">October <Icon name="chevron" size={13} /></span></div>
+        <div class="mini-metrics"><div><span>Claims reconciled</span><strong>4,286<span class="metric-unit">/ 4,312</span></strong><small><i></i> 99.4% matched</small></div><div><span>Potential exposure</span><strong>$2,148<span class="metric-unit">.00</span></strong><small class="metric-warning">26 claims to review</small></div></div>
+        <div class="mini-chart"><div class="chart-heading"><b>Your reconciliation activity</b><span>Purchased <i></i> Billed</span></div><div class="bar-chart">{bars.map((h, i) => <div style={`--bar:${h}%;--delay:${i * 55}ms`}><i></i><i></i></div>)}</div><div class="chart-dates"><span>OCT 01</span><span>OCT 15</span><span>OCT 31</span></div></div>
+        <div class="mini-table"><div class="mini-table-title"><b>Needs your attention</b><span>View reports</span></div><div class="mini-table-row muted"><span>Medication</span><span>Difference</span><span>Status</span></div><div class="mini-table-row"><b>Atorvastatin 20 mg</b><span>−30 units</span><em>Review</em></div><div class="mini-table-row"><b>Lisinopril 10 mg</b><span>−60 units</span><em>Review</em></div><div class="mini-table-row"><b>Metformin 500 mg</b><span>0 units</span><em class="matched">Matched</em></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="floating-note"><span class="note-icon"><Icon name="shield" size={25} /></span><div><b>Ready before the audit.</b><span>Your records. Reconciled.</span></div><span class="note-check"><Icon name="check" size={16} /></span></div>
+  <div class="product-caption"><span class="caption-line"></span> Less guesswork. More peace of mind.</div>
+</div>

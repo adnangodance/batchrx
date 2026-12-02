@@ -25,6 +25,26 @@ const links = [
   { href: home + '#stories', label: 'Customers' },
   { href: `${base}/pricing`, label: 'Pricing' },
 ];
+const versions = [
+  { href: home, name: 'Version 1' },
+  { href: `${base}/version-1b`, name: 'Version 1B' },
+  { href: `${base}/version-2`, name: 'Version 2' },
+  { href: `${base}/version-3`, name: 'Version 3' },
+  { href: `${base}/version-4`, name: 'Version 4' },
+  { href: `${base}/version-5`, name: 'Version 5' },
+  { href: `${base}/version-6`, name: 'Version 6' },
+  { href: `${base}/version-7`, name: 'Version 7' },
+  { href: `${base}/version-8`, name: 'Version 8' },
+  { href: `${base}/version-9`, name: 'Version 9' },
+  { href: `${base}/version-10`, name: 'Version 10' },
+  { href: `${base}/version-11`, name: 'Version 11' },
+  { href: `${base}/version-12`, name: 'Version 12' },
+  { href: `${base}/version-13`, name: 'Version 13' },
+  { href: `${base}/version-14`, name: 'Version 14' },
+];
+// This header only sits on Version 1 pages; mark Version 1 as current on its home page.
+const path = Astro.url.pathname.replace(/\/$/, '');
+const isCurrent = (href: string) => href === home && path === base;
 ---
 
 <header class="nv" data-nv>
@@ -46,6 +66,12 @@ const links = [
         </div>
       </div>
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      <div class="nv__drop">
+        <button type="button" aria-haspopup="true">Versions</button>
+        <div class="nv__menu nv__menu--sm">
+          {versions.map((v) => <a href={v.href} aria-current={isCurrent(v.href) ? 'page' : undefined}><b>{v.name}</b></a>)}
+        </div>
+      </div>
     </nav>
     <div class="nv__right">
       <a href={`${base}/login`} class="nv__login">Log in</a>
@@ -59,6 +85,7 @@ const links = [
     <a href={`${home}#problems`}>Platform</a>
     <a href={`${home}#problems`}>Audits</a>
     {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    {versions.map((v) => <a href={v.href} aria-current={isCurrent(v.href) ? 'page' : undefined}>{v.name}</a>)}
     <a href={`${base}/login`}>Log in</a>
   </div>
 </header>
@@ -193,6 +220,18 @@ const links = [
   }
   .nv__menu a:hover::before {
     background: var(--green);
+  }
+  .nv__menu--sm {
+    width: 190px;
+  }
+  .nv__menu--sm a::before {
+    grid-row: auto;
+  }
+  .nv__menu a[aria-current]::before {
+    background: var(--green);
+  }
+  .nv__sheet a[aria-current] {
+    background: var(--sage);
   }
   .nv__menu small {
     font-size: 13px;

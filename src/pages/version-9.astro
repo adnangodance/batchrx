@@ -1,0 +1,972 @@
+---
+/**
+ * BatchRx — Version 9.
+ * Layout language after raneo.co: black header and hero with a notched,
+ * auto-advancing showcase; grey "how" section with numbered cards on a rail;
+ * tabbed platform stage; framed dark audit cards; comparison table with our
+ * column lit; outcome tabs with large figures; FAQ; boxed closing banner and
+ * a columned black footer. All product visuals are built in markup, and the
+ * accent is BatchRx green. Additions beyond the reference: live stat
+ * counters, an integrations wall, and a recoupment calculator on pricing.
+ */
+import '../raneo/raneo.css';
+import { site, plans, stats, payers, pmsSystems, wholesalers, testimonials } from '../site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const year = new Date().getFullYear();
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://adnangodance.github.io');
+const THIS = 'Version 9';
+
+const LOGO =
+  'M18.39 4.53 15.7 1.84a2.6 2.6 0 0 0-3.68 0L9.34 4.53a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM10.89 12.03 8.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM25.89 12.03 23.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM18.39 19.53l-2.69-2.69a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67Z';
+const ARROW = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M1 7h11M8 3l4 4-4 4"/></svg>';
+
+/* Button label whose letters roll on hover. Labels are constants from this file. */
+const roll = (t: string) =>
+  `<span class="vh">${t}</span><span class="roll" aria-hidden="true">${[...t]
+    .map((c, i) => `<i data-c="${c}" style="--i:${i}"><span>${c}</span></i>`)
+    .join('')}</span>`;
+const arrow = `<span class="more__arrow" aria-hidden="true"><span>${ARROW}${ARROW}</span></span>`;
+
+const versions = [
+  ['Version 1', `${base}/`],
+  ['Version 2', `${base}/version-2`],
+  ['Version 3', `${base}/version-3`],
+  ['Version 4', `${base}/version-4`],
+  ['Version 5', `${base}/version-5`],
+  ['Version 6', `${base}/version-6`],
+  ['Version 7', `${base}/version-7`],
+  ['Version 8', `${base}/version-8`],
+  ['Version 9', `${base}/version-9`],
+  ['Version 10', `${base}/version-10`],
+  ['Version 11', `${base}/version-11`],
+  ['Version 12', `${base}/version-12`],
+  ['Version 13', `${base}/version-13`],
+  ['Version 14', `${base}/version-14`],
+];
+const nav = [
+  ['Platform', '#platform'],
+  ['Audits', '#audits'],
+  ['How it works', '#how'],
+  ['Results', '#results'],
+  ['Pricing', '#pricing'],
+  ['FAQ', '#faq'],
+];
+
+const fmt = (s: (typeof stats)[number]) =>
+  `${'prefix' in s ? (s.prefix ?? '') : ''}${s.value.toLocaleString('en-US')}${s.suffix ?? ''}`;
+
+/* ---------- Hero showcase (sample data) ---------- */
+const recon = [
+  ['Atorvastatin 40 mg', '90 ct', '1,260', '1,260', '0', ''],
+  ['Metformin ER 500 mg', '100 ct', '2,400', '2,300', '+100', ''],
+  ['Apixaban 5 mg', '60 ct', '540', '600', '−60', 'short'],
+  ['Lisinopril 20 mg', '100 ct', '1,800', '1,800', '0', ''],
+  ['Semaglutide 1 mg', 'pen', '22', '24', '−2', 'short'],
+];
+const exposure = [
+  [payers[0], '$4,180', 100],
+  [payers[1], '$2,960', 71],
+  [payers[2], '$1,240', 30],
+];
+const packet = [
+  ['Wholesaler invoices', 'Kinray, McKesson', 'Attached', ''],
+  ['Signature logs', '14 prescriptions', 'Attached', ''],
+  ['Prescription hard copies', '14 prescriptions', 'Attached', ''],
+  ['Claim history export', 'By BIN and date', 'Attached', ''],
+  ['Cover letter', 'With your specialist', 'In review', 'wait'],
+];
+const stores = [
+  ['Brooklyn', 99, '1 audit open'],
+  ['Queens', 97, 'No audits'],
+  ['Manhattan', 100, 'No audits'],
+  ['Bronx', 94, '2 audits open'],
+  ['Staten Island', 98, 'No audits'],
+];
+
+/* ---------- Platform ---------- */
+const platform = [
+  {
+    name: 'Inventory report',
+    body: 'Purchased versus billed for every NDC, across every wholesaler you buy from.',
+    head: ['Inventory report', 'Purchased vs. billed'],
+    kind: 'dual',
+    rows: [
+      ['Apixaban 5 mg', '540 / 600', 90, 100],
+      ['Metformin ER 500 mg', '2,400 / 2,300', 100, 96],
+      ['Atorvastatin 40 mg', '1,260 / 1,260', 100, 100],
+    ],
+    foot: ['Primary + secondary wholesalers', 'Monthly'],
+  },
+  {
+    name: 'PBM report',
+    body: 'Shortage exposure by payer, so you know where a recoupment would land before a letter does.',
+    head: ['PBM report', 'Exposure by payer'],
+    kind: 'bars',
+    rows: [
+      [payers[0], '$4,180', 100],
+      [payers[1], '$2,960', 71],
+      [payers[2], '$1,240', 30],
+      [payers[3], '$410', 10],
+    ],
+    foot: ['Every PBM and plan', 'Ranked'],
+  },
+  {
+    name: 'Billed & BIN search',
+    body: 'Find any claim in seconds by drug, date, payer or BIN: the lookup every audit starts with.',
+    head: ['Billed & BIN search', '3 claims'],
+    kind: 'search',
+    query: 'apixaban 5 mg',
+    rows: [
+      ['Oct 03 · qty 60', payers[0], 'Paid'],
+      ['Oct 11 · qty 60', payers[2], 'Paid'],
+      ['Oct 24 · qty 180', payers[1], 'Paid'],
+    ],
+    foot: ['Search by BIN, NDC or drug', 'Export ready'],
+  },
+  {
+    name: 'Aberrant claims',
+    body: 'Early refills, quantity spikes and outliers flagged before an auditor finds them.',
+    head: ['Aberrant claims', '2 flagged'],
+    kind: 'flags',
+    rows: [
+      ['Early refill', '6 days ahead of days supply', 'Flagged', 'warn'],
+      ['Quantity spike', '3× the usual quantity', 'Flagged', 'warn'],
+      ['Controlled substances', 'Counts match purchases', 'Balanced', ''],
+    ],
+    foot: ['Reviewed before the auditor', 'Monthly'],
+  },
+  {
+    name: 'Document vault',
+    body: 'Invoices and signatures stored audit-ready, so a response packet is assembled, not hunted for.',
+    head: ['Document vault', 'October'],
+    kind: 'flags',
+    rows: [
+      ['Wholesaler invoices', 'All wholesalers', 'Stored', ''],
+      ['Signature logs', 'Pickup and delivery', 'Stored', ''],
+      ['Audit packets', 'Desktop, onsite, CMS', 'Ready', ''],
+    ],
+    foot: ['HIPAA compliant', 'Audit-ready'],
+  },
+];
+
+/* ---------- How ---------- */
+const steps = [
+  {
+    title: 'Step 1: Connect',
+    body: 'Bring in purchase invoices from your primary and secondary wholesalers and billed claims from your pharmacy system.',
+    label: 'Works with',
+    value: pmsSystems.slice(0, 4).join(', ') + ' and more',
+    link: ['See integrations', '#integrations'],
+  },
+  {
+    title: 'Step 2: Reconcile',
+    body: 'Every month, BatchRx matches what you purchased against what you billed and shows shortages, by NDC and by payer.',
+    label: 'Reports',
+    value: 'Inventory, PBM, billed and aberrant',
+    link: ['See the platform', '#platform'],
+  },
+  {
+    title: 'Step 3: Respond',
+    body: 'When a letter arrives, the documents are already organised and a dedicated specialist works the audit with you one-on-one.',
+    label: 'Covers',
+    value: 'Desktop, onsite, CMS and investigative',
+    link: ['See audit support', '#audits'],
+    tag: 'Every audit',
+    dark: true,
+  },
+];
+
+/* ---------- Audits ---------- */
+const audits = [
+  ['Desktop audit', 'A PBM wants documents by a deadline.', 'Complete packets, submitted on time: invoices, signature logs and claim history in one response.'],
+  ['OnSite audit', 'An auditor is coming to the pharmacy.', 'Be ready before the auditor walks in, with records organised and a specialist who has prepared you.'],
+  ['CMS audit', 'Medicare is reviewing your claims.', 'Medicare reviews handled requirement by requirement, so nothing in the request goes unanswered.'],
+  ['Investigative audit', 'The questions are getting pointed.', 'Focused support when stakes are highest, from a specialist who works as an extension of your team.'],
+];
+
+/* ---------- Compare ---------- */
+const Y = 'yes', P = 'part', N = 'no';
+const markLabel: Record<string, string> = { yes: 'Included', part: 'Partly', no: 'Not included' };
+const compare = [
+  ['Wholesaler invoices matched to billed claims, monthly', P, N, Y],
+  ['Shortage exposure ranked by payer', N, P, Y],
+  ['Aberrant claims flagged before an auditor finds them', N, N, Y],
+  ['Invoices and signatures stored audit-ready', P, N, Y],
+  ['A dedicated specialist on every audit', N, Y, Y],
+  ['Every location on one screen', N, N, Y],
+];
+
+/* ---------- Outcomes ---------- */
+const outcomes = [
+  {
+    key: 'Shortages',
+    head: 'Find the shortage before a PBM does.',
+    body: 'Match purchased units from every primary and secondary wholesaler against billed claims each month, so gaps surface before a recoupment letter does.',
+    t: testimonials[1],
+    tags: ['Independent', 'Reconciliation'],
+    figs: [['Monthly', 'Reconciliation cadence'], ['4', 'Core reports']],
+  },
+  {
+    key: 'Recoupments',
+    head: 'Keep the claims you’ve already earned.',
+    body: 'Fast BIN searches, aberrant-claim reviews and one-on-one support keep avoidable recoupments off the books.',
+    t: testimonials[2],
+    tags: ['Independent', 'Audit support'],
+    figs: [['4', 'Audit types covered'], ['1:1', 'Specialist support']],
+  },
+  {
+    key: 'Compliance',
+    head: 'Be audit-ready on an ordinary day.',
+    body: 'Invoices, signatures and controlled-substance counts stay organised all year, with HIPAA-compliant handling of patient information.',
+    t: testimonials[3],
+    tags: ['Independent', 'Compliance'],
+    figs: [['50', 'States served'], ['HIPAA', 'Compliant']],
+  },
+  {
+    key: 'Multi-store',
+    head: 'See every location from one screen.',
+    body: 'Owners oversee reconciliation, shortages and active audit deadlines across every store, without chasing a single spreadsheet.',
+    t: testimonials[0],
+    tags: ['Pharmacy group', 'Multi-store'],
+    figs: [['12', 'Locations, one screen'], [`$${plans[0].price}`, 'From, per pharmacy / month']],
+  },
+];
+
+/* ---------- FAQ ---------- */
+const faqs = [
+  ['What does BatchRx actually do?', 'BatchRx reconciles the medication you purchase from wholesalers against the claims you bill to each PBM, flags discrepancies like shortages and aberrant claims, and organizes the documents auditors request. When an audit arrives, a dedicated BatchRx specialist helps you through it one-on-one.'],
+  ['Which pharmacy management systems do you support?', `BatchRx works with all major PMS systems, including ${pmsSystems.slice(0, -1).join(', ')} and ${pmsSystems.at(-1)}.`],
+  ['Which wholesalers do you work with?', `All primary and secondary wholesalers, including ${wholesalers.slice(0, -1).join(', ')} and ${wholesalers.at(-1)}.`],
+  ['What types of audits do you help with?', 'Desktop, onsite, CMS and investigative audits, plus the inventory (invoice) reconciliation PBMs use to find shortages.'],
+  ['How much does it cost?', `${plans.map((p) => `${p.name} is $${p.price} per month`).join('; ')}. Billed monthly, no setup fees, cancel anytime.`],
+  ['Is my pharmacy’s data secure?', 'Yes. BatchRx is HIPAA compliant and built to protect patient health information end to end. If you want nothing stored on the cloud at all, the Desktop App runs on your own computer.'],
+  ['I own several pharmacies. Can I manage them together?', 'Yes. Multi-store owners can oversee every location’s reports and audits from one screen.'],
+  ['Where do you operate?', 'BatchRx serves independent and multi-store pharmacies in all 50 states.'],
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx — Reconciled, documented, ready for any audit</title>
+    <meta
+      name="description"
+      content={`Wholesaler-to-PBM reconciliation, audit reports and one-on-one audit specialists for independent and multi-store pharmacies. From $${plans[0].price}/month, HIPAA compliant, all 50 states.`}
+    />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#161616" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+
+    <aside class="topbar" aria-label="Announcement">
+      <a href="#pricing">
+        <span>New: the BatchRx Desktop App keeps zero data on the cloud</span>
+        <Fragment set:html={arrow} />
+      </a>
+    </aside>
+
+    <!-- ================= HEADER ================= -->
+    <header class="hdr">
+      <div class="wrap hdr__bar">
+        <div class="hdr__start">
+          <a href={`${base}/version-9`} class="brand" aria-label="BatchRx home">
+            <svg viewBox="0 0 27.7279 27.7279" width="22" height="22" aria-hidden="true"><path d={LOGO} fill="currentColor"></path></svg>
+            batchrx
+          </a>
+          <nav class="hdr__links" aria-label="Primary">
+            {nav.map(([t, href]) => <a href={href}>{t}</a>)}
+            <div class="hdr__drop">
+              <button type="button" aria-haspopup="true">Versions</button>
+              <div class="hdr__menu">
+                {versions.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+              </div>
+            </div>
+          </nav>
+        </div>
+        <div class="hdr__end">
+          <a href={site.loginUrl} class="hdr__login">Log in</a>
+          <a href={site.registerUrl} class="cta cta--s cta--white" set:html={roll('Get started')} />
+          <button class="hdr__toggle" type="button" aria-expanded="false" aria-controls="sheet" data-menu-toggle>
+            <span class="vh">Menu</span><i aria-hidden="true"></i><i aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <nav class="sheet" id="sheet" aria-label="Mobile" hidden data-menu>
+        {nav.map(([t, href]) => <a href={href}>{t}</a>)}
+        <a href={site.loginUrl}>Log in</a>
+        {versions.map(([t, href]) => <a class="is-sub" href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+      </nav>
+    </header>
+
+    <main id="main">
+      <!-- ================= HERO ================= -->
+      <section class="hero on-dark">
+        <div class="wrap hero__heading">
+          <h1 class="h1">Reconciled, documented,<br />ready for any audit.</h1>
+          <div class="hero__body">
+            <p class="lead mute">
+              BatchRx matches what your pharmacy purchases against what it bills, flags the gaps a PBM would find,
+              and puts a specialist beside you when the letter arrives.
+            </p>
+            <div class="hero__ctas">
+              <a href={site.registerUrl} class="cta cta--accent" set:html={roll('Get started')} />
+              <a href="#pricing" class="cta cta--line-w">See pricing</a>
+            </div>
+            <ul class="hero__trust sm">
+              <li>HIPAA compliant</li>
+              <li>All 50 states</li>
+              <li>Every major PBM</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="wrap">
+          <div class="show dots" data-tabs data-autoplay>
+            <div class="show__notch">
+              <div class="show__tabs" role="tablist" aria-label="Product views">
+                {['Reconciliation', 'Audit response', 'Multi-store'].map((t, i) => (
+                  <button class:list={['show__tab', { 'is-active': i === 0 }]} type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={i}>
+                    <i class="prog" aria-hidden="true"></i><span>{t}</span>
+                  </button>
+                ))}
+              </div>
+              <button class="show__pause" type="button" aria-label="Pause rotation" data-pause><i aria-hidden="true"></i></button>
+            </div>
+
+            <div class="stack">
+              <!-- Reconciliation -->
+              <div class="show__panel is-active" role="tabpanel" data-panel="0">
+                <div class="ui">
+                  <div class="ui__head"><b>Inventory report</b><span class="xs mute">October · 4 wholesalers</span></div>
+                  <div class="ui__body">
+                    <table>
+                      <thead><tr><th>Drug</th><th>Purchased</th><th>Billed</th><th>Variance</th><th>Status</th></tr></thead>
+                      <tbody>
+                        {recon.map(([d, pk, pu, bi, va, st]) => (
+                          <tr>
+                            <td>{d}<small>{pk}</small></td>
+                            <td>{pu}</td>
+                            <td>{bi}</td>
+                            <td class:list={{ neg: st === 'short' }}>{va}</td>
+                            <td><span class:list={['pill', { 'pill--warn': st === 'short' }]}>{st === 'short' ? 'Shortage' : 'Matched'}</span></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="ui__foot"><span>13,016 claims matched</span><span>2 shortages found first</span></div>
+                </div>
+                <div class="ui ui--dark ui--side">
+                  <div class="ui__head"><b>Shortage exposure</b><span class="xs mute">By payer</span></div>
+                  <div class="ui__body">
+                    <ul class="rows">
+                      {exposure.map(([n, v, w]) => (
+                        <li><span>{n}</span><span class="num">{v}</span><span class="meter"><i style={`--v:${w}`}></i></span></li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div class="ui__foot"><span>Known before a letter arrives</span></div>
+                </div>
+              </div>
+
+              <!-- Audit response -->
+              <div class="show__panel" role="tabpanel" data-panel="1">
+                <div class="ui">
+                  <div class="ui__head"><b>Desktop audit · response packet</b><span class="xs mute">24 of 26 documents</span></div>
+                  <div class="ui__body">
+                    <ul class="rows">
+                      {packet.map(([n, d, s, k]) => (
+                        <li><span>{n}<small>{d}</small></span><span class:list={['pill', { 'pill--wait': k === 'wait' }]}>{s}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div class="ui__foot"><span class="meter" style="flex:1;align-self:center"><i style="--v:92"></i></span><span>92% ready</span></div>
+                </div>
+                <div class="ui ui--dark ui--side">
+                  <div class="ui__head"><b>Due in</b><span class="xs mute">Desktop audit</span></div>
+                  <div class="ui__body" style="padding-block:1.25rem">
+                    <p class="big">9 days</p>
+                    <ol class="steps sm" style="margin-top:1.5rem">
+                      <li>Letter received</li>
+                      <li>Packet assembled</li>
+                      <li>Reviewed by your specialist</li>
+                      <li class="todo">Submitted on time</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Multi-store -->
+              <div class="show__panel" role="tabpanel" data-panel="2">
+                <div class="ui">
+                  <div class="ui__head"><b>All locations</b><span class="xs mute">Reconciliation rate · October</span></div>
+                  <div class="ui__body">
+                    <ul class="rows">
+                      {stores.map(([n, v, a]) => (
+                        <li><span>{n}<small>{a}</small></span><span class="num">{v}%</span><span class="meter"><i style={`--v:${v}`}></i></span></li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div class="ui__foot"><span>Showing 5 of 12 locations</span><span>3 audit deadlines open</span></div>
+                </div>
+                <div class="ui ui--dark ui--side">
+                  <div class="ui__head"><b>Network</b><span class="xs mute">One screen</span></div>
+                  <div class="ui__body" style="padding-block:1.25rem">
+                    <p class="big">12</p>
+                    <p class="sm mute" style="margin-top:.5rem">locations overseen from a single view</p>
+                  </div>
+                  <div class="ui__foot"><span>No spreadsheets to chase</span></div>
+                </div>
+              </div>
+            </div>
+            <span class="show__sample xs">Sample data</span>
+          </div>
+        </div>
+        <div class="bars bars--w" aria-hidden="true"></div>
+      </section>
+
+      <!-- ================= STATS ================= -->
+      <section class="stats" aria-label="BatchRx in numbers">
+        <div class="wrap stats__grid">
+          {stats.map((s, i) => (
+            <div class="stat" data-reveal style={`--d:${i}`}>
+              <span class="stat__v" data-count={s.value} data-prefix={'prefix' in s ? s.prefix : ''} data-suffix={s.suffix}>{fmt(s)}</span>
+              <span class="mute">{s.label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ================= HOW ================= -->
+      <section class="section on-grey" id="how">
+        <div class="wrap">
+          <div class="head" data-reveal>
+            <div class="head__title">
+              <span class="eyebrow">How it works</span>
+              <h2 class="h2">Connect, reconcile, respond.</h2>
+            </div>
+            <p class="head__aside">Three steps, repeated every month, so an audit letter finds a pharmacy that already has its answers.</p>
+          </div>
+          <ol class="how__list">
+            {steps.map((s, i) => (
+              <li class="step" data-reveal style={`--d:${i}`}>
+                <div class="step__rail">
+                  <span class="step__n">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="step__line"></span>
+                  {s.tag && <span class="step__tag t7">{s.tag}</span>}
+                </div>
+                <div class:list={['step__card', { 'on-dark': s.dark }]}>
+                  <div class="step__intro">
+                    <h3 class="h3">{s.title}</h3>
+                    <p class="mute">{s.body}</p>
+                  </div>
+                  <div class="step__foot">
+                    <div>
+                      <p class="xs mute">{s.label}</p>
+                      <p class="h4" style="margin-top:.375rem">{s.value}</p>
+                    </div>
+                    <a href={s.link[1]} class="more">{s.link[0]}<Fragment set:html={arrow} /></a>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= PLATFORM ================= -->
+      <section class="section" id="platform" style="padding-bottom:0">
+        <div class="wrap">
+          <div class="head" data-reveal>
+            <div class="head__title">
+              <span class="eyebrow">The platform</span>
+              <h2 class="h2">Five reports that<br />hold up to an audit.</h2>
+            </div>
+            <p class="head__aside">Invoices you can produce, claims you can explain, and shortages you find first.</p>
+          </div>
+        </div>
+        <div class="plat__band">
+          <div class="wrap plat__wrap" data-tabs data-autoplay>
+            <div class="plat__menu" role="tablist" aria-label="Reports" aria-orientation="vertical">
+              {platform.map((p, i) => (
+                <button class:list={['plat__tab', { 'is-active': i === 0 }]} type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={i}>
+                  <span class="plat__tab-head"><i aria-hidden="true"></i>{p.name}</span>
+                  <span class="plat__tab-desc"><span>{p.body}</span></span>
+                  <i class="prog" aria-hidden="true"></i>
+                </button>
+              ))}
+            </div>
+            <div class="plat__stage dots">
+              <div class="stack">
+                {platform.map((p, i) => (
+                  <div class:list={['plat__vis', { 'is-active': i === 0 }]} role="tabpanel" data-panel={i}>
+                    <div class="ui">
+                      <div class="ui__head"><b>{p.head[0]}</b><span class="xs mute">{p.head[1]}</span></div>
+                      <div class="ui__body">
+                        {p.kind === 'search' && <div class="search"><span>{p.query}</span></div>}
+                        <ul class="rows">
+                          {p.rows.map((r) =>
+                            p.kind === 'dual' ? (
+                              <li><span>{r[0]}</span><span class="num">{r[1]}</span><span class="meter"><i class="alt" style={`--v:${r[2]}`}></i></span><span class="meter"><i style={`--v:${r[3]}`}></i></span></li>
+                            ) : p.kind === 'bars' ? (
+                              <li><span>{r[0]}</span><span class="num">{r[1]}</span><span class="meter"><i style={`--v:${r[2]}`}></i></span></li>
+                            ) : p.kind === 'search' ? (
+                              <li><span>{r[1]}<small>{r[0]}</small></span><span class="pill">{r[2]}</span></li>
+                            ) : (
+                              <li><span>{r[0]}<small>{r[1]}</small></span><span class:list={['pill', { 'pill--warn': r[3] === 'warn' }]}>{r[2]}</span></li>
+                            ),
+                          )}
+                        </ul>
+                      </div>
+                      <div class="ui__foot"><span>{p.foot[0]}</span><span>{p.foot[1]}</span></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= AUDITS ================= -->
+      <section class="section on-dark audits" id="audits">
+        <div class="bars bars--w bars--l" aria-hidden="true"></div>
+        <div class="bars bars--w bars--r" aria-hidden="true"></div>
+        <div class="wrap grid">
+          <div class="audits__frame">
+            <div class="audits__head" data-reveal>
+              <span class="eyebrow">Audit support</span>
+              <h2 class="h2">Which letter is on your desk?</h2>
+              <p class="mute" style="max-width:34rem">Whatever the audit, a dedicated BatchRx specialist works it with you one-on-one.</p>
+            </div>
+            <ol class="audits__cards">
+              {audits.map(([kind, title, body], i) => (
+                <li class="acard" data-reveal style={`--d:${i % 2}`}>
+                  <span class="acard__n">{String(i + 1).padStart(2, '0')}</span>
+                  <h3 class="h3">{title}</h3>
+                  <div>
+                    <small>{kind}</small>
+                    <p>{body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div style="display:flex;justify-content:center">
+              <a href={site.registerUrl} class="cta cta--white" set:html={roll('Get a specialist on your audit')} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= COMPARE ================= -->
+      <section class="section" id="compare">
+        <div class="wrap">
+          <div class="head" data-reveal>
+            <div class="head__title">
+              <span class="eyebrow">Why BatchRx</span>
+              <h2 class="h2">Already keeping a spreadsheet?<br />That’s a good start.</h2>
+            </div>
+            <p class="head__aside">What it usually misses is the monthly match between purchases and claims, and someone beside you when the auditor calls.</p>
+          </div>
+          <div class="cmp__scroll" data-reveal>
+            <table class="cmp">
+              <thead>
+                <tr>
+                  <th scope="col"><span class="vh">What you get</span></th>
+                  <th scope="col">Spreadsheets<small>PMS exports, worked by hand</small></th>
+                  <th scope="col">A consultant<small>Called in once a letter lands</small></th>
+                  <th scope="col" class="ours">BatchRx<small>Platform and specialist together</small></th>
+                </tr>
+              </thead>
+              <tbody>
+                {compare.map(([label, a, b, c]) => (
+                  <tr>
+                    <th scope="row">{label}</th>
+                    {[a, b].map((m) => <td><span class={`mark mark--${m}`}>{markLabel[m]}</span></td>)}
+                    <td class="ours"><span class={`mark mark--${c}`}>{markLabel[c]}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="cmp__legend mute">Specialist support is included with the Platform + Specialist and Desktop App plans.</p>
+        </div>
+      </section>
+
+      <!-- ================= RESULTS ================= -->
+      <section class="section on-grey" id="results">
+        <div class="wrap">
+          <div class="head" data-reveal>
+            <div class="head__title">
+              <span class="eyebrow">Results</span>
+              <h2 class="h2">What changes,<br />pharmacy by pharmacy.</h2>
+            </div>
+            <p class="head__aside">Independent stores and multi-location groups, in their own words.</p>
+          </div>
+          <div data-tabs data-autoplay data-reveal>
+            <div class="out__tabs" role="tablist" aria-label="Outcomes">
+              {outcomes.map((o, i) => (
+                <button class:list={['out__tab', { 'is-active': i === 0 }]} type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={i}>
+                  <i class="prog" aria-hidden="true"></i><span>{o.key}</span>
+                </button>
+              ))}
+            </div>
+            <div class="stack">
+              {outcomes.map((o, i) => (
+                <article class:list={['ocard', { 'is-active': i === 0 }]} role="tabpanel" data-panel={i}>
+                  <figure class="ocard__cover">
+                    <div class="bars" aria-hidden="true"></div>
+                    <blockquote class="ocard__quote">“{o.t.quote}”</blockquote>
+                    <figcaption class="ocard__who"><b>{o.t.name}</b> · {o.t.place}</figcaption>
+                  </figure>
+                  <div class="ocard__content">
+                    <div class="ocard__top">
+                      <ul class="tags">{o.tags.map((t) => <li>{t}</li>)}</ul>
+                      <h3 class="h3">{o.head}</h3>
+                      <p class="mute">{o.body}</p>
+                    </div>
+                    <div class="ocard__figs">
+                      {o.figs.map(([v, l]) => <div class="fig"><b>{v}</b><span>{l}</span></div>)}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= INTEGRATIONS ================= -->
+      <section class="section" id="integrations">
+        <div class="wrap">
+          <div class="head" data-reveal>
+            <div class="head__title">
+              <span class="eyebrow">Integrations</span>
+              <h2 class="h2">Works with what<br />you already run.</h2>
+            </div>
+            <p class="head__aside">Every major PBM, all major pharmacy systems, and primary and secondary wholesalers.</p>
+          </div>
+          <div class="integ__cols">
+            {[
+              ['PBMs and payers', payers],
+              ['Pharmacy systems', pmsSystems],
+              ['Wholesalers', wholesalers],
+            ].map(([title, list], i) => (
+              <div class="integ__col" data-reveal style={`--d:${i}`}>
+                <header><h3 class="h4">{title}</h3><span class="xs mute num">{String((list as string[]).length).padStart(2, '0')}</span></header>
+                <ul class="chips">{(list as string[]).map((n) => <li>{n}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PRICING ================= -->
+      <section class="section on-grey" id="pricing">
+        <div class="wrap">
+          <div class="head" data-reveal>
+            <div class="head__title">
+              <span class="eyebrow">Pricing</span>
+              <h2 class="h2">Three plans.<br />One flat monthly price each.</h2>
+            </div>
+            <p class="head__aside">Billed monthly, no setup fees, cancel anytime.</p>
+          </div>
+          <div class="plans">
+            {plans.map((p, i) => (
+              <article class:list={['plan', { 'on-dark': p.featured }]} data-reveal style={`--d:${i}`}>
+                {p.featured && <span class="plan__flag">Recommended</span>}
+                <div>
+                  <h3 class="h4">{p.name}</h3>
+                  <p class="mute" style="margin-top:.5rem">{p.line}</p>
+                </div>
+                <p class="plan__price"><b>${p.price}</b><span class="mute">per pharmacy / month</span></p>
+                <ul class="plan__points sm">{p.points.map((x) => <li>{x}</li>)}</ul>
+                <a href={site.registerUrl} class:list={['cta cta--block', p.featured ? 'cta--accent' : 'cta--black']} set:html={roll(`Start with ${p.name}`)} />
+              </article>
+            ))}
+          </div>
+
+          <div class="calc" data-calc data-reveal>
+            <div class="calc__in">
+              <div>
+                <h3 class="h3">What is one recoupment worth?</h3>
+                <p class="mute" style="margin-top:.75rem">Enter a recoupment you have faced, or one you worry about, and see how long it would pay for BatchRx.</p>
+              </div>
+              <div class="field">
+                <div class="field__top"><label for="c-amt">Recoupment amount</label><output for="c-amt" data-o-amt>$15,000</output></div>
+                <input id="c-amt" type="range" min="1000" max="100000" step="500" value="15000" data-amt />
+              </div>
+              <div class="field">
+                <div class="field__top"><label for="c-st">Pharmacies</label><output for="c-st" data-o-st>1</output></div>
+                <input id="c-st" type="range" min="1" max="20" step="1" value="1" data-st />
+              </div>
+              <fieldset class="field" style="border:0;margin:0;padding:0">
+                <legend style="padding:0;margin-bottom:.75rem">Plan</legend>
+                <div class="seg">
+                  {plans.map((p) => (
+                    <label><input type="radio" name="plan" value={p.price} data-name={p.name} checked={p.featured} /><span>{p.name} · ${p.price}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+            <div class="calc__out" aria-live="polite">
+              <div class="bars" aria-hidden="true"></div>
+              <p class="t7">That one recoupment equals</p>
+              <div>
+                <p class="calc__big" data-o-months>3.5 years</p>
+                <p style="margin-top:1rem" data-o-line>of Platform + Specialist for 1 pharmacy, at $350 a month.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section class="section" id="faq">
+        <div class="wrap faq__in">
+          <div class="faq__head" data-reveal>
+            <span class="eyebrow">FAQ</span>
+            <h2 class="h2">The questions pharmacists ask before they start.</h2>
+            <a href={site.registerUrl} class="cta cta--black" set:html={roll('Get started')} />
+          </div>
+          <ul class="faq__list">
+            {faqs.map(([q, a], i) => (
+              <li class="faq__item">
+                <button class="faq__q" type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`faq-${i}`} data-faq>
+                  <span>{q}</span><i aria-hidden="true"></i>
+                </button>
+                <div class="faq__a" id={`faq-${i}`}><div><p>{a}</p></div></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= CLOSE ================= -->
+      <section class="close" id="start">
+        <div class="close__box">
+          <div class="bars bars--l" aria-hidden="true"></div>
+          <div class="bars bars--r" aria-hidden="true"></div>
+          <div class="close__in" data-reveal>
+            <h2 class="h1">Be ready before<br />the next letter.</h2>
+            <p class="lead">Reconciliation, reports and a specialist on every audit, from ${plans[0].price} a month.</p>
+            <div class="close__ctas">
+              <a href={site.registerUrl} class="cta cta--black" set:html={roll('Get started')} />
+              <a href={site.loginUrl} class="cta cta--line-b">Log in</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="ftr">
+      <div class="wrap">
+        <div class="ftr__grid">
+          <div class="ftr__col ftr__col--brand">
+            <a href={`${base}/version-9`} class="brand" aria-label="BatchRx home">
+              <svg viewBox="0 0 27.7279 27.7279" width="22" height="22" aria-hidden="true"><path d={LOGO} fill="currentColor"></path></svg>
+              batchrx
+            </a>
+            <p class="mute" style="max-width:22rem">Invoice reconciliation, audit reports and one-on-one specialists for independent and multi-store pharmacies.</p>
+            <a href={site.registerUrl} class="cta cta--white" set:html={roll('Get started')} />
+          </div>
+          <div class="ftr__col">
+            <h2 class="t7">Platform</h2>
+            <ul class="sm">{platform.map((p) => <li><a href="#platform">{p.name}</a></li>)}</ul>
+          </div>
+          <div class="ftr__col">
+            <h2 class="t7">Audits</h2>
+            <ul class="sm">{audits.map(([k]) => <li><a href="#audits">{k}s</a></li>)}</ul>
+          </div>
+          <div class="ftr__col">
+            <h2 class="t7">Company</h2>
+            <ul class="sm">
+              <li><a href="#pricing">Pricing</a></li>
+              <li><a href="#results">Results</a></li>
+              <li><a href="#integrations">Integrations</a></li>
+              <li><a href="#faq">FAQ</a></li>
+              <li><a href={site.loginUrl}>Log in</a></li>
+            </ul>
+          </div>
+          <div class="ftr__col">
+            <h2 class="t7">Versions</h2>
+            <ul class="sm">{versions.map(([t, href]) => <li><a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a></li>)}</ul>
+          </div>
+        </div>
+      </div>
+      <div class="ftr__bottom-wrap">
+        <div class="ftr__bottom t7">
+          <span>© {year} BatchRx</span>
+          <ul><li>HIPAA compliant</li><li>All 50 states</li></ul>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Mobile menu
+      const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+      const sheet = document.querySelector<HTMLElement>('[data-menu]');
+      const setMenu = (open: boolean) => {
+        if (!toggle || !sheet) return;
+        toggle.setAttribute('aria-expanded', String(open));
+        sheet.hidden = !open;
+      };
+      toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+      sheet?.addEventListener('click', (e) => (e.target as HTMLElement).closest('a') && setMenu(false));
+      addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
+
+      // Tabs: auto-advance while in view, driven by the progress bar's own animation.
+      document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+        const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+        const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+        const pause = root.querySelector<HTMLButtonElement>('[data-pause]');
+        let auto = root.hasAttribute('data-autoplay') && !reduce;
+        let userPaused = false;
+        let inView = false;
+        let idx = 0;
+
+        const sync = () => root.classList.toggle('is-paused', userPaused || !inView);
+        const go = (n: number, focus = false) => {
+          idx = (n + tabs.length) % tabs.length;
+          tabs.forEach((t, k) => {
+            const on = k === idx;
+            t.classList.toggle('is-active', on);
+            t.classList.remove('is-running');
+            t.setAttribute('aria-selected', String(on));
+            t.tabIndex = on ? 0 : -1;
+            if (on && focus) t.focus();
+          });
+          panels.forEach((p) => p.classList.toggle('is-active', Number(p.dataset.panel) === idx));
+          if (auto) {
+            void tabs[idx].offsetWidth;
+            tabs[idx].classList.add('is-running');
+          }
+        };
+        const stop = () => {
+          auto = false;
+          tabs.forEach((t) => t.classList.remove('is-running'));
+          if (pause) pause.hidden = true;
+        };
+
+        tabs.forEach((t, k) => {
+          t.addEventListener('click', () => {
+            stop();
+            go(k);
+          });
+          t.addEventListener('animationend', (e) => {
+            if ((e.target as HTMLElement).classList.contains('prog') && auto) go(idx + 1);
+          });
+          t.addEventListener('keydown', (e) => {
+            const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+            if (!d) return;
+            e.preventDefault();
+            stop();
+            go(idx + d, true);
+          });
+        });
+        pause?.addEventListener('click', () => {
+          userPaused = !userPaused;
+          pause.setAttribute('aria-label', userPaused ? 'Resume rotation' : 'Pause rotation');
+          sync();
+        });
+        if (!auto && pause) pause.hidden = true;
+
+        new IntersectionObserver(
+          ([e]) => {
+            inView = e.isIntersecting;
+            sync();
+          },
+          { threshold: 0.35 },
+        ).observe(root);
+        sync();
+        go(0);
+      });
+
+      // Reveal on scroll
+      const reveals = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const io = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }),
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      reveals.forEach((el) => io.observe(el));
+
+      // Count-up stats
+      const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+      const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+      const cio = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            cio.unobserve(e.target);
+            const el = e.target as HTMLElement;
+            const end = Number(el.dataset.count);
+            const pre = el.dataset.prefix ?? '';
+            const suf = el.dataset.suffix ?? '';
+            if (reduce) return;
+            const t0 = performance.now();
+            const tick = (t: number) => {
+              const p = Math.min(1, (t - t0) / 1600);
+              el.textContent = pre + fmt(end * (1 - Math.pow(1 - p, 4))) + suf;
+              if (p < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          }),
+        { threshold: 0.6 },
+      );
+      counters.forEach((el) => cio.observe(el));
+
+      // FAQ accordion
+      document.querySelectorAll<HTMLButtonElement>('[data-faq]').forEach((b) =>
+        b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'))),
+      );
+
+      // Recoupment calculator
+      const calc = document.querySelector<HTMLElement>('[data-calc]');
+      if (calc) {
+        const amt = calc.querySelector<HTMLInputElement>('[data-amt]')!;
+        const st = calc.querySelector<HTMLInputElement>('[data-st]')!;
+        const q = (s: string) => calc.querySelector<HTMLElement>(s)!;
+        const fill = (el: HTMLInputElement) =>
+          el.style.setProperty('--p', String(((+el.value - +el.min) / (+el.max - +el.min)) * 100));
+        const update = () => {
+          const plan = calc.querySelector<HTMLInputElement>('input[name="plan"]:checked')!;
+          const price = +plan.value;
+          const n = +st.value;
+          const months = Math.floor(+amt.value / (price * n));
+          fill(amt);
+          fill(st);
+          q('[data-o-amt]').textContent = '$' + fmt(+amt.value);
+          q('[data-o-st]').textContent = String(n);
+          q('[data-o-months]').textContent =
+            months >= 24 ? `${(months / 12).toFixed(1).replace(/\.0$/, '')} years` : `${months} month${months === 1 ? '' : 's'}`;
+          q('[data-o-line]').textContent =
+            `of ${plan.dataset.name} for ${n} ${n === 1 ? 'pharmacy' : 'pharmacies'}, at $${fmt(price * n)} a month.`;
+        };
+        calc.addEventListener('input', update);
+        update();
+      }
+    </script>
+  </body>
+</html>

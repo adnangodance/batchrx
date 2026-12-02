@@ -1,0 +1,577 @@
+---
+/**
+ * BatchRx — Version 12.
+ * Layout language after spacexsi.com: a black page with small medium-weight
+ * headlines, hairline rules that start with a red tick, square white and grey
+ * controls, copy set on grey highlight boxes, panels separated by one-pixel
+ * gaps, and dotted fields (a rising plane, a ribbon, rings, a mesh, a floor)
+ * drawn on canvas in BatchRx green with sparse red points.
+ */
+import '../v12/v12.css';
+import { site, plans, stats, payers, pmsSystems, wholesalers, testimonials } from '../site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const year = new Date().getFullYear();
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://adnangodance.github.io');
+const THIS = 'Version 12';
+
+const LOGO =
+  'M18.39 4.53 15.7 1.84a2.6 2.6 0 0 0-3.68 0L9.34 4.53a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM10.89 12.03 8.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM25.89 12.03 23.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM18.39 19.53l-2.69-2.69a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67Z';
+const CHEV = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg>';
+const DOWN = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>';
+const ICON = {
+  grid: '<svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M1 1h3.4v3.4H1zM5.6 1H9v3.4H5.6zM1 5.6h3.4V9H1zM5.6 5.6H9V9H5.6z"/></svg>',
+  bars: '<svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M1 5h2v4H1zM4 2h2v7H4zM7 4h2v5H7z"/></svg>',
+  find: '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="4.3" cy="4.3" r="2.8"/><path d="m6.5 6.5 2.5 2.5"/></svg>',
+  user: '<svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="2"/><path d="M1.5 9a3.5 3.5 0 0 1 7 0z"/></svg>',
+  doc: '<svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2 1h4l2 2v6H2z"/></svg>',
+  plug: '<svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M3 1h1v2h2V1h1v2h1v2.5L6 7.5V9H4V7.5L2 5.5V3h1z"/></svg>',
+  chat: '<svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M1 1.5h8v5.5H5L2.5 9V7H1z"/></svg>',
+};
+
+const versions = [
+  ['Version 1', `${base}/`],
+  ['Version 1B', `${base}/version-1b`],
+  ['Version 2', `${base}/version-2`],
+  ['Version 3', `${base}/version-3`],
+  ['Version 4', `${base}/version-4`],
+  ['Version 5', `${base}/version-5`],
+  ['Version 6', `${base}/version-6`],
+  ['Version 7', `${base}/version-7`],
+  ['Version 8', `${base}/version-8`],
+  ['Version 9', `${base}/version-9`],
+  ['Version 10', `${base}/version-10`],
+  ['Version 11', `${base}/version-11`],
+  ['Version 12', `${base}/version-12`],
+  ['Version 13', `${base}/version-13`],
+  ['Version 14', `${base}/version-14`],
+];
+const nav = [
+  ['Platform', '#platform'],
+  ['Audits', '#audits'],
+  ['Integrations', '#integrations'],
+  ['Customers', '#customers'],
+  ['Pricing', '#pricing'],
+];
+
+const fmt = (s: (typeof stats)[number]) =>
+  `${'prefix' in s ? (s.prefix ?? '') : ''}${s.value.toLocaleString('en-US')}${s.suffix ?? ''}`;
+
+const products = [
+  { icon: ICON.grid, name: 'Reconcile', kind: 'Inventory', text: 'Every unit you buy from your wholesalers matched against every claim you bill, drug by drug.' },
+  { icon: ICON.bars, name: 'Reports', kind: 'PBM', text: 'Inventory, PBM, billed and aberrant reports, ready in the format an auditor asks for.' },
+  { icon: ICON.find, name: 'BIN Search', kind: 'Lookup', text: 'Find the payer behind any BIN and keep every supporting document in one vault.' },
+  { icon: ICON.user, name: 'Specialist', kind: 'Defense', text: 'A dedicated audit specialist beside you on every audit, from the first notice to the response.' },
+];
+const audits = [
+  { tag: 'Desktop', title: 'Desktop audits', text: 'Answer a records request with the purchase history already matched to the claims in question.', art: 'ribbon', wide: true },
+  { tag: 'Onsite', title: 'Onsite audits', text: 'Walk an auditor through your store with the reports printed and the shortages already explained.', art: 'rings' },
+  { tag: 'CMS · Investigative', title: 'CMS and investigative audits', text: 'A specialist prepares the response with you when the stakes are highest.', art: 'mesh' },
+];
+const quotes = testimonials.slice(0, 3);
+const pmsCount = pmsSystems.length;
+const whCount = wholesalers.length;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'BatchRx',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web',
+  offers: { '@type': 'Offer', price: plans[0].price, priceCurrency: 'USD' },
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx — Your claims should get paid. Not clawed back.</title>
+    <meta
+      name="description"
+      content={`Wholesaler-to-PBM reconciliation, audit reports and one-on-one audit specialists for independent pharmacies. From $${plans[0].price}/month.`}
+    />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#000000" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+
+    <!-- ================= NAV ================= -->
+    <header class="nav" data-nav>
+      <div class="wrap">
+        <div class="nav__in">
+          <a href={`${base}/version-12`} class="brand" aria-label="BatchRx home">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d={LOGO}></path></svg>
+            BatchRx
+          </a>
+          <nav class="nav__links" aria-label="Primary">
+            {nav.map(([name, href]) => <a href={href}>{name}</a>)}
+            <details class="dd">
+              <summary>Versions <Fragment set:html={DOWN} /></summary>
+              <div class="dd__menu">
+                {versions.map(([name, href]) => <a href={href} aria-current={name === THIS ? 'page' : undefined}>{name}</a>)}
+              </div>
+            </details>
+          </nav>
+          <div class="nav__cta">
+            <a href={site.loginUrl} class="btn">Sign in</a>
+            <a href="#pricing" class="btn btn--w">Book a demo <Fragment set:html={DOWN} /></a>
+          </div>
+          <details class="dd nav__menu">
+            <summary class="btn" aria-label="Menu">Menu</summary>
+            <div class="dd__menu">
+              {nav.map(([name, href]) => <a href={href}>{name}</a>)}
+              <a href={site.loginUrl}>Sign in</a>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================= HERO ================= -->
+      <section class="hero">
+        <canvas class="hero__field" data-dots="plane" aria-hidden="true"></canvas>
+        <div class="wrap">
+          <p class="eyebrow" data-rise>Audit-ready, always</p>
+          <h1 data-rise style="--i:1">Your claims should get paid. Not clawed back.</h1>
+          <div class="rule"></div>
+          <div class="hero__gap"></div>
+          <div class="rule"></div>
+          <div class="hero__row">
+            <div data-rise style="--i:2">
+              <p class="hero__lede">
+                <span class="hl">Reconcile every unit you buy against every claim you bill. Before a PBM does it for you.</span>
+              </p>
+              <div class="hero__btns">
+                <a href="#pricing" class="btn btn--w">Book a live demo <Fragment set:html={CHEV} /></a>
+                <a href="#platform" class="btn">See the platform</a>
+              </div>
+            </div>
+            <a href="#pricing" class="chip" data-rise style="--i:3">
+              <b>NEW</b><span>Desktop App</span><em>Zero data on the cloud <Fragment set:html={CHEV} /></em>
+            </a>
+          </div>
+          <ul class="logos" aria-label="Ready for audits from every major payer">
+            {payers.slice(0, 7).map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= PLATFORM ================= -->
+      <section class="sec" id="platform">
+        <div class="wrap">
+          <div class="sec__head">
+            <div data-rise>
+              <p class="eyebrow"><i set:html={ICON.grid} />BatchRx, end to end</p>
+              <h2>One platform. For every kind of audit.</h2>
+            </div>
+          </div>
+          <div class="rule"></div>
+          <div class="grid g4">
+            {
+              products.map((p, i) => (
+                <article class="card" data-rise style={`--i:${i}`}>
+                  <div class="tag">
+                    <i set:html={p.icon} />
+                    <b>{p.name}</b>
+                    <span>{p.kind}</span>
+                  </div>
+                  <p>{p.text}</p>
+                  <a href="#pricing" class="btn">Learn more <Fragment set:html={CHEV} /></a>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= AUDITS ================= -->
+      <section class="sec" id="audits">
+        <div class="wrap">
+          <div class="sec__head">
+            <div data-rise>
+              <p class="eyebrow"><i set:html={ICON.doc} />Audit types</p>
+              <h2>Ready for whatever arrives.</h2>
+            </div>
+            <a href="#pricing" class="btn btn--o">Talk to a specialist <Fragment set:html={CHEV} /></a>
+          </div>
+          <div class="rule"></div>
+          <div class="grid g2">
+            {
+              audits.map((a) => (
+                <article class:list={['card card--art', { span2: a.wide }]} data-rise>
+                  <canvas data-dots={a.art} aria-hidden="true" />
+                  <div class="tag">
+                    <span>{a.tag}</span>
+                  </div>
+                  <h3>
+                    <span class="hl">{a.title}</span>
+                  </h3>
+                  <p>{a.text}</p>
+                  <a href="#pricing" class="btn">Get help <Fragment set:html={CHEV} /></a>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SCALE ================= -->
+      <section class="sec">
+        <div class="wrap">
+          <div class="sec__head">
+            <div data-rise>
+              <p class="eyebrow"><i set:html={ICON.bars} />Proven in {stats[3].value} states</p>
+              <h2>Audit defense at pharmacy scale.</h2>
+            </div>
+            <a href="#customers" class="btn btn--o">Read customer stories <Fragment set:html={CHEV} /></a>
+          </div>
+          <div class="rule"></div>
+          <div class="grid scale" data-rise>
+            <canvas data-dots="floor" aria-hidden="true"></canvas>
+            <div class="card">
+              <div class="tag"><b>BatchRx</b></div>
+              <p>Built for independent pharmacies and multi-store groups that want to see a shortage before an auditor does.</p>
+              <a href="#pricing" class="btn btn--w">Book a demo <Fragment set:html={CHEV} /></a>
+            </div>
+            {
+              stats.slice(0, 3).map((s) => (
+                <div class="card stat">
+                  <b>{fmt(s)}</b>
+                  <span>{s.label}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= INTEGRATIONS ================= -->
+      <section class="sec" id="integrations">
+        <div class="wrap">
+          <div class="sec__head">
+            <div data-rise>
+              <p class="eyebrow"><i set:html={ICON.plug} />Integrations</p>
+              <h2>BatchRx for the systems you already run.</h2>
+            </div>
+          </div>
+          <div class="rule"></div>
+          <div class="grid g2">
+            <article class="card" data-rise>
+              <h3><span class="hl">Pharmacy systems</span></h3>
+              <p>Billed claims come in from {pmsCount} pharmacy management systems.</p>
+              <ul class="pills">
+                {pmsSystems.map((p) => <li>{p}</li>)}
+              </ul>
+              <a href="#pricing" class="btn">Check your system</a>
+            </article>
+            <article class="card" data-rise style="--i:1">
+              <h3><span class="hl">Wholesalers</span></h3>
+              <p>Purchase history comes in from {whCount} wholesalers, primary and secondary.</p>
+              <ul class="pills">
+                {wholesalers.map((w) => <li>{w}</li>)}
+              </ul>
+              <a href="#pricing" class="btn">Check your wholesaler</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CUSTOMERS ================= -->
+      <section class="sec" id="customers">
+        <div class="wrap">
+          <div class="sec__head">
+            <div data-rise>
+              <p class="eyebrow"><i set:html={ICON.chat} />Customers</p>
+              <h2>Trusted behind the counter.</h2>
+            </div>
+          </div>
+          <div class="rule"></div>
+          <div class="grid g3">
+            {
+              quotes.map((q, i) => (
+                <figure class="card quote" data-rise style={`--i:${i}`}>
+                  <blockquote>“{q.quote}”</blockquote>
+                  <figcaption>
+                    <b>{q.name}</b>
+                    {q.place}
+                  </figcaption>
+                </figure>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PRICING ================= -->
+      <section class="sec" id="pricing">
+        <div class="wrap">
+          <div class="sec__head">
+            <h2 data-rise>Choose how to get started.</h2>
+          </div>
+          {
+            plans.map((p) => (
+              <>
+                <div class="rule" />
+                <div class="plan" data-rise>
+                  <div>
+                    <h3>
+                      <span class="hl">{p.name}.</span>
+                    </h3>
+                    <p class="plan__price">
+                      <b>${p.price}</b> per month
+                    </p>
+                    <a href={site.registerUrl} class:list={['btn', { 'btn--w': p.featured }]}>
+                      {p.featured ? 'Book a demo' : 'Get started'} <Fragment set:html={CHEV} />
+                    </a>
+                  </div>
+                  <div class="plan__list">
+                    <p>{p.line}</p>
+                    <ul>
+                      {p.points.map((x) => <li>{x}</li>)}
+                    </ul>
+                  </div>
+                </div>
+              </>
+            ))
+          }
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="foot">
+      <canvas data-dots="plane" data-tone="grey" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <div class="rule"></div>
+        <div class="foot__top">
+          <div>
+            <a href={`${base}/version-12`} class="brand" aria-label="BatchRx home">
+              <svg viewBox="0 0 28 28" aria-hidden="true"><path d={LOGO}></path></svg>
+              BatchRx
+            </a>
+            <p>Audit software and one-on-one audit defense for independent pharmacies.</p>
+          </div>
+          <div>
+            <h3>Platform</h3>
+            <ul>
+              {products.map((p) => <li><a href="#platform">{p.name}</a></li>)}
+              <li><a href="#pricing">Pricing</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Audits</h3>
+            <ul>
+              {audits.map((a) => <li><a href="#audits">{a.tag}</a></li>)}
+              <li><a href="#integrations">Integrations</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <ul>
+              <li><a href="#customers">Customers</a></li>
+              <li><a href={site.loginUrl}>Sign in</a></li>
+              <li><a href={site.registerUrl}>Register</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Versions</h3>
+            <ul class="foot__vers">
+              {versions.map(([name, href]) => <li><a href={href} aria-current={name === THIS ? 'page' : undefined}>{name}</a></li>)}
+            </ul>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="foot__base">
+          <span>© {year} BatchRx</span>
+          <a href="#platform">Platform</a>
+          <a href="#pricing">Pricing</a>
+          <a href={site.loginUrl}>Sign in</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Reveal on scroll
+      const io = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-in');
+              io.unobserve(e.target);
+            }
+          }),
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      document.querySelectorAll('[data-rise]').forEach((el) => io.observe(el));
+
+      // Nav hairline once the page has moved; dropdowns close on outside click
+      const navEl = document.querySelector<HTMLElement>('[data-nav]')!;
+      const stick = () => navEl.classList.toggle('is-stuck', scrollY > 8);
+      addEventListener('scroll', stick, { passive: true });
+      stick();
+      const dds = [...document.querySelectorAll<HTMLDetailsElement>('details.dd')];
+      document.addEventListener('click', (ev) => {
+        dds.forEach((d) => {
+          const t = ev.target as Node;
+          if (d.open && (!d.contains(t) || (t as HTMLElement).closest?.('.dd__menu a'))) d.open = false;
+        });
+      });
+
+      // ---------- Dotted fields ----------
+      type Kind = 'plane' | 'ribbon' | 'rings' | 'mesh' | 'floor';
+      const hash = (a: number, b: number) => {
+        const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+        return s - Math.floor(s);
+      };
+      const RED = '#ff3a30';
+
+      const painters: Record<Kind, (c: CanvasRenderingContext2D, w: number, h: number, t: number, main: string, px: number) => void> = {
+        // A curved surface whose far edge climbs from the lower left to the upper right.
+        plane(c, w, h, t, main, px) {
+          const cols = Math.round(Math.min(190, Math.max(70, w / 8)));
+          const rows = 44;
+          for (let r = 0; r < rows; r++) {
+            const v = r / (rows - 1);
+            const pv = Math.pow(v, 1.75);
+            for (let i = 0; i < cols; i++) {
+              const u = i / (cols - 1);
+              const x = w * 0.5 + (u - 0.5) * w * (1.02 + pv * 1.1) - pv * w * 0.1;
+              if (x < -4 || x > w + 4) continue;
+              const nx = Math.min(1, Math.max(0, x / w));
+              const ridge = h * (0.36 - 0.3 * Math.sin((nx * Math.PI) / 2));
+              const swell = Math.sin(u * 9 + v * 6 - t * 0.5) * 7 * pv + Math.sin(u * 4 - t * 0.3) * 3;
+              const y = ridge + pv * h * 0.95 + swell;
+              if (y > h) continue;
+              const fade = Math.pow(1 - v, 1.15) * (1 - Math.pow(nx, 8)) * (0.72 + 0.28 * Math.sin(u * 14 + v * 9 + t * 0.7));
+              const red = v > 0.1 && hash(i, r) < 0.03;
+              c.globalAlpha = red ? Math.min(1, 0.45 + fade) * (1 - v * 0.5) : Math.max(0.05, fade);
+              c.fillStyle = red ? RED : main;
+              const s = px * (r < 2 ? 1.8 : 1.4);
+              c.fillRect(x, y, s, s);
+            }
+          }
+        },
+        // Strands of a twisting ribbon across the right of a card.
+        ribbon(c, w, h, t, main, px) {
+          const x0 = w * 0.36;
+          const span = w - x0;
+          const amp = h * 0.36;
+          const n = Math.round(span / 6);
+          for (let s = 0; s < 30; s++) {
+            const k = s / 29;
+            const red = s % 9 === 4;
+            c.fillStyle = red ? RED : main;
+            for (let i = 0; i <= n; i++) {
+              const u = i / n;
+              const env = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.05)), 0.7);
+              const twist = Math.cos(u * 5.2 - t * 0.35);
+              const y = h * 0.5 + env * amp * (Math.sin(u * 4.4 + t * 0.4) * 0.55 + (k - 0.5) * 1.5 * twist);
+              c.globalAlpha = Math.min(1, u * 2.4) * (red ? 0.8 : 0.22 + 0.6 * Math.abs(Math.sin(u * 5.2 - t * 0.35 + k * 2)));
+              c.fillRect(x0 + u * span, y, px * 1.2, px * 1.2);
+            }
+          }
+        },
+        // Flattened concentric rings turning against each other.
+        rings(c, w, h, t, main, px) {
+          const cx = w * 0.72;
+          const cy = h * 0.62;
+          const max = Math.min(w * 0.5, 320);
+          for (let i = 1; i <= 18; i++) {
+            const rad = (i / 18) * max;
+            const n = Math.round(rad * 0.75) + 10;
+            const red = i % 6 === 3;
+            c.fillStyle = red ? RED : main;
+            const spin = t * 0.12 * (i % 2 ? 1 : -1) + i;
+            for (let j = 0; j < n; j++) {
+              const a = (j / n) * Math.PI * 2 + spin;
+              c.globalAlpha = (1 - i / 20) * (red ? 0.85 : 0.3 + 0.4 * Math.sin(a * 2 + t * 0.6) ** 2);
+              c.fillRect(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad * 0.42, px * 1.2, px * 1.2);
+            }
+          }
+        },
+        // A skewed grid with a brightness wave travelling across it.
+        mesh(c, w, h, t, main, px) {
+          const x0 = w * 0.42;
+          for (let r = 0; r < 22; r++)
+            for (let i = 0; i < 70; i++) {
+              const onRow = i % 5 === 0;
+              const onCol = r % 4 === 0;
+              if (!onRow && !onCol && (i + r) % 2) continue;
+              const x = x0 + i * 9 + r * 5;
+              const y = h * 0.1 + r * 11 - i * 1.6 + Math.sin(i * 0.2 + t * 0.5) * 3;
+              if (x > w || y < 0 || y > h) continue;
+              const red = hash(i, r) < 0.05;
+              c.fillStyle = red ? RED : main;
+              c.globalAlpha = Math.min(1, (x - x0) / 160) * (red ? 0.9 : (onRow || onCol ? 0.3 : 0.08) + 0.5 * Math.sin(i * 0.16 - r * 0.2 - t * 0.9) ** 2);
+              c.fillRect(x, y, px * 1.2, px * 1.2);
+            }
+        },
+        // A flat floor seen in perspective, rising toward the right edge.
+        floor(c, w, h, t, main, px) {
+          const cols = Math.round(Math.min(150, w / 7));
+          c.fillStyle = main;
+          for (let i = 0; i < cols; i++) {
+            const d = i / (cols - 1);
+            const x = w * (0.4 + 0.6 * d);
+            const top = h * (0.99 - 0.44 * Math.pow(d, 1.25));
+            const rows = Math.round(2 + d * 22);
+            for (let r = 0; r < rows; r++) {
+              const y = top + (r / Math.max(1, rows - 1)) * (h - top);
+              c.globalAlpha = d * (0.3 + 0.45 * Math.sin(i * 0.25 + r * 0.6 - t * 0.8) ** 2);
+              c.fillRect(x, y, px * 1.2, px * 1.2);
+            }
+          }
+        },
+      };
+
+      document.querySelectorAll<HTMLCanvasElement>('canvas[data-dots]').forEach((cv) => {
+        const kind = cv.dataset.dots as Kind;
+        const main = cv.dataset.tone === 'grey' ? '#8c8c8c' : '#2ed482';
+        const ctx = cv.getContext('2d');
+        if (!ctx) return;
+        let w = 0;
+        let h = 0;
+        let dpr = 1;
+        let raf = 0;
+        let seen = false;
+        const size = () => {
+          dpr = Math.min(2, devicePixelRatio || 1);
+          w = cv.clientWidth;
+          h = cv.clientHeight;
+          cv.width = Math.max(1, Math.round(w * dpr));
+          cv.height = Math.max(1, Math.round(h * dpr));
+        };
+        const frame = (now: number) => {
+          raf = 0;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          painters[kind](ctx, w, h, reduced ? 0 : now / 1000, main, 1);
+          ctx.globalAlpha = 1;
+          if (seen && !reduced) raf = requestAnimationFrame(frame);
+        };
+        const kick = () => {
+          if (!raf) raf = requestAnimationFrame(frame);
+        };
+        new ResizeObserver(() => {
+          size();
+          kick();
+        }).observe(cv);
+        new IntersectionObserver(([e]) => {
+          seen = !!e?.isIntersecting;
+          if (seen) kick();
+        }).observe(cv);
+      });
+    </script>
+  </body>
+</html>
