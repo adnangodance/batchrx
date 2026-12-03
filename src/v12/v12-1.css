@@ -1,0 +1,834 @@
+/* BatchRx — Version 12 - 1. Additions to the Version 12 kit (src/v12/kit.css):
+   the twenty sections of src/v12/Twenty.astro styled in the sharp dark Version 12 language. */
+
+/* ---------- Shared pieces ---------- */
+.sec .chip {
+  margin-bottom: 12px;
+}
+.sec > p {
+  max-width: 48ch;
+  margin-top: 14px;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--dim);
+}
+.sec > .btn {
+  margin-top: 24px;
+}
+.ticks {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.ticks li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+.ticks svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  padding: 2px;
+  border-radius: 0;
+  color: #fff;
+  background: var(--btn);
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 56px);
+}
+.split--flip > .sec {
+  order: 2;
+}
+.split--flip {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+/* 01 Hero */
+.hero h1 {
+  max-width: none;
+}
+
+/* 02 Systems wall — 1px hairline tile grid */
+.wall {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: clamp(68px, 6.5vw, 94px);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+/* 04 Numbers — dark panel with Version 12 floor dot-field canvas */
+.nums-panel {
+  position: relative;
+  overflow: hidden;
+  background: var(--panel);
+}
+.nums-panel > * {
+  position: relative;
+  z-index: 1;
+}
+.nums-panel > .v12-bgcanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+}
+.nums {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: clamp(24px, 3.6vw, 44px);
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.nums > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: rgba(16, 16, 16, 0.86);
+}
+.nums .mono:first-child {
+  color: var(--red);
+}
+.nums b {
+  align-self: flex-start;
+  margin-top: clamp(16px, 2.8vw, 40px);
+  padding: 4px 10px;
+  background: var(--box);
+  font-size: clamp(28px, 3.8vw, 48px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.nums .mono:last-child {
+  color: var(--dim);
+}
+
+/* 05 Problem & 16 Security — 1px gapped dark cards */
+.cards {
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.cards--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cards--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(210px, 18vw, 260px);
+  padding: clamp(20px, 2.2vw, 28px);
+  background: var(--panel);
+  border-radius: 0;
+  transition: background 0.15s;
+}
+.card:hover {
+  background: var(--panel-2);
+}
+.card .mono {
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 0;
+  color: #fff;
+  background: var(--btn);
+}
+.card h3 {
+  margin-top: auto;
+  padding-top: 28px;
+  font-size: 20px;
+  line-height: 1.35;
+  color: #fff;
+}
+.card p {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.cards--night .card {
+  color: var(--dim);
+  background: var(--panel);
+  border-radius: 0;
+}
+.cards--night .card .mono {
+  display: block;
+  height: auto;
+  padding: 0;
+  color: var(--green);
+  background: none;
+}
+.cards--night .card h3 {
+  font-size: 19px;
+  font-weight: 500;
+  color: #fff;
+}
+.cards--night .card p {
+  font-size: 14.5px;
+}
+
+/* 06 How it works: 3 sharp dark panels separated by 1px */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(240px, 22vw, 310px);
+  padding: clamp(20px, 2.2vw, 28px);
+  background: var(--panel);
+  border: 0;
+  border-radius: 0;
+  transition: background 0.15s;
+}
+.steps li:hover {
+  background: var(--panel-2);
+}
+.steps b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0;
+  font: 500 12px var(--mono);
+  color: #fff;
+}
+.steps b::before {
+  content: '0';
+}
+.steps .sq {
+  position: absolute;
+  top: clamp(28px, 2.6vw, 36px);
+  right: clamp(20px, 2.2vw, 28px);
+  background: var(--btn);
+}
+.steps h3 {
+  margin-top: auto;
+  padding-top: 32px;
+  font-size: 21px;
+  line-height: 1.25;
+  color: #fff;
+}
+.steps p {
+  max-width: 36ch;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.steps li:last-child {
+  background: var(--panel-2);
+  box-shadow: inset 0 2px 0 var(--green);
+}
+.steps li:last-child b {
+  color: #000;
+  background: var(--green);
+  border-color: var(--green);
+}
+.steps li:last-child .sq {
+  background: var(--green);
+}
+
+/* 08 Report, 12 Specialist, 15 Multi-store: sharp dark product sheet on dotted dark stage */
+.sheet-stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: clamp(360px, 32vw, 460px);
+  padding: clamp(16px, 3vw, 36px);
+  background: #080808;
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+.sheet-stage--dots {
+  background:
+    #080808
+    radial-gradient(circle, rgba(46, 212, 130, 0.26) 1px, transparent 1.6px) 0 0 / 16px 16px;
+}
+.sheet {
+  width: 100%;
+  min-width: 0;
+  color: #e9eaec;
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.sheet--sm {
+  max-width: 400px;
+}
+.sheet header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #fff;
+}
+.sheet header .mono {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--mute);
+}
+.sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.sheet th {
+  padding: 11px 8px 10px 18px;
+  font: 400 10.5px/1.3 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--mute);
+  background: rgba(255, 255, 255, 0.02);
+}
+.sheet td {
+  padding: 11px 8px 11px 18px;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.88);
+}
+.sheet :is(th, td):last-child {
+  padding-right: 18px;
+  text-align: right;
+}
+.sheet td:nth-child(2) {
+  font: 400 12px var(--mono);
+  color: var(--mute);
+}
+.sheet em {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 0;
+  font: 500 10.5px/1.5 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green);
+  background: rgba(46, 212, 130, 0.12);
+}
+.sheet em.bad {
+  color: var(--red);
+  background: rgba(255, 58, 48, 0.14);
+}
+.sheet em.wait {
+  color: var(--amber);
+  background: rgba(255, 180, 84, 0.14);
+}
+.sheet ul {
+  padding: 4px 18px 8px;
+  font-size: 14px;
+}
+.sheet li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  color: var(--dim);
+}
+.sheet li + li {
+  border-top: 1px solid var(--line);
+}
+.sheet li b {
+  font: 400 12.5px/1.6 var(--mono);
+  letter-spacing: 0.03em;
+  color: #fff;
+}
+.sheet li:last-child b {
+  padding: 2px 7px;
+  border-radius: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green);
+  background: rgba(46, 212, 130, 0.14);
+}
+.pull {
+  margin-top: 28px;
+  padding: 18px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--red);
+  border-radius: 0;
+  font-size: 17px;
+  line-height: 1.45;
+  color: #fff;
+}
+.pull .mono {
+  display: block;
+  margin-top: 12px;
+  color: var(--dim);
+}
+
+/* 09 With and without: 1px gapped comparison panels */
+.vs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.vs__col {
+  padding: clamp(22px, 2.6vw, 32px);
+  background: var(--panel);
+  border-radius: 0;
+}
+.vs__col--on {
+  color: #fff;
+  background: var(--panel-2);
+  box-shadow: inset 0 2px 0 var(--green);
+}
+.vs h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: clamp(24px, 3.6vw, 44px);
+  font-size: clamp(22px, 2.4vw, 30px);
+  color: #fff;
+}
+.vs h3::after {
+  content: 'Before';
+  padding: 2px 8px;
+  border-radius: 0;
+  font: 500 10.5px/1.5 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--red);
+  background: rgba(255, 58, 48, 0.14);
+}
+.vs__col--on h3::after {
+  content: 'After';
+  color: #000;
+  background: var(--green);
+}
+.vs li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+.vs__col--on li {
+  color: #fff;
+}
+.vs li i {
+  width: 10px;
+  height: 1.5px;
+  margin: 10px 4px 0;
+  background: var(--red);
+}
+.vs li svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  padding: 2px;
+  border-radius: 0;
+  color: #000;
+  background: var(--green);
+}
+
+/* 10 Audit types */
+.more__grid p.mono {
+  font: 400 14.5px/1.5 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dim);
+}
+
+/* 11 Timeline — crisp hairline track with square markers */
+.tl {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.tl li {
+  position: relative;
+  padding: 24px 20px 0 0;
+  border-top: 1px solid var(--line-strong);
+}
+.tl li::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 0;
+  background: var(--btn);
+}
+.tl li:first-child::before {
+  background: var(--red);
+}
+.tl li:last-child {
+  border-top-color: var(--green);
+}
+.tl li:last-child::before {
+  background: var(--green);
+}
+.tl h3 {
+  margin: 10px 0 8px;
+  font-size: 19px;
+  line-height: 1.25;
+  color: #fff;
+}
+.tl p {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+/* 14 Testimonials — 1px gapped dark quote cards */
+.quotes {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.quote {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  min-height: 210px;
+  padding: clamp(20px, 2.4vw, 28px);
+  color: #fff;
+  background: var(--panel);
+  border-radius: 0;
+  transition: background 0.15s;
+}
+.quote:hover {
+  background: var(--panel-2);
+}
+.quote--on {
+  grid-column: span 12;
+  min-height: 0;
+  background: var(--panel-2);
+}
+.quote blockquote {
+  flex: 1;
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.4;
+  color: #fff;
+}
+.quote--on blockquote {
+  max-width: 28em;
+  font-size: clamp(22px, 2.6vw, 34px);
+  line-height: 1.22;
+}
+.quote header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  font-size: 13.5px;
+  color: var(--dim);
+}
+.quote header i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 600;
+  color: #000;
+  background: var(--green);
+}
+.quote header b {
+  font-weight: 500;
+  color: #fff;
+}
+
+/* 17 Coverage — dark panel with dashed pills matching Version 12 */
+.cov {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 4vw, 48px);
+}
+.cov__big b {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(100px, 16vw, 210px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: #fff;
+}
+.cov__big h2 {
+  max-width: 15ch;
+  margin-top: 16px;
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.2;
+}
+.cov__lists {
+  display: grid;
+  align-content: center;
+  gap: 22px;
+}
+.cov__lists h3 {
+  color: var(--mute);
+}
+.cov__lists ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.cov__lists li {
+  padding: 2px 9px;
+  background: transparent;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  border-radius: 0;
+  font-size: 13.5px;
+  line-height: 24px;
+  color: var(--dim);
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.cov__lists li:hover {
+  color: #fff;
+  border-color: var(--green);
+}
+
+/* 18 Pricing — 3 sharp panels in a 1px grid */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.plan {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, 2.6vw, 32px);
+  background: var(--panel);
+  border-radius: 0;
+}
+.plan--on {
+  background: var(--panel-2);
+  box-shadow: inset 0 2px 0 var(--green);
+}
+.plan h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  color: #fff;
+}
+.plan--on h3::after {
+  content: 'Most chosen';
+  padding: 2px 7px;
+  border-radius: 0;
+  font: 600 10.5px/1.5 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #000;
+  background: var(--green);
+}
+.plan__price {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: clamp(24px, 3vw, 40px);
+}
+.plan__price b {
+  font-size: clamp(44px, 4.8vw, 64px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: #fff;
+}
+.plan__price .mono {
+  color: var(--mute);
+}
+.plan > p:not(.plan__price) {
+  min-height: 2.8em;
+  margin-top: 14px;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+.plan .ticks {
+  margin: 20px 0 28px;
+  font-size: 14.5px;
+}
+.plan .btn {
+  margin-top: auto;
+}
+
+/* 19 Questions */
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 32px 56px;
+}
+.faq__list {
+  border-top: 1px solid var(--line);
+}
+.faq details {
+  border-bottom: 1px solid var(--line);
+}
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 0;
+  font-size: 17.5px;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+  transition: transform 0.2s;
+}
+.faq details[open] summary::after {
+  transform: rotate(45deg);
+  color: var(--green);
+}
+.faq details p {
+  max-width: 640px;
+  padding-bottom: 22px;
+  color: var(--dim);
+}
+
+/* 20 Get started */
+.go .go__art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(62%, 720px);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%);
+  mask-image: linear-gradient(90deg, transparent, #000 38%);
+}
+.go__art svg {
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+  .split,
+  .split--flip,
+  .cov,
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .split--flip > .sec {
+    order: 0;
+  }
+  .wall {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: auto;
+  }
+  .cards--4,
+  .nums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tl li {
+    padding: 0 0 24px 24px;
+    border-top: 0;
+    border-left: 1px solid var(--line-strong);
+  }
+  .tl li:last-child {
+    padding-bottom: 0;
+    border-left-color: var(--green);
+  }
+  .tl li::before {
+    top: 2px;
+    left: -5px;
+  }
+  .sheet-stage {
+    min-height: 0;
+  }
+  .sheet {
+    overflow-x: auto;
+  }
+  .quote,
+  .quote--on {
+    grid-column: span 12;
+    min-height: 0;
+  }
+  .plans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .go .go__art {
+    opacity: 0.4;
+  }
+}
+@media (max-width: 720px) {
+  .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vs,
+  .cards--3,
+  .cards--4,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card,
+  .steps li {
+    min-height: 0;
+  }
+}

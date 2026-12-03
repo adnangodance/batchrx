@@ -1,0 +1,21 @@
+---
+/**
+ * BatchRx — Version 12 - 1.
+ * Version 12 stretched to twenty sections, built from Version 10 - 1 in the Version 12
+ * design language (src/v12/kit.css + src/v12/v12-1.css): pure black ground, #101010 /
+ * #161616 panels separated by 1px gaps, hairline rules with an 8px red tick, square white
+ * and grey controls, #262626 highlight boxes, BatchRx green #2ed482 accents, and animated
+ * dotted canvas fields.
+ */
+import '../v12/kit.css';
+import '../v12/v12-1.css';
+import Twenty from '../v12/Twenty.astro';
+import { plans } from '../site';
+---
+
+<Twenty
+  name="Version 12 - 1"
+  path="/version-12-1"
+  title="BatchRx — Audit-ready pharmacies are built on BatchRx"
+  description={`Wholesaler-to-PBM reconciliation, audit reports and one-on-one audit specialists for independent and multi-store pharmacies. From $${plans[0].price}/month, HIPAA compliant, all 50 states.`}
+/>

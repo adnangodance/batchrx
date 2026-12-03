@@ -1,0 +1,261 @@
+@import './v12-1.css';
+
+/* BatchRx — Version 12 - 2 Codex. The same twenty sections as Version 12 - 1
+   (src/v12/Twenty.astro, styled by src/v12/v12-1.css above), read a second way in
+   Version 12's stark dark architectural language. */
+
+/* 04 Numbers: elevated charcoal band with BatchRx green readout figures */
+.nums-panel {
+  background: var(--panel-2);
+  border-top: 2px solid var(--green);
+}
+.nums > div {
+  background: rgba(10, 10, 10, 0.9);
+}
+.nums b {
+  color: var(--green);
+  background: #14221a;
+  border: 1px solid rgba(46, 212, 130, 0.28);
+}
+
+/* 05 Problem: stepped dark surfaces, large architectural headings */
+.cards--3 .card {
+  min-height: 0;
+  padding: clamp(24px, 2.6vw, 34px);
+}
+.cards--3 .card:nth-child(2) {
+  background: var(--panel-2);
+}
+.cards--3 .card:nth-child(3) {
+  background: #141010;
+  box-shadow: inset 0 2px 0 var(--red);
+}
+.cards--3 .card:nth-child(3) .mono {
+  color: #fff;
+  background: var(--red);
+}
+.cards--3 .card h3 {
+  margin-top: 0;
+  padding-top: clamp(40px, 5vw, 72px);
+  font-size: clamp(22px, 2.4vw, 30px);
+}
+
+/* 06 How it works: giant architectural step numerals */
+.steps li,
+.steps li:last-child {
+  background: var(--panel);
+  box-shadow: none;
+}
+.steps b,
+.steps li:last-child b {
+  display: block;
+  width: auto;
+  height: auto;
+  border: 0;
+  background: none;
+  font: 500 clamp(54px, 6vw, 84px) / 0.9 var(--sans);
+  letter-spacing: -0.05em;
+  color: #2b2b2b;
+}
+.steps li:last-child {
+  background: #0e1813;
+  box-shadow: inset 0 2px 0 var(--green);
+}
+.steps li:last-child b {
+  color: var(--green);
+}
+.steps li:last-child .sq {
+  background: var(--green);
+}
+
+/* 08 Report, 12 Specialist, 15 Multi-store: higher-contrast dark terminal sheets */
+.split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+}
+.split--flip {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+.sheet-stage {
+  background: #050505;
+}
+.sheet {
+  background: #0f0f0f;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.sheet--sm {
+  max-width: 450px;
+}
+.sheet th {
+  background: #181818;
+  color: rgba(255, 255, 255, 0.56);
+}
+.pull {
+  padding: 4px 0 4px 18px;
+  background: none;
+  border: 0;
+  border-left: 2px solid var(--green);
+  font-size: 19px;
+}
+
+/* 09 With and without: stark black vs dark emerald BatchRx column */
+.vs__col--on {
+  background: #0d1913;
+  box-shadow: inset 0 2px 0 var(--green);
+}
+.vs__col--on li {
+  border-color: rgba(46, 212, 130, 0.18);
+}
+.vs h3 {
+  padding-bottom: 24px;
+}
+.vs li {
+  min-height: 60px;
+  align-items: center;
+}
+.vs li i {
+  margin-top: 0;
+}
+
+/* 11 Timeline: five discrete dark cards with top status rules */
+.tl {
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.tl li,
+.tl li:last-child {
+  padding: 20px;
+  background: var(--panel);
+  border: 0;
+  border-top: 2px solid var(--btn);
+}
+.tl li:first-child {
+  border-top-color: var(--red);
+}
+.tl li:last-child {
+  border-top-color: var(--green);
+  background: var(--panel-2);
+}
+.tl li::before {
+  content: none;
+}
+.tl h3 {
+  margin: 22px 0 8px;
+}
+
+/* 14 Testimonials: two-by-two grid, first card accented */
+.quote,
+.quote--on {
+  grid-column: span 6;
+  min-height: 0;
+}
+.quote blockquote,
+.quote--on blockquote {
+  max-width: none;
+  font-size: clamp(18px, 1.8vw, 24px);
+  line-height: 1.32;
+}
+.quote--on {
+  background: #0e1713;
+  box-shadow: inset 0 2px 0 var(--green);
+}
+
+/* 16 Security: hairline bordered cells on pure black */
+.cards--night .card {
+  background: #080808;
+}
+.cards--night .card:hover {
+  background: var(--panel);
+}
+
+/* 17 Coverage: three-column tabular directory with red-tick rule headers */
+.cov {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+.cov__big b {
+  font-size: clamp(96px, 14vw, 180px);
+  color: var(--green);
+}
+.cov__lists {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+}
+.cov__lists h3 {
+  position: relative;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-strong);
+  color: #fff;
+}
+.cov__lists h3::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 8px;
+  height: 1px;
+  background: var(--red);
+}
+.cov__lists ul {
+  display: block;
+  margin-top: 8px;
+}
+.cov__lists li {
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+/* 18 Pricing: featured plan with dark emerald surface + green border */
+.plan--on {
+  background: #0d1a13;
+  box-shadow: inset 0 2px 0 var(--green);
+}
+.plan--on .ticks svg {
+  color: #000;
+  background: var(--green);
+}
+.plan--on .btn {
+  color: #000;
+  background: var(--green);
+  border-color: var(--green);
+}
+.plan--on .btn:hover {
+  color: #000;
+  background: #fff;
+  border-color: #fff;
+}
+
+@media (max-width: 1000px) {
+  .split,
+  .split--flip,
+  .cov {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tl li,
+  .tl li:last-child {
+    padding: 20px;
+    border: 0;
+    border-top: 2px solid var(--btn);
+  }
+  .tl li:first-child {
+    border-top-color: var(--red);
+  }
+  .tl li:last-child {
+    border-top-color: var(--green);
+  }
+  .quote,
+  .quote--on {
+    grid-column: span 12;
+  }
+}
+@media (max-width: 720px) {
+  .cov__lists,
+  .tl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

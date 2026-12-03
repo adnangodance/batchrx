@@ -9,6 +9,7 @@
  */
 import '../v12/v12.css';
 import { site, plans, stats, payers, pmsSystems, wholesalers, testimonials } from '../site';
+import { v12Variants } from '../v12/variants';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const year = new Date().getFullYear();
@@ -119,6 +120,12 @@ const jsonLd = {
                 {versions.map(([name, href]) => <a href={href} aria-current={name === THIS ? 'page' : undefined}>{name}</a>)}
               </div>
             </details>
+            <details class="dd">
+              <summary>Version 12 <Fragment set:html={DOWN} /></summary>
+              <div class="dd__menu dd__menu--v12">
+                {v12Variants.map(([name, href]) => <a href={href} aria-current={name === THIS ? 'page' : undefined}>{name}</a>)}
+              </div>
+            </details>
           </nav>
           <div class="nav__cta">
             <a href={site.loginUrl} class="btn">Sign in</a>
@@ -126,9 +133,13 @@ const jsonLd = {
           </div>
           <details class="dd nav__menu">
             <summary class="btn" aria-label="Menu">Menu</summary>
-            <div class="dd__menu">
+            <div class="dd__menu dd__menu--mob">
               {nav.map(([name, href]) => <a href={href}>{name}</a>)}
               <a href={site.loginUrl}>Sign in</a>
+              <span class="dd__sep">Version 12</span>
+              {v12Variants.map(([name, href]) => <a href={href} aria-current={name === THIS ? 'page' : undefined}>{name}</a>)}
+              <span class="dd__sep">Versions</span>
+              {versions.filter(([name]) => name !== THIS).map(([name, href]) => <a href={href}>{name}</a>)}
             </div>
           </details>
         </div>
@@ -380,6 +391,12 @@ const jsonLd = {
               <li><a href="#customers">Customers</a></li>
               <li><a href={site.loginUrl}>Sign in</a></li>
               <li><a href={site.registerUrl}>Register</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Version 12</h3>
+            <ul>
+              {v12Variants.map(([name, href]) => <li><a href={href} aria-current={name === THIS ? 'page' : undefined}>{name}</a></li>)}
             </ul>
           </div>
           <div>

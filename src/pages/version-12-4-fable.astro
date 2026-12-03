@@ -1,0 +1,1170 @@
+---
+/**
+ * BatchRx — Version 12 - 4 Fable.
+ * Thirty sections in the authentic Version 12 spacexsi.com dark technical aesthetic
+ * (src/v12/kit.css + src/v12/v12-4-fable.css): pure black ground, #101010 / #161616 panels
+ * separated by 1px hairlines, sharp 0px corners, red-tick rules, animated dotted canvas fields,
+ * BatchRx green (#2ed482) accents, and red (#ff3a30) shortage signals.
+ *
+ *  01 Hero: purchased against billed as isometric columns   16 Audit matrix (dark panel)
+ *  02 Payer and system marquee                              17 Specialist conversation
+ *  03 The equation                                          18 Who uses it
+ *  04 The request letter                                    19 One large quote
+ *  05 Five principles                                       20 Quote switcher
+ *  06 Wholesalers to payers flow                            21 Twelve locations
+ *  07 Report index                                          22 Rising figures
+ *  08 Claim lookup (interactive)                            23 State tile map
+ *  09 Exposure by payer                                     24 Readiness check (interactive)
+ *  10 Aberrant claims                                       25 Desktop App
+ *  11 Pack-size mismatch                                    26 HIPAA band
+ *  12 Controlled substances                                 27 Plan picker (interactive)
+ *  13 Document vault                                        28 Plan comparison
+ *  14 Signature logs                                        29 Glossary
+ *  15 In every plan                                         30 Closing
+ *
+ * Every table, log and figure of product output is sample data and says so on the page.
+ */
+import '../v12/kit.css';
+import '../v12/v12-4-fable.css';
+import Nav12 from '../v12/Nav12.astro';
+import Foot12 from '../v12/Foot12.astro';
+import DotField from '../v12/DotField.astro';
+import { LOGO } from '../v12/variants';
+import { site, plans, stats, payers, pmsSystems, wholesalers, testimonials } from '../site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://adnangodance.github.io');
+const THIS = 'Version 12 - 4 Fable';
+const HOME = `${base}/version-12-4-fable`;
+
+const TICK =
+  '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 6.400 2.600 2.500L10 3.400"/></svg>';
+
+/* ---------- Isometric helpers (compile time) ---------- */
+const C = 0.866;
+const iso = (U: number) => {
+  const P = (x: number, y: number, z = 0) => [+((x - y) * C * U).toFixed(1), +((x + y) * 0.5 * U - z * U).toFixed(1)];
+  const poly = (pts: number[][]) => pts.map((p) => p.join(',')).join(' ');
+  const tile = (x: number, y: number, w: number, d: number, g = 0.05) =>
+    poly([P(x + g, y + g), P(x + w - g, y + g), P(x + w - g, y + d - g), P(x + g, y + d - g)]);
+  const box = (x0: number, y0: number, x1: number, y1: number, h: number) => ({
+    top: poly([P(x0, y0, h), P(x1, y0, h), P(x1, y1, h), P(x0, y1, h)]),
+    left: poly([P(x0, y1, h), P(x1, y1, h), P(x1, y1), P(x0, y1)]),
+    right: poly([P(x1, y1, h), P(x1, y0, h), P(x1, y0), P(x1, y1)]),
+    mTop: `matrix(${C} .5 ${-C} .5 ${P(x0, y0, h)})`,
+    mLeft: `matrix(${C} .5 0 1 ${P(x0, y1, h)})`,
+  });
+  return { P, tile, box };
+};
+const rnd = (a: number, b: number) => {
+  const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+};
+// Floor tiles for the dark Version 12 scenes: charcoal tones with sparse BatchRx green.
+const shade = (r: number) =>
+  r < 0.46 ? '#0d0d0d' : r < 0.66 ? '#121212' : r < 0.78 ? '#181818' : r < 0.86 ? '#202020'
+  : r < 0.92 ? '#12291d' : r < 0.97 ? '#178c52' : '#2ed482';
+
+/* ---------- Sample month: eight drugs, purchased and billed ---------- */
+const drugs = [
+  ['Lisinopril 10 mg', 'LIS', '0071-0155-23', 120, 150],
+  ['Omeprazole 20 mg', 'OME', '0093-5264-56', 90, 110],
+  ['Atorvastatin 20 mg', 'ATO', '0093-0150-01', 240, 240],
+  ['Metformin 500 mg', 'MET', '0093-1048-01', 300, 300],
+  ['Eliquis 5 mg', 'ELI', '0003-0894-21', 180, 180],
+  ['Amlodipine 5 mg', 'AML', '0069-1530-68', 210, 210],
+  ['Losartan 50 mg', 'LOS', '0093-7365-98', 150, 150],
+  ['Sertraline 50 mg', 'SER', '0093-7198-56', 270, 270],
+] as const;
+const shortN = drugs.filter((d) => d[4] > d[3]).length;
+
+/* 01 Hero scene: a dark field with one pair of columns per drug */
+const H = iso(40);
+const field: { pts: string; fill: string }[] = [];
+for (let j = -22; j <= 30; j++) {
+  for (let i = -24 + (((j % 2) + 2) % 2); i <= 30; i += 2) {
+    const [cx, cy] = H.P(i + 1, j + 0.5);
+    if (cx < -640 || cx > 640 || cy < -360 || cy > 320) continue;
+    field.push({ pts: H.tile(i, j, 2, 1), fill: shade(rnd(i, j)) });
+  }
+}
+const pairs = drugs.map(([, abbr, , a, b], k) => {
+  // Pairs step along the screen's horizontal; billed stands just right of purchased.
+  const c = (k - 3.5) * 1.95 - 0.42;
+  return {
+    abbr,
+    short: b - a,
+    bought: H.box(c, -c, c + 0.8, -c + 0.8, a / 90),
+    billed: H.box(c + 0.85, -c - 0.85, c + 1.65, -c - 0.05, b / 90),
+  };
+});
+
+/* 30 Closing: a strip of squares in the scene's tones */
+const strip = Array.from({ length: 96 }, (_, i) => shade(rnd(i * 3 + 1, 7)));
+
+/* ---------- Content ---------- */
+const reports = [
+  ['INV', 'Inventory report', 'Purchased versus billed for every NDC, across every wholesaler you buy from.'],
+  ['PBM', 'PBM report', 'Shortage exposure by payer, so you know where a recoupment would land before a letter does.'],
+  ['BIN', 'Billed & BIN search', 'Find any claim in seconds by drug, date, payer or BIN: the lookup every audit starts with.'],
+  ['ABR', 'Aberrant claims', 'Early refills, quantity spikes and outliers flagged before an auditor finds them.'],
+  ['DOC', 'Document vault', 'Invoices and signatures stored audit-ready, so a response packet is assembled, not hunted for.'],
+];
+const audits = [
+  ['Desktop', 'A document request arrives', 'A complete packet, submitted on time', 'Invoices and signature logs come out of the vault already matched to the claims.'],
+  ['OnSite', 'An auditor visits the pharmacy', 'Records in order before they walk in', 'Your specialist prepares the records, and the team, before the day.'],
+  ['CMS', 'A Medicare review', 'An answer for each requirement', 'Reports are worked through with you, requirement by requirement.'],
+  ['Investigative', 'A deeper look at purchases against billing', 'Every billed unit traced to an invoice', 'Focused one-on-one support when the stakes are highest.'],
+];
+
+const principles = [
+  ['Find the shortage first.', 'Match purchases to billing every month, so a gap is yours to fix before it is a PBM’s to recoup.'],
+  ['Keep every invoice.', 'Primary and secondary wholesalers, stored where a response packet can be assembled from them.'],
+  ['Explain every claim.', 'Any claim found by drug, date, payer or BIN, with the purchase that supports it.'],
+  ['Never answer alone.', 'A dedicated specialist works each audit with you, from the first request to the final response.'],
+  ['Be ready on an ordinary day.', 'Audit-ready is how the records are kept all year, not a project that starts with a letter.'],
+];
+
+const letter = [
+  ['Wholesaler invoices supporting the quantities billed', 'Document vault'],
+  ['Signature logs showing each prescription was received', 'Signature logs'],
+  ['Claim detail for every prescription listed', 'Billed & BIN search'],
+];
+
+/* 08 Lookup: sample claims */
+const claims = [
+  ['10/02', 'Lisinopril 10 mg', 'Express Scripts', '003858', 30],
+  ['10/03', 'Atorvastatin 20 mg', 'CVS Caremark', '004336', 30],
+  ['10/04', 'Omeprazole 20 mg', 'OptumRx', '610279', 30],
+  ['10/07', 'Eliquis 5 mg', 'CVS Caremark', '004336', 60],
+  ['10/09', 'Metformin 500 mg', 'Express Scripts', '003858', 60],
+  ['10/11', 'Lisinopril 10 mg', 'OptumRx', '610279', 90],
+  ['10/15', 'Amlodipine 5 mg', 'CVS Caremark', '004336', 30],
+  ['10/18', 'Sertraline 50 mg', 'Express Scripts', '003858', 30],
+  ['10/22', 'Losartan 50 mg', 'OptumRx', '610279', 90],
+  ['10/27', 'Omeprazole 20 mg', 'Express Scripts', '003858', 30],
+] as const;
+
+/* 09 Exposure: units short, drug by payer (sums match the sample month) */
+const heatCols = payers.slice(0, 5);
+const heat = [
+  [12, 18, 0, 0, 0],
+  [0, 8, 12, 0, 0],
+  [0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0],
+];
+const heatTone = (v: number) => (v === 0 ? '' : v < 10 ? 'h1' : v < 15 ? 'h2' : 'h3');
+const colTotals = heatCols.map((_, c) => heat.reduce((s, r) => s + r[c], 0));
+
+const spike = [30, 30, 30, 90, 30, 30];
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const controlled = [
+  ['Oxycodone 10 mg', 480, 480],
+  ['Amphetamine salts 20 mg', 360, 360],
+  ['Hydrocodone / APAP 5-325', 600, 590],
+  ['Alprazolam 1 mg', 240, 240],
+] as const;
+
+const sigs = [
+  ['10/02', '7104418', 'J. D.'],
+  ['10/02', '7104423', 'M. A.'],
+  ['10/03', '7104460', 'R. K.'],
+  ['10/03', '7104471', 'S. P.'],
+  ['10/04', '7104502', 'L. T.'],
+].map(([d, rx, who], k) => {
+  let p = 'M2 14';
+  for (let i = 1; i <= 9; i++) p += ` ${i === 1 ? 'Q' : 'T'}${i === 1 ? `${6} ${(4 + rnd(k, 1) * 18).toFixed(1)} ` : ''}${i * 11} ${(5 + rnd(k * 5 + i, i) * 18).toFixed(1)}`;
+  return { d, rx, who, p };
+});
+
+/* 15 In every plan: a 3x3 pixel glyph per feature */
+const features = [
+  [0b111101111, 'Inventory report', 'Purchased against billed, NDC by NDC.'],
+  [0b100110111, 'PBM report', 'Shortage exposure, payer by payer.'],
+  [0b111000111, 'Billed report', 'Every claim you billed, in one place.'],
+  [0b010111010, 'BIN search', 'Any claim by drug, date, payer or BIN.'],
+  [0b101010101, 'Aberrant claims', 'Early refills and quantity spikes.'],
+  [0b111111101, 'Document vault', 'Invoices and signatures, audit-ready.'],
+  [0b110110011, 'Multi-store view', 'Every location on one screen.'],
+  [0b011110011, 'HIPAA compliant', 'Patient information protected end to end.'],
+] as const;
+
+const chat = [
+  ['you', 'A desktop audit letter from Express Scripts came this morning. Twenty-six claims.'],
+  ['us', 'Send me the letter. I’ll pull the invoices and signature logs for those claims from your vault.'],
+  ['us', 'All twenty-six are matched to invoices. The packet is ready for you to review.'],
+  ['you', 'Reviewed. It all looks right.'],
+  ['us', 'Then it goes out complete. If they come back with a follow-up, we handle it the same way.'],
+];
+
+const roles = [
+  ['O', 'The owner', 'Sees every location, every shortage and every open audit on one screen.', 'Multi-store view'],
+  ['P', 'The pharmacist in charge', 'Knows which claims need attention before a PBM asks about them.', 'Inventory + PBM reports'],
+  ['T', 'The technician', 'Finds any claim by drug, date, payer or BIN, and the paperwork behind it.', 'BIN search + vault'],
+  ['S', 'Your specialist', 'Works each audit with you one-on-one until the response is sent.', 'On Platform + Specialist'],
+];
+
+const locations = Array.from({ length: 12 }, (_, i) => {
+  const state = i === 3 ? 'Audit open' : i === 7 ? '2 short' : i === 10 ? 'In progress' : 'Reconciled';
+  return { n: String(i + 1).padStart(2, '0'), state, tone: i === 3 ? 'ink' : i === 7 ? 'sky' : i === 10 ? 'lime' : '' };
+});
+
+/* 23 The fifty states as a tile map [abbr, column, row] */
+const tiles = [
+  ['AK', 0, 0], ['ME', 10, 0],
+  ['VT', 9, 1], ['NH', 10, 1],
+  ['WA', 0, 2], ['ID', 1, 2], ['MT', 2, 2], ['ND', 3, 2], ['MN', 4, 2], ['IL', 5, 2], ['WI', 6, 2], ['MI', 7, 2], ['NY', 8, 2], ['RI', 9, 2], ['MA', 10, 2],
+  ['OR', 0, 3], ['NV', 1, 3], ['WY', 2, 3], ['SD', 3, 3], ['IA', 4, 3], ['IN', 5, 3], ['OH', 6, 3], ['PA', 7, 3], ['NJ', 8, 3], ['CT', 9, 3],
+  ['CA', 0, 4], ['UT', 1, 4], ['CO', 2, 4], ['NE', 3, 4], ['MO', 4, 4], ['KY', 5, 4], ['WV', 6, 4], ['VA', 7, 4], ['MD', 8, 4], ['DE', 9, 4],
+  ['AZ', 1, 5], ['NM', 2, 5], ['KS', 3, 5], ['AR', 4, 5], ['TN', 5, 5], ['NC', 6, 5], ['SC', 7, 5],
+  ['OK', 3, 6], ['LA', 4, 6], ['MS', 5, 6], ['AL', 6, 6], ['GA', 7, 6],
+  ['HI', 0, 7], ['TX', 3, 7], ['FL', 8, 7],
+] as const;
+
+const ready = [
+  'Could you produce the invoice behind any billed claim today?',
+  'Do you know this month’s shortages, NDC by NDC?',
+  'Could you find a claim by its BIN in under a minute?',
+  'Are your signature logs stored where you can pull them?',
+  'Would someone work the audit with you if a letter came?',
+];
+
+const isOn = (p: (typeof plans)[number]) => 'featured' in p && !!p.featured;
+const compare: [string, (boolean | string)[]][] = [
+  ['Inventory, PBM, billed and aberrant reports', [true, true, true]],
+  ['BIN search and document vault', [true, true, true]],
+  ['A dedicated specialist on every audit', [false, true, true]],
+  ['Desktop, OnSite, CMS and investigative audits', [false, true, true]],
+  ['Runs as a desktop application', [false, false, true]],
+  ['Where your data lives', ['Secure cloud', 'Secure cloud', 'Your computer only']],
+];
+
+const glossary = [
+  ['NDC', 'National Drug Code', 'The number that identifies a drug’s labeler, product and package size. BatchRx reconciles at this level.'],
+  ['BIN', 'Bank Identification Number', 'The six-digit number on a claim that routes it to the right processor. Auditors and BatchRx both search by it.'],
+  ['PBM', 'Pharmacy benefit manager', 'The company that processes prescription claims for a health plan, and audits them afterwards.'],
+  ['PMS', 'Pharmacy management system', 'The software you fill and bill prescriptions in. BatchRx works with every major one.'],
+  ['Shortage', 'Billed more than purchased', 'More units of a drug billed than your invoices show you bought.'],
+  ['Recoupment', 'Money taken back', 'What a PBM takes back for claims it decides were not supported.'],
+  ['Aberrant claim', 'A claim that stands out', 'An early refill, an unusual quantity, or anything else outside the pattern.'],
+  ['Signature log', 'Proof of receipt', 'The record that a patient received the prescription that was billed.'],
+];
+
+const fmt = (s: (typeof stats)[number]) =>
+  `${'prefix' in s ? (s.prefix ?? '') : ''}${s.value.toLocaleString('en-US')}${s.suffix ?? ''}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx — Every unit you bill, backed by a unit you bought</title>
+    <meta
+      name="description"
+      content={`Wholesaler-to-PBM reconciliation, audit reports and one-on-one audit specialists for independent and multi-store pharmacies. From $${plans[0].price}/month, HIPAA compliant, all 50 states.`}
+    />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#000000" />
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+
+    <Nav12
+      current={THIS}
+      home={HOME}
+      links={[
+        ['Platform', '#reports'],
+        ['Audits', '#audits'],
+        ['Specialists', '#specialist'],
+        ['Customers', '#customers'],
+        ['Pricing', '#plans'],
+      ]}
+    />
+
+    <main id="main">
+      <!-- ================= 01 HERO ================= -->
+      <section class="panel hero hx" aria-labelledby="hx-h">
+        <DotField kind="plane" chips={[['Invoice matched', 46, 15, ''], ['Short −30', 57, 43, 'warn'], ['Packet ready', 86, 12, '']]} />
+        <a class="hero__news" href="#desktop">
+          <b>NEW</b><span>Desktop App: zero data on the cloud</span>
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1.5 6h9M7 2.500 10.500 6 7 9.500"/></svg>
+        </a>
+        <div class="hero__head">
+          <h1 id="hx-h">
+            <span class="up"><span>Every unit you bill,</span></span>
+            <span class="up dim"><span>backed by a unit you bought</span></span>
+          </h1>
+          <div class="hero__side">
+            <p>
+              BatchRx sets what your pharmacy purchased against what it billed, for every NDC and every payer, and puts
+              a specialist beside you when the audit letter comes.
+            </p>
+            <div class="hero__cta">
+              <a href={site.registerUrl} class="btn">Start now</a>
+              <a href="#plans" class="btn btn--ghost">See the plans</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__grid">
+          <div class="hero__art">
+            <svg viewBox="-560 -318 1120 578" preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Eight pairs of columns, purchased beside billed, for a sample month. ${shortN} of the billed columns stand taller than what was purchased.`}>
+              {field.map((t) => <polygon points={t.pts} fill={t.fill} />)}
+              {pairs.map((p, k) => (
+                <g class="col" style={`--i:${k}`}>
+                  <polygon points={p.bought.left} fill="#767676" />
+                  <polygon points={p.bought.right} fill="#a8a8a8" />
+                  <polygon points={p.bought.top} fill="#e0e0e0" />
+                  <g transform={p.bought.mTop}><text x="5" y="14" font-family="Geist Mono, monospace" font-size="9" letter-spacing=".5" fill="#000000">{p.abbr}</text></g>
+                  <polygon points={p.billed.left} fill={p.short > 0 ? '#ff3a30' : '#2ed482'} />
+                  <polygon points={p.billed.right} fill={p.short > 0 ? '#8a1b15' : '#178c52'} />
+                  <polygon points={p.billed.top} fill={p.short > 0 ? '#ff7a73' : '#7eeab4'} />
+                  {p.short > 0 && (
+                    <g transform={p.billed.mLeft} font-family="Geist Mono, monospace">
+                      <text x="4" y="16" font-size="12" fill="#ffffff">−{p.short}</text>
+                      <text x="4" y="28" font-size="6.500" letter-spacing=".6" fill="#ffdad8">SHORT</text>
+                    </g>
+                  )}
+                </g>
+              ))}
+            </svg>
+
+            <div class="hero__card hx__key">
+              <div class="hero__card-top"><i class="sq"></i><span>Purchased against billed</span></div>
+              <ul>
+                <li><i class="k1"></i>Purchased</li>
+                <li><i class="k2"></i>Billed</li>
+                <li><i class="k3"></i>Short</li>
+              </ul>
+              <p class="mono">Sample month · eight drugs</p>
+            </div>
+          </div>
+
+          <div class="feed" role="img" aria-label={`Sample reconciliation log: ${drugs.length} NDCs, ${drugs.length - shortN} matched, ${shortN} short.`}>
+            <p class="feed__top"><span>Reconciliation log</span><span>Sample</span></p>
+            <ul aria-hidden="true">
+              {drugs.map(([name, , ndc, a, b], i) => (
+                <li style={`--i:${i}`} class:list={{ bad: b > a }}>
+                  <span>{ndc}</span>
+                  <span>{name}</span>
+                  <span>{a}/{b}</span>
+                  <b>{b > a ? `Short ${b - a}` : 'Matched'}</b>
+                </li>
+              ))}
+            </ul>
+            <p class="feed__end" aria-hidden="true">
+              <span>{drugs.length} NDCs</span><span>{drugs.length - shortN} matched</span><span>{shortN} short</span><i></i>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 02 MARQUEE ================= -->
+      <section class="panel mq" aria-label="Payers, pharmacy systems and wholesalers BatchRx works with">
+        <div class="mq__row" aria-hidden="true">
+          <ul>{[0, 1].map(() => payers.map((n) => <li><small>PBM</small>{n}</li>))}</ul>
+        </div>
+        <div class="mq__row mq__row--back" aria-hidden="true">
+          <ul>{[0, 1].map(() => [...pmsSystems, ...wholesalers].map((n, i) => <li><small>{i < pmsSystems.length ? 'PMS' : 'WHS'}</small>{n}</li>))}</ul>
+        </div>
+        <p class="mono mq__note">
+          {payers.length} payers · {pmsSystems.length} pharmacy systems · {wholesalers.length} wholesalers, reconciled against each other
+        </p>
+      </section>
+
+      <!-- ================= 03 EQUATION ================= -->
+      <section class="panel" id="idea" aria-labelledby="eq-h">
+        <div class="intro" data-rv>
+          <span class="chip">The whole idea</span>
+          <h2 class="h2" id="eq-h">An audit is <span class="dim">one subtraction</span></h2>
+        </div>
+        <div class="eq" data-rv role="img" aria-label="Sample: 120 units purchased minus 150 units billed leaves 30 units short.">
+          <div class="eq__cell"><span class="mono">Purchased</span><b>{drugs[0][3]}</b><span class="mono">Units on invoices</span></div>
+          <i class="eq__op">−</i>
+          <div class="eq__cell"><span class="mono">Billed</span><b>{drugs[0][4]}</b><span class="mono">Units on claims</span></div>
+          <i class="eq__op">=</i>
+          <div class="eq__cell eq__cell--on"><span class="mono">Short</span><b>−{drugs[0][4] - drugs[0][3]}</b><span class="mono">Units a PBM can recoup</span></div>
+        </div>
+        <p class="eq__note">
+          <span class="mono">Sample · {drugs[0][0]} · one month</span>
+          An auditor does this sum for the drugs they choose. BatchRx does it for every NDC and every payer, every month, so the answer is never a surprise.
+        </p>
+      </section>
+
+      <!-- ================= 04 THE LETTER ================= -->
+      <section class="panel panel--card" id="letter" aria-labelledby="ltr-h">
+        <div class="split" data-rv>
+          <div class="sec">
+            <span class="chip">The letter</span>
+            <h2 class="h2" id="ltr-h">Read it <span class="dim">before it arrives</span></h2>
+            <p>
+              Audit requests ask for the same few things. Each one maps to a place in BatchRx where the answer is already kept.
+            </p>
+            <a href={site.registerUrl} class="btn">Be ready for it</a>
+          </div>
+          <div class="stage stage--plain">
+            <div class="paper" role="img" aria-label="Sample audit request asking for wholesaler invoices, signature logs and claim detail, each marked with the BatchRx tool that answers it.">
+              <p class="paper__top" aria-hidden="true"><span>Desktop audit · document request</span><span>Sample</span></p>
+              <p class="paper__line" aria-hidden="true">For the prescriptions listed, please provide:</p>
+              <ol aria-hidden="true">
+                {letter.map(([ask, tool]) => (
+                  <li><span>{ask}</span><b>{tool}</b></li>
+                ))}
+              </ol>
+              <p class="paper__due" aria-hidden="true"><span>Response due</span><i></i><b>Your specialist tracks it</b></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 05 PRINCIPLES ================= -->
+      <section class="panel" id="principles" aria-labelledby="man-h">
+        <span class="chip chip--soft" id="man-h">How we think about audits</span>
+        <ol class="man" data-rv-group>
+          {principles.map(([t, d], i) => (
+            <li>
+              <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- ================= 06 FLOW ================= -->
+      <section class="panel panel--dark" id="flow" aria-labelledby="flow-h">
+        <div class="intro" data-rv>
+          <span class="chip">Where it sits</span>
+          <h2 class="h2" id="flow-h">Between what you buy <span class="dim">and what you bill</span></h2>
+        </div>
+        <div class="flow" data-rv role="img" aria-label="Wholesaler purchases flow into BatchRx on one side and PBM claims on the other; BatchRx reconciles them by NDC and payer.">
+          <ul class="flow__list" aria-hidden="true">
+            <li class="mono">Purchases from</li>
+            {wholesalers.slice(0, 6).map((n) => <li>{n}</li>)}
+            <li class="flow__more">+ {wholesalers.length - 6} more wholesalers</li>
+          </ul>
+          <svg class="flow__wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5].map((i) => <path d={`M0 ${(i + 1.5) * 12.5}C55 ${(i + 1.5) * 12.5} 45 50 100 50`} />)}
+          </svg>
+          <div class="flow__core" aria-hidden="true">
+            <svg viewBox="0 0 27.7279 27.7279" width="34" height="34"><path d={LOGO} fill="currentColor"></path></svg>
+            <b>BatchRx</b>
+            <span class="mono">NDC × payer × month</span>
+          </div>
+          <svg class="flow__wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5].map((i) => <path d={`M0 50C55 50 45 ${(i + 1.5) * 12.5} 100 ${(i + 1.5) * 12.5}`} />)}
+          </svg>
+          <ul class="flow__list" aria-hidden="true">
+            <li class="mono">Claims billed to</li>
+            {payers.slice(0, 6).map((n) => <li>{n}</li>)}
+            <li class="flow__more">+ {payers.length - 6} more payers</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= 07 REPORT INDEX ================= -->
+      <section class="panel panel--sand" id="reports" aria-labelledby="idx-h">
+        <div class="intro" data-rv>
+          <span class="chip">The reports</span>
+          <h2 class="h2" id="idx-h">Five reports <span class="dim">auditors already know</span></h2>
+        </div>
+        <ol class="idx" data-rv-group>
+          {reports.map(([tag, name, body], i) => (
+            <li>
+              <a href={site.registerUrl}>
+                <span class="mono">{String(i + 1).padStart(2, '0')} / {tag}</span>
+                <h3>{name}</h3>
+                <p>{body}</p>
+                <i aria-hidden="true"></i>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- ================= 08 LOOKUP ================= -->
+      <section class="panel" id="lookup" aria-labelledby="look-h">
+        <div class="split" data-rv>
+          <div class="sec">
+            <span class="chip">Billed & BIN search</span>
+            <h2 class="h2" id="look-h">Any claim, <span class="dim">in the time it takes to type it</span></h2>
+            <p>Every audit starts with a lookup. Try it on the sample claims: search by drug, payer or BIN.</p>
+            <p class="look__try mono">
+              Try
+              <button type="button" data-try="lisinopril">lisinopril</button>
+              <button type="button" data-try="003858">003858</button>
+              <button type="button" data-try="caremark">caremark</button>
+            </p>
+          </div>
+          <div class="stage">
+            <div class="sht look" data-look>
+              <label class="look__box">
+                <i class="sq" aria-hidden="true"></i>
+                <span class="sr">Search the sample claims</span>
+                <input type="search" placeholder="Drug, payer or BIN" autocomplete="off" spellcheck="false" data-look-q />
+                <span class="mono" data-look-n aria-live="polite">{claims.length} of {claims.length}</span>
+              </label>
+              <table>
+                <thead><tr><th>Date</th><th>Drug</th><th>Payer</th><th>BIN</th><th>Qty</th></tr></thead>
+                <tbody>
+                  {claims.map(([d, drug, payer, bin, q]) => (
+                    <tr data-row={`${drug} ${payer} ${bin}`.toLowerCase()}><td>{d}</td><td>{drug}</td><td>{payer}</td><td>{bin}</td><td>{q}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+              <p class="look__none mono" hidden data-look-none>No sample claim matches that</p>
+              <p class="sht__foot mono">Sample data</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 09 EXPOSURE ================= -->
+      <section class="panel" id="exposure" aria-labelledby="heat-h">
+        <div class="split split--flip" data-rv>
+          <div class="sec">
+            <span class="chip">PBM report</span>
+            <h2 class="h2" id="heat-h">Know where <span class="dim">a recoupment would land</span></h2>
+            <p>The same shortages, split by the payer they were billed to. The sharpest square is the letter most worth preparing for.</p>
+            <ul class="ticks">
+              <li><Fragment set:html={TICK} />Shortage exposure ranked by payer</li>
+              <li><Fragment set:html={TICK} />Every PBM and plan you bill</li>
+              <li><Fragment set:html={TICK} />Seen before a letter, not after</li>
+            </ul>
+          </div>
+          <div class="stage stage--sand">
+            <div class="sht">
+              <header><i class="sq"></i>Units short, by payer<span class="mono">Sample data</span></header>
+              <table class="heat">
+                <thead>
+                  <tr><th>Drug</th>{heatCols.map((p) => <th><span>{p}</span></th>)}</tr>
+                </thead>
+                <tbody>
+                  {heat.map((row, r) => (
+                    <tr><th scope="row">{drugs[r][0]}</th>{row.map((v) => <td class={heatTone(v)}>{v || '·'}</td>)}</tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr><th scope="row">All drugs</th>{colTotals.map((v) => <td>{v}</td>)}</tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 10 ABERRANT ================= -->
+      <section class="panel" id="aberrant" aria-labelledby="abr-h">
+        <div class="intro" data-rv>
+          <span class="chip">Aberrant claims</span>
+          <h2 class="h2" id="abr-h">The claims <span class="dim">an auditor would circle</span></h2>
+        </div>
+        <div class="abr" data-rv-group>
+          <figure class="abr__card">
+            <figcaption><b>Early refill</b><span class="mono">Sample · 30-day supply</span></figcaption>
+            <ol class="days" aria-label="Thirty days of supply; the refill was billed on day 19.">
+              {Array.from({ length: 30 }, (_, i) => <li class:list={{ on: i === 18 }} aria-hidden="true">{i + 1}</li>)}
+            </ol>
+            <p><i class="sq"></i>Refilled on day 19 of a 30-day supply. Flagged for review before it is billed again.</p>
+          </figure>
+          <figure class="abr__card">
+            <figcaption><b>Quantity spike</b><span class="mono">Sample · six fills</span></figcaption>
+            <ol class="bars" aria-label="Six fills of the same prescription: five of 30 units and one of 90.">
+              {spike.map((q, i) => <li class:list={{ on: q > 30 }} style={`--h:${q}`} aria-hidden="true"><b>{q}</b><span>{months[i + 4]}</span></li>)}
+            </ol>
+            <p><i class="sq"></i>One fill at three times the usual quantity. Explained now, or explained to an auditor.</p>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ================= 11 PACK SIZE ================= -->
+      <section class="panel" id="pack" aria-labelledby="pack-h">
+        <div class="intro" data-rv>
+          <span class="chip">Pack-size mismatches</span>
+          <h2 class="h2" id="pack-h">Same drug, <span class="dim">different bottle</span></h2>
+          <p>The last part of an NDC is the package. Buy one size and bill another, and the units stop matching even though the drug is right.</p>
+        </div>
+        <div class="pack" data-rv role="img" aria-label="Sample: the same drug purchased under a package code ending 01 and billed under one ending 05, flagged as a mismatch.">
+          <div class="pack__cell" aria-hidden="true">
+            <span class="mono">Purchased · 100-count bottle</span>
+            <b>0093<i>-</i>1048<i>-</i><em>01</em></b>
+            <p><span>Labeler</span><span>Product</span><span>Package</span></p>
+          </div>
+          <div class="pack__mid" aria-hidden="true"><i class="sq"></i><span class="mono">Flagged</span></div>
+          <div class="pack__cell pack__cell--on" aria-hidden="true">
+            <span class="mono">Billed · 500-count bottle</span>
+            <b>0093<i>-</i>1048<i>-</i><em>05</em></b>
+            <p><span>Labeler</span><span>Product</span><span>Package</span></p>
+          </div>
+        </div>
+        <p class="mono pack__note">Sample NDCs</p>
+      </section>
+
+      <!-- ================= 12 CONTROLLED ================= -->
+      <section class="panel" id="controlled" aria-labelledby="cs-h">
+        <div class="split" data-rv>
+          <div class="sec">
+            <span class="chip">Controlled substances</span>
+            <h2 class="h2" id="cs-h">Counts that balance, <span class="dim">all year</span></h2>
+            <p>The drugs that draw the closest look are kept in balance month after month: what came in, what went out, and anything that needs a second look.</p>
+          </div>
+          <div class="stage">
+            <div class="sht">
+              <header><i class="sq"></i>Controlled substances<span class="mono">Sample data</span></header>
+              <table class="cs">
+                <thead><tr><th>Drug</th><th>Purchased</th><th>Billed</th><th>Result</th></tr></thead>
+                <tbody>
+                  {controlled.map(([d, a, b]) => (
+                    <tr>
+                      <td>{d}</td><td>{a}</td><td>{b}</td>
+                      <td><em class:list={{ wait: a !== b }}>{a === b ? 'Balanced' : `Review ${Math.abs(a - b)}`}</em></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 13 VAULT ================= -->
+      <section class="panel panel--sand" id="vault" aria-labelledby="vault-h">
+        <div class="intro" data-rv>
+          <span class="chip">Document vault</span>
+          <h2 class="h2" id="vault-h">A packet is assembled, <span class="dim">not hunted for</span></h2>
+        </div>
+        <ol class="vault" data-rv aria-label="Twelve months of stored invoices and signature logs (sample).">
+          {months.map((m, i) => (
+            <li class:list={{ now: i === 9, next: i > 9 }}>
+              <span class="mono">{m}</span>
+              <p><i></i>Invoices</p>
+              <p><i></i>Signatures</p>
+              <b class="mono">{i < 9 ? 'Stored' : i === 9 ? 'Collecting' : '—'}</b>
+            </li>
+          ))}
+        </ol>
+        <p class="mono vault__note">Sample year · every month an auditor could ask about, already in order</p>
+      </section>
+
+      <!-- ================= 14 SIGNATURES ================= -->
+      <section class="panel" id="signatures" aria-labelledby="sig-h">
+        <div class="split split--flip" data-rv>
+          <div class="sec">
+            <span class="chip">Signature logs</span>
+            <h2 class="h2" id="sig-h">Proof <span class="dim">the patient picked it up</span></h2>
+            <p>Signature logs are the half of an audit that invoices cannot answer. They are stored beside the claims they belong to, ready to go out with the packet.</p>
+          </div>
+          <div class="stage stage--sand">
+            <div class="sht">
+              <header><i class="sq"></i>Signature log<span class="mono">Sample data</span></header>
+              <table class="sig" aria-label="Sample signature log">
+                <thead><tr><th>Date</th><th>Rx</th><th>Patient</th><th>Signature</th><th></th></tr></thead>
+                <tbody>
+                  {sigs.map((s) => (
+                    <tr>
+                      <td>{s.d}</td><td>{s.rx}</td><td>{s.who}</td>
+                      <td><svg viewBox="0 0 104 28" width="104" height="28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d={s.p}></path></svg></td>
+                      <td><em>On file</em></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 15 IN EVERY PLAN ================= -->
+      <section class="panel" id="included" aria-labelledby="feat-h">
+        <div class="intro" data-rv>
+          <span class="chip">In every plan</span>
+          <h2 class="h2" id="feat-h">Eight things <span class="dim">you get on day one</span></h2>
+        </div>
+        <ul class="feat" data-rv-group>
+          {features.map(([bits, name, line]) => (
+            <li>
+              <span class="glyph" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i class:list={{ on: ((bits >> (8 - i)) & 1) === 1 }}></i>)}</span>
+              <h3>{name}</h3>
+              <p>{line}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- ================= 16 AUDIT MATRIX ================= -->
+      <section class="panel panel--dark" id="audits" aria-labelledby="mx-h">
+        <div class="intro" data-rv>
+          <span class="chip">Audits we cover</span>
+          <h2 class="h2" id="mx-h">Four audits, <span class="dim">read across</span></h2>
+        </div>
+        <div class="mx" data-rv role="table" aria-label="The four audit types: what happens, what you need, and how BatchRx helps">
+          <div class="mx__head" role="row">
+            <span role="columnheader">Audit</span><span role="columnheader">What happens</span><span role="columnheader">What you need</span><span role="columnheader">With BatchRx</span>
+          </div>
+          {audits.map(([t, a, b, c]) => (
+            <div class="mx__row" role="row">
+              <h3 role="rowheader">{t}</h3>
+              <p role="cell">{a}</p>
+              <p role="cell">{b}</p>
+              <p role="cell"><i class="sq" aria-hidden="true"></i>{c}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ================= 17 CONVERSATION ================= -->
+      <section class="panel" id="specialist" aria-labelledby="chat-h">
+        <div class="split" data-rv>
+          <div class="sec">
+            <span class="chip">Your specialist</span>
+            <h2 class="h2" id="chat-h">A person, <span class="dim">not a ticket</span></h2>
+            <p>On Platform + Specialist and the Desktop App, a dedicated BatchRx specialist works every audit with you, one-on-one, from the first request to the final response.</p>
+            <a href={site.registerUrl} class="btn">Start with a specialist</a>
+          </div>
+          <div class="stage stage--sand">
+            <ol class="chat" aria-label="Sample conversation between a pharmacy and its BatchRx specialist">
+              <li class="chat__top mono"><span>Desktop audit · Express Scripts</span><span>Sample conversation</span></li>
+              {chat.map(([who, text]) => (
+                <li class={who}><span class="mono">{who === 'us' ? 'Specialist' : 'Pharmacy'}</span>{text}</li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 18 ROLES ================= -->
+      <section class="panel" id="roles" aria-labelledby="roles-h">
+        <div class="intro" data-rv>
+          <span class="chip">Who uses it</span>
+          <h2 class="h2" id="roles-h">One record, <span class="dim">four people</span></h2>
+        </div>
+        <ul class="roles" data-rv-group>
+          {roles.map(([l, who, what, uses]) => (
+            <li>
+              <b aria-hidden="true">{l}</b>
+              <h3>{who}</h3>
+              <p>{what}</p>
+              <span class="mono">{uses}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- ================= 19 LARGE QUOTE ================= -->
+      <section class="panel panel--blue bq" id="customers" aria-label="A customer on BatchRx">
+        <figure>
+          <figcaption><span>{testimonials[0].name}, {testimonials[0].place}</span><i aria-hidden="true"></i></figcaption>
+          <blockquote>“{testimonials[0].quote}”</blockquote>
+          <div class="bq__foot">
+            <div><b>12</b><small>Pharmacies, one screen</small></div>
+          </div>
+        </figure>
+      </section>
+
+      <!-- ================= 20 QUOTE SWITCHER ================= -->
+      <section class="panel" id="voices" aria-labelledby="qs-h">
+        <div class="qs" data-rv data-tabs>
+          <div class="qs__side">
+            <span class="chip" id="qs-h">In their words</span>
+            <div role="tablist" aria-labelledby="qs-h">
+              {testimonials.slice(1).map((t, i) => (
+                <button type="button" role="tab" id={`qt-${i}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`qp-${i}`} tabindex={i === 0 ? 0 : -1} data-tab={`q${i}`}>
+                  <b>{t.name}</b><span>{t.place}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          {testimonials.slice(1).map((t, i) => (
+            <figure class="qs__pane" role="tabpanel" id={`qp-${i}`} aria-labelledby={`qt-${i}`} hidden={i !== 0} data-card={`q${i}`}>
+              <blockquote>“{t.quote}”</blockquote>
+              <figcaption class="mono">{t.name} · {t.place}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <!-- ================= 21 LOCATIONS ================= -->
+      <section class="panel panel--dark" id="locations" aria-labelledby="loc-h">
+        <div class="intro" data-rv>
+          <span class="chip">Multi-store</span>
+          <h2 class="h2" id="loc-h">Twelve stores. <span class="dim">One screen.</span></h2>
+          <p>A twelve-pharmacy network oversees every location from a single BatchRx view. The owner sees the one store that needs them today.</p>
+        </div>
+        <ol class="loc" data-rv aria-label="Twelve locations and their status (sample)">
+          {locations.map((l) => (
+            <li class={l.tone}>
+              <span class="mono">Location</span>
+              <b>{l.n}</b>
+              <em class="mono">{l.state}</em>
+            </li>
+          ))}
+        </ol>
+        <p class="mono loc__note">Sample data</p>
+      </section>
+
+      <!-- ================= 22 RISING FIGURES ================= -->
+      <section class="panel" id="figures" aria-labelledby="rise-h">
+        <span class="chip chip--soft" id="rise-h">BatchRx to date</span>
+        <ul class="rise" data-rv-group>
+          {stats.map((s, i) => (
+            <li style={`--k:${i}`}>
+              <b>{fmt(s)}</b>
+              <span class="mono">{s.label}</span>
+              <i aria-hidden="true"><em class="mono">{String(i + 1).padStart(3, '0')}</em></i>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- ================= 23 STATES ================= -->
+      <section class="panel panel--card" id="states" aria-labelledby="map-h">
+        <div class="split" data-rv>
+          <div class="sec">
+            <span class="chip">Coverage</span>
+            <h2 class="h2" id="map-h">Wherever you fill, <span class="dim">we reconcile</span></h2>
+            <p>Independent pharmacies and multi-store groups run their audits on BatchRx in all 50 states.</p>
+            <ul class="map__nums">
+              <li><b>50</b><span class="mono">States</span></li>
+              <li><b>{payers.length}</b><span class="mono">Payers</span></li>
+              <li><b>{wholesalers.length}</b><span class="mono">Wholesalers</span></li>
+            </ul>
+          </div>
+          <div class="stage stage--plain">
+            <div class="map" data-map role="img" aria-label="A tile map of the United States with all fifty states filled in.">
+              {tiles.map(([abbr, c, r]) => <i style={`grid-column:${c + 1};grid-row:${r + 1}`} aria-hidden="true">{abbr}</i>)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 24 READINESS ================= -->
+      <section class="panel" id="ready" aria-labelledby="rc-h">
+        <div class="split" data-rv>
+          <div class="sec">
+            <span class="chip">Two-minute check</span>
+            <h2 class="h2" id="rc-h">If the letter <span class="dim">came today</span></h2>
+            <p>Five questions an audit will ask of you, whether or not you use BatchRx. Answer honestly; nothing is sent anywhere.</p>
+            <div class="rc__score" data-rc-out>
+              <b><span data-rc-n>0</span><small>/ {ready.length}</small></b>
+              <p data-rc-msg>Answer the five questions to see where you stand.</p>
+              <div class="rc__bar" aria-hidden="true">{ready.map(() => <i></i>)}</div>
+            </div>
+          </div>
+          <ol class="rc" data-rc>
+            {ready.map((q, i) => (
+              <li>
+                <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+                <p id={`rc-q${i}`}>{q}</p>
+                <div role="group" aria-labelledby={`rc-q${i}`}>
+                  <button type="button" aria-pressed="false" data-rc-a="1">Yes</button>
+                  <button type="button" aria-pressed="false" data-rc-a="0">Not yet</button>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= 25 DESKTOP APP ================= -->
+      <section class="panel" id="desktop" aria-labelledby="dk-h">
+        <div class="split split--flip" data-rv>
+          <div class="sec">
+            <span class="chip">Desktop App</span>
+            <h2 class="h2" id="dk-h">Or keep all of it <span class="dim">on your own computer</span></h2>
+            <p>{plans[2].line} The same reports and the same specialist, with nothing stored off-site.</p>
+            <ul class="ticks">
+              {plans[2].points.map((p) => <li><Fragment set:html={TICK} />{p}</li>)}
+            </ul>
+            <a href={site.registerUrl} class="btn">Choose Desktop App</a>
+          </div>
+          <div class="stage">
+            <div class="dk" role="img" aria-label="The Desktop App keeps every report and document on this computer and nothing on the cloud.">
+              <p class="dk__bar" aria-hidden="true"><i></i><i></i><i></i><span>BatchRx Desktop</span></p>
+              <div class="dk__body" aria-hidden="true">
+                <div class="dk__cell dk__cell--on">
+                  <span class="mono">This computer</span>
+                  <b>All of it</b>
+                  <p>Reports, invoices, signature logs</p>
+                </div>
+                <div class="dk__cell">
+                  <span class="mono">The cloud</span>
+                  <b>0</b>
+                  <p>Nothing stored off-site</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 26 HIPAA BAND ================= -->
+      <section class="panel panel--blue band" id="hipaa" aria-labelledby="band-h">
+        <h2 id="band-h"><i class="sq" aria-hidden="true"></i>HIPAA compliant</h2>
+        <ul>
+          <li><span class="mono">01</span>Built to protect patient health information end to end</li>
+          <li><span class="mono">02</span>Secure cloud storage on the Platform plans</li>
+          <li><span class="mono">03</span>Zero data on the cloud with the Desktop App</li>
+        </ul>
+      </section>
+
+      <!-- ================= 27 PLAN PICKER ================= -->
+      <section class="panel" id="plans" aria-labelledby="pick-h">
+        <div class="intro" data-rv>
+          <span class="chip">Pricing</span>
+          <h2 class="h2" id="pick-h">Two questions, <span class="dim">one plan</span></h2>
+        </div>
+        <div class="pick" data-rv data-pick data-plans={JSON.stringify(plans.map((p) => ({ name: p.name, price: p.price, line: p.line })))}>
+          <div class="pick__qs">
+            <fieldset>
+              <legend><span class="mono">01</span>Who works the audit?</legend>
+              <label><input type="radio" name="who" value="team" checked /><span><b>My own team</b>We run the reports and answer the letter ourselves.</span></label>
+              <label><input type="radio" name="who" value="spec" /><span><b>A BatchRx specialist</b>Someone works every audit with us, one-on-one.</span></label>
+            </fieldset>
+            <fieldset>
+              <legend><span class="mono">02</span>Where does the data live?</legend>
+              <label><input type="radio" name="where" value="cloud" checked /><span><b>Securely in the cloud</b>Reports and documents stored for us.</span></label>
+              <label><input type="radio" name="where" value="local" /><span><b>Only on my computer</b>Zero data on the cloud.</span></label>
+            </fieldset>
+          </div>
+          <div class="pick__out" aria-live="polite">
+            <span class="mono">Your plan</span>
+            <h3 data-pick-name>{plans[0].name}</h3>
+            <p class="pick__price"><b data-pick-price>${plans[0].price}</b><span class="mono">per month, per pharmacy</span></p>
+            <p data-pick-line>{plans[0].line}</p>
+            <p class="pick__why mono" data-pick-why hidden>The Desktop App includes a specialist on every audit.</p>
+            <a href={site.registerUrl} class="btn btn--block"><span>Choose <span data-pick-cta>{plans[0].name}</span></span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 28 COMPARISON ================= -->
+      <section class="panel" id="compare" aria-labelledby="cmp-h">
+        <div class="intro" data-rv>
+          <span class="chip">Compare</span>
+          <h2 class="h2" id="cmp-h">The three plans, <span class="dim">line by line</span></h2>
+          <p>Billed monthly per pharmacy. No setup fees, cancel anytime.</p>
+        </div>
+        <div class="cmp__wrap" data-rv>
+          <table class="cmp">
+            <thead>
+              <tr>
+                <td></td>
+                {plans.map((p) => (
+                  <th scope="col" class:list={{ on: isOn(p) }}>
+                    <span>{p.name}</span>
+                    <b>${p.price}</b>
+                    <small class="mono">per month</small>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {compare.map(([label, cells]) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  {cells.map((c, i) => (
+                    <td class:list={{ on: isOn(plans[i]) }}>
+                      {c === true ? <><i class="yes" aria-hidden="true"></i><span class="sr">Included</span></> : c === false ? <><i class="no" aria-hidden="true"></i><span class="sr">Not included</span></> : <span class="mono">{c}</span>}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td></td>
+                {plans.map((p) => (
+                  <td class:list={{ on: isOn(p) }}><a href={site.registerUrl} class:list={['btn', 'btn--block', { 'btn--ghost': !isOn(p) }]}>Choose</a></td>
+                ))}
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 29 GLOSSARY ================= -->
+      <section class="panel" id="glossary" aria-labelledby="gl-h">
+        <div class="intro" data-rv>
+          <span class="chip chip--soft">Glossary</span>
+          <h2 class="h2" id="gl-h">The words <span class="dim">in the letter</span></h2>
+        </div>
+        <dl class="gl" data-rv-group>
+          {glossary.map(([term, long, def]) => (
+            <div>
+              <dt>{term}<span class="mono">{long}</span></dt>
+              <dd>{def}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <!-- ================= 30 CLOSING ================= -->
+      <section class="panel go fin" id="start" aria-labelledby="fin-h">
+        <span class="chip">Get started</span>
+        <h2 class="h2" id="fin-h">Start before <span class="dim">the letter does</span></h2>
+        <div class="fin__row">
+          <p>Reconcile this month, and see what a review against your own invoices finds.</p>
+          <div class="go__cta fin__cta">
+            <a href={site.registerUrl} class="btn">Start now</a>
+            <a href={`${base}/pricing`} class="btn btn--ghost">See pricing</a>
+          </div>
+        </div>
+        <p class="mono go__note fin__note">From ${plans[0].price}/month per pharmacy · HIPAA compliant · All 50 states</p>
+        <div class="fin__strip" aria-hidden="true">{strip.map((c) => <i style={`background:${c}`}></i>)}</div>
+      </section>
+    </main>
+
+    <Foot12
+      current={THIS}
+      home={HOME}
+      blurb="Every unit you bill, backed by a unit you bought."
+      note="HIPAA compliant · all 50 states"
+      cols={[
+        { title: 'Platform', links: reports.map(([, n]): [string, string] => [n, '#reports']) },
+        { title: 'Audits', links: audits.map(([t]): [string, string] => [`${t} audits`, '#audits']) },
+        {
+          title: 'Account',
+          links: [
+            ['Log in', site.loginUrl],
+            ['Get started', site.registerUrl],
+            ['Pricing', '#plans'],
+            ['Customers', '#customers'],
+          ],
+        },
+      ]}
+    />
+
+    <script>
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Tabs (quote switcher)
+      document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+        const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+        const select = (key: string, focus = false) => {
+          tabs.forEach((t) => {
+            const on = t.dataset.tab === key;
+            t.setAttribute('aria-selected', String(on));
+            t.tabIndex = on ? 0 : -1;
+            if (on && focus) t.focus();
+          });
+          root.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => (c.hidden = c.dataset.card !== key));
+        };
+        tabs.forEach((t, i) => {
+          t.addEventListener('click', () => select(t.dataset.tab!));
+          t.addEventListener('keydown', (e) => {
+            const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+            if (!d) return;
+            e.preventDefault();
+            select(tabs[(i + d + tabs.length) % tabs.length].dataset.tab!, true);
+          });
+        });
+      });
+
+      // 08 Claim lookup: filter the sample rows as you type
+      const look = document.querySelector<HTMLElement>('[data-look]');
+      if (look) {
+        const q = look.querySelector<HTMLInputElement>('[data-look-q]')!;
+        const n = look.querySelector<HTMLElement>('[data-look-n]')!;
+        const none = look.querySelector<HTMLElement>('[data-look-none]')!;
+        const rows = [...look.querySelectorAll<HTMLElement>('[data-row]')];
+        const run = () => {
+          const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+          let shown = 0;
+          rows.forEach((r) => {
+            const hit = words.every((w) => r.dataset.row!.includes(w));
+            r.hidden = !hit;
+            if (hit) shown++;
+          });
+          n.textContent = `${shown} of ${rows.length}`;
+          none.hidden = shown > 0;
+        };
+        q.addEventListener('input', run);
+        document.querySelectorAll<HTMLButtonElement>('[data-try]').forEach((b) =>
+          b.addEventListener('click', () => {
+            q.value = b.dataset.try!;
+            run();
+          }),
+        );
+      }
+
+      // 23 State map: one state lights at a time while the map is on screen
+      const map = document.querySelector<HTMLElement>('[data-map]');
+      if (map) {
+        const states = [...map.children] as HTMLElement[];
+        let lit = -1;
+        let timer = 0;
+        const light = () => {
+          states[lit]?.classList.remove('on');
+          let next = lit;
+          while (next === lit) next = Math.floor(Math.random() * states.length);
+          lit = next;
+          states[lit].classList.add('on');
+        };
+        if (reduce) states[32].classList.add('on');
+        else
+          new IntersectionObserver(([e]) => {
+            clearInterval(timer);
+            if (e.isIntersecting) {
+              light();
+              timer = window.setInterval(light, 900);
+            }
+          }).observe(map);
+      }
+
+      // 24 Readiness check
+      const rc = document.querySelector<HTMLElement>('[data-rc]');
+      if (rc) {
+        const out = document.querySelector<HTMLElement>('[data-rc-out]')!;
+        const num = out.querySelector<HTMLElement>('[data-rc-n]')!;
+        const msg = out.querySelector<HTMLElement>('[data-rc-msg]')!;
+        const bar = [...out.querySelectorAll<HTMLElement>('.rc__bar i')];
+        const items = [...rc.querySelectorAll<HTMLElement>('li')];
+        const score = () => {
+          const picked = items.map((li) => li.querySelector<HTMLElement>('[aria-pressed="true"]')?.dataset.rcA);
+          const yes = picked.filter((v) => v === '1').length;
+          const done = picked.filter(Boolean).length;
+          num.textContent = String(yes);
+          bar.forEach((b, i) => b.classList.toggle('on', i < yes));
+          msg.textContent =
+            done < items.length
+              ? `${items.length - done} to go.`
+              : yes === items.length
+                ? 'Audit-ready on an ordinary day. BatchRx would keep you there with less effort.'
+                : `Ready on ${yes} of ${items.length}. Each "not yet" is something BatchRx keeps in order for you.`;
+        };
+        items.forEach((li) =>
+          li.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
+            b.addEventListener('click', () => {
+              li.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+              score();
+            }),
+          ),
+        );
+      }
+
+      // 27 Plan picker
+      const pick = document.querySelector<HTMLElement>('[data-pick]');
+      if (pick) {
+        const list: { name: string; price: number; line: string }[] = JSON.parse(pick.dataset.plans || '[]');
+        const set = (sel: string, text: string) => (pick.querySelector<HTMLElement>(sel)!.textContent = text);
+        const choose = () => {
+          const who = pick.querySelector<HTMLInputElement>('[name=who]:checked')!.value;
+          const where = pick.querySelector<HTMLInputElement>('[name=where]:checked')!.value;
+          const p = list[where === 'local' ? 2 : who === 'spec' ? 1 : 0];
+          set('[data-pick-name]', p.name);
+          set('[data-pick-price]', `$${p.price}`);
+          set('[data-pick-line]', p.line);
+          set('[data-pick-cta]', p.name);
+          pick.querySelector<HTMLElement>('[data-pick-why]')!.hidden = !(where === 'local' && who === 'team');
+        };
+        pick.addEventListener('change', choose);
+        choose();
+      }
+    </script>
+  </body>
+</html>

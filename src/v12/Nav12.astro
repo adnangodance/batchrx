@@ -1,0 +1,477 @@
+---
+/**
+ * The Version 12 nav for every Version 12 - N page: a sticky translucent black bar with
+ * hairline border on scroll, BatchRx mark, primary links, "Versions" dropdown, "Version 12"
+ * dropdown, square white/grey controls, and mobile menu. Styles are scoped.
+ *
+ *   <Nav12 current="Version 12 - 1" home={`${base}/version-12-1`} links={[['Platform', '#platform'], ...]} />
+ *
+ * Slots: "extra" renders inside the bar before Sign in (e.g. a section counter);
+ *        "below" renders under the bar (e.g. a scroll progress hairline).
+ * Also adds `js` to <html>, runs scroll reveals for [data-rise] / [data-rv] / [data-rv-group],
+ * and drives all `canvas[data-dots]` dotted fields across the page.
+ */
+import { site } from '../site';
+import { v12Variants, versions, LOGO, DOWN } from './variants';
+
+interface Props {
+  current: string;
+  home: string;
+  links?: [label: string, href: string][];
+}
+const { current, home, links = [] } = Astro.props;
+---
+
+<script is:inline>
+  document.documentElement.classList.add('js');
+</script>
+
+<header class="n12" data-nav12>
+  <div class="n12__wrap">
+    <div class="n12__in">
+      <a href={home} class="n12__brand" aria-label="BatchRx home">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d={LOGO}></path></svg>
+        BatchRx
+      </a>
+
+      <nav class="n12__links" aria-label="Primary">
+        {links.map(([t, href]) => <a href={href}>{t}</a>)}
+        <details class="n12__dd">
+          <summary>Versions <Fragment set:html={DOWN} /></summary>
+          <div class="n12__menu">
+            {versions.map(([t, href]) => <a href={href} aria-current={t === 'Version 12' ? 'page' : undefined}>{t}</a>)}
+          </div>
+        </details>
+        <details class="n12__dd">
+          <summary>Version 12 <Fragment set:html={DOWN} /></summary>
+          <div class="n12__menu n12__menu--v12">
+            {v12Variants.map(([t, href]) => <a href={href} aria-current={t === current ? 'page' : undefined}>{t}</a>)}
+          </div>
+        </details>
+      </nav>
+
+      <div class="n12__cta">
+        <slot name="extra" />
+        <a href={site.loginUrl} class="n12__btn">Sign in</a>
+        <a href={site.registerUrl} class="n12__btn n12__btn--w">Book a demo <Fragment set:html={DOWN} /></a>
+      </div>
+
+      <details class="n12__dd n12__mob">
+        <summary class="n12__btn" aria-label="Menu">Menu</summary>
+        <div class="n12__menu n12__menu--mob">
+          <div class="n12__mgrp">
+            <span>On this page</span>
+            {links.map(([t, href]) => <a href={href}>{t}</a>)}
+            <a href={site.loginUrl}>Sign in</a>
+          </div>
+          <div class="n12__mgrp">
+            <span>Version 12</span>
+            {v12Variants.map(([t, href]) => <a href={href} aria-current={t === current ? 'page' : undefined}>{t}</a>)}
+          </div>
+          <div class="n12__mgrp">
+            <span>Versions</span>
+            <div class="n12__mgrid">
+              {versions.map(([t, href]) => <a href={href}>{t}</a>)}
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+    <slot name="below" />
+  </div>
+</header>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Sticky hairline once scrolled; dropdowns close on outside click or Escape
+  const navEl = document.querySelector<HTMLElement>('[data-nav12]');
+  const stick = () => navEl?.classList.toggle('is-stuck', scrollY > 8);
+  addEventListener('scroll', stick, { passive: true });
+  stick();
+
+  const dds = [...document.querySelectorAll<HTMLDetailsElement>('.n12__dd')];
+  document.addEventListener('click', (ev) => {
+    const t = ev.target as Node;
+    dds.forEach((d) => {
+      if (d.open && (!d.contains(t) || (t as HTMLElement).closest?.('.n12__menu a'))) d.open = false;
+    });
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') dds.forEach((d) => (d.open = false));
+  });
+
+  // Scroll reveal for both [data-rise] (v12 native) and [data-rv] / [data-rv-group] (kit pages)
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in', 'in');
+        io.unobserve(e.target);
+      }),
+    { rootMargin: '0px 0px -6% 0px', threshold: 0.04 },
+  );
+  document.querySelectorAll<HTMLElement>('[data-rv-group]').forEach((g) =>
+    [...g.children].forEach((c, i) => {
+      c.setAttribute('data-rv', '');
+      (c as HTMLElement).style.setProperty('--d', `${Math.min(i, 8) * 65}ms`);
+    }),
+  );
+  document.querySelectorAll('[data-rise], [data-rv]').forEach((el) => io.observe(el));
+
+  // ---------- Version 12 Dotted Canvas Fields ----------
+  type Kind = 'plane' | 'ribbon' | 'rings' | 'mesh' | 'floor';
+  const hash = (a: number, b: number) => {
+    const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  const RED = '#ff3a30';
+
+  const painters: Record<
+    Kind,
+    (c: CanvasRenderingContext2D, w: number, h: number, t: number, main: string, px: number) => void
+  > = {
+    plane(c, w, h, t, main, px) {
+      const cols = Math.round(Math.min(190, Math.max(70, w / 8)));
+      const rows = 44;
+      for (let r = 0; r < rows; r++) {
+        const v = r / (rows - 1);
+        const pv = Math.pow(v, 1.75);
+        for (let i = 0; i < cols; i++) {
+          const u = i / (cols - 1);
+          const x = w * 0.5 + (u - 0.5) * w * (1.02 + pv * 1.1) - pv * w * 0.1;
+          if (x < -4 || x > w + 4) continue;
+          const nx = Math.min(1, Math.max(0, x / w));
+          const ridge = h * (0.36 - 0.3 * Math.sin((nx * Math.PI) / 2));
+          const swell = Math.sin(u * 9 + v * 6 - t * 0.5) * 7 * pv + Math.sin(u * 4 - t * 0.3) * 3;
+          const y = ridge + pv * h * 0.95 + swell;
+          if (y > h) continue;
+          const fade =
+            Math.pow(1 - v, 1.15) *
+            (1 - Math.pow(nx, 8)) *
+            (0.72 + 0.28 * Math.sin(u * 14 + v * 9 + t * 0.7));
+          const red = v > 0.1 && hash(i, r) < 0.03;
+          c.globalAlpha = red ? Math.min(1, 0.45 + fade) * (1 - v * 0.5) : Math.max(0.05, fade);
+          c.fillStyle = red ? RED : main;
+          const s = px * (r < 2 ? 1.8 : 1.4);
+          c.fillRect(x, y, s, s);
+        }
+      }
+    },
+    ribbon(c, w, h, t, main, px) {
+      const x0 = w * 0.36;
+      const span = w - x0;
+      const amp = h * 0.36;
+      const n = Math.round(span / 6);
+      for (let s = 0; s < 30; s++) {
+        const k = s / 29;
+        const red = s % 9 === 4;
+        c.fillStyle = red ? RED : main;
+        for (let i = 0; i <= n; i++) {
+          const u = i / n;
+          const env = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.05)), 0.7);
+          const twist = Math.cos(u * 5.2 - t * 0.35);
+          const y = h * 0.5 + env * amp * (Math.sin(u * 4.4 + t * 0.4) * 0.55 + (k - 0.5) * 1.5 * twist);
+          c.globalAlpha =
+            Math.min(1, u * 2.4) * (red ? 0.8 : 0.22 + 0.6 * Math.abs(Math.sin(u * 5.2 - t * 0.35 + k * 2)));
+          c.fillRect(x0 + u * span, y, px * 1.2, px * 1.2);
+        }
+      }
+    },
+    rings(c, w, h, t, main, px) {
+      const cx = w * 0.72;
+      const cy = h * 0.62;
+      const max = Math.min(w * 0.5, 320);
+      for (let i = 1; i <= 18; i++) {
+        const rad = (i / 18) * max;
+        const n = Math.round(rad * 0.75) + 10;
+        const red = i % 6 === 3;
+        c.fillStyle = red ? RED : main;
+        const spin = t * 0.12 * (i % 2 ? 1 : -1) + i;
+        for (let j = 0; j < n; j++) {
+          const a = (j / n) * Math.PI * 2 + spin;
+          c.globalAlpha = (1 - i / 20) * (red ? 0.85 : 0.3 + 0.4 * Math.sin(a * 2 + t * 0.6) ** 2);
+          c.fillRect(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad * 0.42, px * 1.2, px * 1.2);
+        }
+      }
+    },
+    mesh(c, w, h, t, main, px) {
+      const x0 = w * 0.42;
+      for (let r = 0; r < 22; r++)
+        for (let i = 0; i < 70; i++) {
+          const onRow = i % 5 === 0;
+          const onCol = r % 4 === 0;
+          if (!onRow && !onCol && (i + r) % 2) continue;
+          const x = x0 + i * 9 + r * 5;
+          const y = h * 0.1 + r * 11 - i * 1.6 + Math.sin(i * 0.2 + t * 0.5) * 3;
+          if (x > w || y < 0 || y > h) continue;
+          const red = hash(i, r) < 0.05;
+          c.fillStyle = red ? RED : main;
+          c.globalAlpha =
+            Math.min(1, (x - x0) / 160) *
+            (red ? 0.9 : (onRow || onCol ? 0.3 : 0.08) + 0.5 * Math.sin(i * 0.16 - r * 0.2 - t * 0.9) ** 2);
+          c.fillRect(x, y, px * 1.2, px * 1.2);
+        }
+    },
+    floor(c, w, h, t, main, px) {
+      const cols = Math.round(Math.min(150, w / 7));
+      c.fillStyle = main;
+      for (let i = 0; i < cols; i++) {
+        const d = i / (cols - 1);
+        const x = w * (0.4 + 0.6 * d);
+        const top = h * (0.99 - 0.44 * Math.pow(d, 1.25));
+        const rows = Math.round(2 + d * 22);
+        for (let r = 0; r < rows; r++) {
+          const y = top + (r / Math.max(1, rows - 1)) * (h - top);
+          c.globalAlpha = d * (0.3 + 0.45 * Math.sin(i * 0.25 + r * 0.6 - t * 0.8) ** 2);
+          c.fillRect(x, y, px * 1.2, px * 1.2);
+        }
+      }
+    },
+  };
+
+  document.querySelectorAll<HTMLCanvasElement>('canvas[data-dots]').forEach((cv) => {
+    const kind = (cv.dataset.dots as Kind) || 'plane';
+    const main = cv.dataset.tone === 'grey' ? '#8c8c8c' : '#2ed482';
+    const ctx = cv.getContext('2d');
+    if (!ctx || !painters[kind]) return;
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let raf = 0;
+    let seen = false;
+    const size = () => {
+      dpr = Math.min(2, devicePixelRatio || 1);
+      w = cv.clientWidth;
+      h = cv.clientHeight;
+      cv.width = Math.max(1, Math.round(w * dpr));
+      cv.height = Math.max(1, Math.round(h * dpr));
+    };
+    const frame = (now: number) => {
+      raf = 0;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      painters[kind](ctx, w, h, reduced ? 0 : now / 1000, main, 1);
+      ctx.globalAlpha = 1;
+      if (seen && !reduced) raf = requestAnimationFrame(frame);
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    new ResizeObserver(() => {
+      size();
+      kick();
+    }).observe(cv);
+    new IntersectionObserver(([e]) => {
+      seen = !!e?.isIntersecting;
+      if (seen) kick();
+    }).observe(cv);
+  });
+</script>
+
+<style>
+  .n12 {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.84);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    color: #fff;
+  }
+  .n12__wrap {
+    width: 100%;
+    max-width: calc(var(--wrap, 1240px) + var(--pad, clamp(20px, 5vw, 80px)) * 2);
+    margin-inline: auto;
+    padding-inline: var(--pad, clamp(20px, 5vw, 80px));
+  }
+  .n12__in {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 64px;
+  }
+  .n12.is-stuck .n12__in {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .n12__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 500;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .n12__brand svg {
+    width: 22px;
+    height: 22px;
+    fill: #fff;
+    display: block;
+  }
+  .n12__links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-right: auto;
+    font-size: 14.5px;
+  }
+  .n12__links > a,
+  .n12__dd > summary {
+    color: rgba(255, 255, 255, 0.64);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .n12__links > a:hover,
+  .n12__dd > summary:hover,
+  .n12__dd[open] > summary {
+    color: #fff;
+  }
+  .n12__dd {
+    position: relative;
+  }
+  .n12__dd > summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+  }
+  .n12__dd > summary::-webkit-details-marker {
+    display: none;
+  }
+  .n12__dd > summary :global(svg) {
+    width: 10px;
+    height: 10px;
+    transition: transform 0.2s;
+  }
+  .n12__dd[open] > summary :global(svg) {
+    transform: rotate(180deg);
+  }
+  .n12__menu {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: -12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-width: 268px;
+    max-height: calc(100vh - 100px);
+    overflow: auto;
+    padding: 6px;
+    background: #161616;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 20px 40px rgba(0, 0, 0, 0.72);
+  }
+  .n12__menu--v12 {
+    grid-template-columns: 1fr;
+    min-width: 224px;
+  }
+  .n12__menu a {
+    display: block;
+    padding: 6px 10px;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.66);
+    white-space: nowrap;
+  }
+  .n12__menu a:hover {
+    background: #262626;
+    color: #fff;
+  }
+  .n12__menu a[aria-current] {
+    background: #262626;
+    color: #2ed482;
+  }
+  .n12__cta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .n12__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    background: #3a3a3a;
+    color: #fff;
+    font: 400 13.5px/1 var(--sans);
+    white-space: nowrap;
+    border: 0;
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      color 0.15s;
+  }
+  .n12__btn:hover {
+    background: #4a4a4a;
+  }
+  .n12__btn :global(svg) {
+    width: 11px;
+    height: 11px;
+  }
+  .n12__btn--w {
+    background: #fff;
+    color: #000;
+  }
+  .n12__btn--w:hover {
+    background: #d9d9d9;
+  }
+  .n12__mob {
+    display: none;
+  }
+  .n12__menu--mob {
+    left: auto;
+    right: 0;
+    grid-template-columns: 1fr;
+    min-width: 260px;
+    gap: 10px;
+    padding: 10px;
+  }
+  .n12__mgrp {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .n12__mgrp:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .n12__mgrp > span {
+    padding: 2px 10px 4px;
+    font-family: var(--mono, monospace);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.42);
+  }
+  .n12__mgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 1120px) {
+    .n12__links {
+      display: none;
+    }
+    .n12__cta {
+      margin-left: auto;
+    }
+    .n12__mob {
+      display: block;
+    }
+  }
+  @media (max-width: 680px) {
+    .n12__in {
+      gap: 10px;
+    }
+    .n12__cta > .n12__btn:not(.n12__btn--w) {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+/**
+ * Version 12 animated dotted canvas field — the signature visual motif of Version 12
+ * (rising plane, twisting ribbon, concentric rings, skewed mesh, or perspective floor)
+ * rendered in BatchRx green (#2ed482) with sparse red points (#ff3a30), or muted grey.
+ *
+ * The canvas animation loop is mounted once by Nav12.astro for every `canvas[data-dots]`
+ * element on the page, pausing automatically when off-screen or under reduced motion.
+ *
+ *   <DotField kind="plane" />
+ *   <DotField kind="plane" chips={[['Invoice matched', 52, 15, ''], ...]} />
+ */
+interface Props {
+  kind?: 'plane' | 'ribbon' | 'rings' | 'mesh' | 'floor';
+  tone?: 'green' | 'grey';
+  /** Optional status callout tags placed over a hero field: [label, left %, top %, tone]. */
+  chips?: readonly (readonly [label: string, left: number, top: number, tone: '' | 'warn' | 'red'])[];
+  class?: string;
+}
+const { kind = 'plane', tone = 'green', chips = [], class: className = '' } = Astro.props;
+---
+
+<div class:list={['v12-field', className]} data-hero-field aria-hidden="true">
+  <canvas data-dots={kind} data-tone={tone}></canvas>
+  {
+    chips.map(([text, x, y, t]) => (
+      <span
+        class:list={['v12-fchip', { 'v12-fchip--warn': t === 'warn', 'v12-fchip--red': t === 'red' }]}
+        style={`left:${x}%;top:${y}%`}
+      >
+        <i />
+        {text}
+      </span>
+    ))
+  }
+</div>
+
+<style>
+  .v12-field {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .v12-field canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .v12-fchip {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    font: 500 11px/1.4 var(--mono, ui-monospace, monospace);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.88);
+    background: rgba(16, 16, 16, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .v12-fchip i {
+    width: 6px;
+    height: 6px;
+    background: #2ed482;
+  }
+  .v12-fchip--warn i {
+    background: #ff3a30;
+  }
+  .v12-fchip--red i {
+    background: #ff3a30;
+  }
+  @media (max-width: 1000px) {
+    .v12-fchip {
+      display: none;
+    }
+  }
+</style>

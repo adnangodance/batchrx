@@ -1,0 +1,230 @@
+---
+/**
+ * The Version 12 footer for every Version 12 - N page: grey dotted plane canvas backdrop,
+ * hairline rules with the signature red left tick, page columns, Version 12 variants list,
+ * top-level Versions list, optional default slot (for full section index), and base line.
+ */
+import { site } from '../site';
+import { v12Variants, versions, LOGO } from './variants';
+
+interface Props {
+  current: string;
+  home: string;
+  cols?: { title: string; links: [label: string, href: string][] }[];
+  blurb?: string;
+  note?: string;
+}
+const {
+  current,
+  home,
+  cols = [],
+  blurb = 'Audit software and one-on-one audit defense for independent and multi-store pharmacies.',
+  note = 'HIPAA compliant · Serving all 50 states',
+} = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="f12">
+  <canvas data-dots="plane" data-tone="grey" aria-hidden="true"></canvas>
+  <div class="f12__wrap">
+    <div class="f12__rule"></div>
+    <div class="f12__top" style={`--fcols:${cols.length}`}>
+      <div class="f12__about">
+        <a href={home} class="f12__brand" aria-label="BatchRx home">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d={LOGO}></path></svg>
+          BatchRx
+        </a>
+        <p>{blurb}</p>
+        <a href={site.registerUrl} class="f12__cta">Book a demo</a>
+      </div>
+      {
+        cols.map((c) => (
+          <div>
+            <h3>{c.title}</h3>
+            <ul>
+              {c.links.map(([t, href]) => (
+                <li>
+                  <a href={href}>{t}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+      <div>
+        <h3>Version 12</h3>
+        <ul>
+          {
+            v12Variants.map(([t, href]) => (
+              <li>
+                <a href={href} aria-current={t === current ? 'page' : undefined}>
+                  {t}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h3>Versions</h3>
+        <ul class="f12__vers">
+          {
+            versions.map(([t, href]) => (
+              <li>
+                <a href={href}>{t}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+    <slot />
+    <div class="f12__rule"></div>
+    <div class="f12__base">
+      <span>© {year} BatchRx</span>
+      <span>{note}</span>
+      <a href={site.loginUrl}>Sign in</a>
+      <a href={site.registerUrl}>Register</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .f12 {
+    position: relative;
+    padding-top: 140px;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+    font: 400 15px/24px var(--sans);
+  }
+  .f12 > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .f12__wrap {
+    position: relative;
+    width: 100%;
+    max-width: calc(var(--wrap, 1240px) + var(--pad, clamp(20px, 5vw, 80px)) * 2);
+    margin-inline: auto;
+    padding-inline: var(--pad, clamp(20px, 5vw, 80px));
+  }
+  .f12__rule {
+    position: relative;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .f12__rule::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 8px;
+    background: #ff3a30;
+  }
+  .f12__top {
+    display: grid;
+    grid-template-columns: 1.5fr repeat(var(--fcols, 3), minmax(0, 0.8fr)) minmax(0, 1.05fr) minmax(0, 1.25fr);
+    gap: 24px 36px;
+    padding: 24px 0 56px;
+  }
+  .f12__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 500;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+    color: #fff;
+  }
+  .f12__brand svg {
+    width: 22px;
+    height: 22px;
+    fill: #fff;
+    display: block;
+  }
+  .f12__about p {
+    margin: 10px 0 18px;
+    color: rgba(255, 255, 255, 0.62);
+    max-width: 26ch;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .f12__cta {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    background: #fff;
+    color: #000;
+    font: 500 13.5px/1 var(--sans);
+    transition: background 0.15s;
+  }
+  .f12__cta:hover {
+    background: #d9d9d9;
+  }
+  .f12 h3 {
+    margin: 0 0 10px;
+    font: 500 13px/20px var(--mono, monospace);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+  }
+  .f12 ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .f12 li {
+    line-height: 26px;
+    break-inside: avoid;
+  }
+  .f12 li a,
+  .f12__base a {
+    color: rgba(255, 255, 255, 0.64);
+    font-size: 14px;
+    transition: color 0.15s;
+  }
+  .f12 li a:hover,
+  .f12__base a:hover {
+    color: #fff;
+  }
+  .f12 li a[aria-current] {
+    color: #2ed482;
+  }
+  .f12__vers {
+    columns: 2;
+    column-gap: 20px;
+  }
+  .f12__base {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding: 16px 0 40px;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.56);
+  }
+  .f12__base span:first-child {
+    margin-right: auto;
+    color: #fff;
+  }
+  @media (max-width: 1100px) {
+    .f12__top {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .f12__about {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 680px) {
+    .f12__top {
+      grid-template-columns: 1fr 1fr;
+      gap: 28px 20px;
+    }
+    .f12__vers {
+      columns: 1;
+    }
+  }
+</style>

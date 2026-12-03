@@ -1,0 +1,1103 @@
+/* BatchRx — Version 12 - 10: the batchrx.com homepage sections in the authentic Version 12 style.
+   Pure black ground, #101010 / #161616 hairline-separated panels, 0px corners, BatchRx green #2ed482
+   accents and red #ff3a30 alerts. Builds on src/v12/kit.css; the page is src/pages/version-12-10.astro. */
+
+/* ---------- Nav: the demo link that sits before Sign in ---------- */
+.nav-demo {
+  padding: 6px 10px;
+  font-size: 13.5px;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.72);
+  transition: color 0.15s;
+}
+.nav-demo:hover {
+  color: #fff;
+}
+
+/* A section head whose aside holds more than a sentence (words and a link, or just a button).
+   Same place and alignment as the kit's `.intro > p`. */
+.intro__side {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: end;
+  justify-self: end;
+  display: grid;
+  justify-items: end;
+  gap: 16px;
+  max-width: 380px;
+  text-align: right;
+}
+.intro__side p {
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+:is(.panel--blue, .panel--dark) .intro__side p {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ---------- 01 Hero + 02 stats ---------- */
+.hz .hero__head {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.hz h1 {
+  max-width: none;
+  font-size: clamp(34px, 4.5vw, 60px);
+}
+.hz .hero__grid {
+  grid-auto-rows: clamp(84px, 8vw, 112px);
+}
+.hz .hero__card {
+  top: 16px;
+  bottom: auto;
+  width: min(calc(100% - 32px), 300px);
+}
+.hz .hero__card p.mono {
+  min-height: 0;
+  font-size: 11px;
+  color: var(--dim);
+}
+.hz .hero__card-top {
+  margin-bottom: 8px;
+}
+/* The four figures, stacked beside the scene inside the 1px hairline hero__grid */
+.hz__stat {
+  grid-column: 5 / 7;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 16px 14px;
+  background: var(--panel);
+  border: 0;
+  border-radius: 0;
+  transition: background 0.15s;
+}
+.hz__stat:hover {
+  background: var(--panel-2);
+}
+.hz__stat .mono {
+  font-size: 11px;
+  color: var(--mute);
+}
+.hz__stat b {
+  font-size: clamp(26px, 3vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.hz__stat--on,
+.hz__stat--on:hover {
+  background: var(--green);
+}
+.hz .hz__stat--on .mono {
+  color: rgba(0, 0, 0, 0.72);
+}
+.hz .hz__stat--on b {
+  color: #000;
+}
+
+/* ---------- 03 Payers: two rows of names sliding past each other ---------- */
+.pw {
+  overflow: hidden;
+  padding-left: 0;
+  padding-right: 0;
+}
+.pw__row {
+  display: flex;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.pw__row + .pw__row {
+  margin-top: 8px;
+}
+.pw__row ul {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 0 8px 0 0;
+  animation: pw-slide 160s linear infinite;
+}
+.pw__row--rev ul {
+  animation-direction: reverse;
+}
+.pw__row:hover ul {
+  animation-play-state: paused;
+}
+@keyframes pw-slide {
+  to {
+    transform: translateX(-100%);
+  }
+}
+.pw .tile {
+  min-width: 168px;
+  height: 86px;
+  padding: 20px 24px 10px;
+  white-space: nowrap;
+  font-size: clamp(15px, 1.25vw, 19px);
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+.tile--f1 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.tile--f2 {
+  font-weight: 400;
+}
+.tile--f3 {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: clamp(12px, 1.1vw, 15px);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.tile--f4 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.pw__note {
+  padding: 18px var(--edge) 0;
+}
+
+/* ---------- 04 Every report ---------- */
+.rp .h2 {
+  margin: 0;
+}
+.rp .plat__stage {
+  min-height: clamp(560px, 46vw, 660px);
+}
+.rp .plat__card li b {
+  white-space: normal;
+  text-align: right;
+}
+
+/* ---------- 05 PMS systems: 1px hairline dark tiles ---------- */
+.pm__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.pm__grid .tile {
+  height: clamp(130px, 13vw, 190px);
+  font-size: clamp(18px, 1.9vw, 28px);
+  border-radius: 0;
+}
+.pm__grid .tile small {
+  left: 16px;
+  top: 14px;
+}
+.pm__grid a.tile:hover {
+  color: #000;
+  background: var(--green);
+}
+.pm__fmt {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  transition: color 0.15s;
+}
+.pm__grid a.tile:hover :is(small, .pm__fmt) {
+  color: rgba(0, 0, 0, 0.72);
+}
+
+/* ---------- 06 Wholesalers: 1px hairline dark cells ---------- */
+.wh__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.wh__grid li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px 18px;
+  font-size: clamp(16px, 1.45vw, 20px);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: #fff;
+  background: var(--panel);
+  border: 0;
+  border-radius: 0;
+  transition: background 0.15s;
+}
+.wh__grid li:hover {
+  background: var(--panel-2);
+}
+/* the number, as a sharp dark square */
+.wh__grid li .mono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  border-radius: 0;
+  font-size: 11px;
+  color: var(--green);
+  background: var(--box);
+}
+.wh__grid li.wh__more {
+  font-size: 14px;
+  letter-spacing: 0;
+  line-height: 1.4;
+  color: var(--dim);
+  background: var(--panel-2);
+}
+.wh__grid .wh__more .mono {
+  font-size: 14px;
+  color: #000;
+  background: var(--green);
+}
+
+/* ---------- 07 Audit assistance ---------- */
+.aa .more__thumb {
+  position: relative;
+}
+.aa .more__thumb small {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  font-size: 11px;
+  color: var(--green);
+}
+.aa .more__grid h3 {
+  transition: color 0.15s;
+}
+.aa .more__grid a:hover h3 {
+  color: var(--green);
+}
+
+/* ---------- 08 Savings: words beside the calculator, sharp dark card ---------- */
+.sv__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px clamp(24px, 4vw, 64px);
+  align-items: center;
+}
+.sv__text .h2 {
+  margin: 18px 0 22px;
+}
+.sv__text p {
+  max-width: 42ch;
+}
+.sv__text p + p {
+  margin-top: 14px;
+}
+.sv__stage {
+  padding: clamp(20px, 3.2vw, 40px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+.sv__in {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--dim);
+}
+.sv__in output {
+  font-size: clamp(30px, 3.2vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.sv__sheet input[type='range'] {
+  --p: 44.9%;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 26px;
+  margin: 10px 0 2px;
+  background:
+    linear-gradient(var(--green), var(--green)) 0 50% / var(--p) 4px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.16)) 0 50% / 100% 4px no-repeat;
+  cursor: pointer;
+}
+.sv__sheet input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border: 5px solid var(--green);
+  border-radius: 0;
+}
+.sv__sheet input[type='range']::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border: 5px solid var(--green);
+  border-radius: 0;
+}
+.sv__sheet input[type='range']::-moz-range-track {
+  background: none;
+}
+.sv__scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+}
+.sv__h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+  letter-spacing: -0.012em;
+}
+.sv__out {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.sv__out > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+  min-height: 150px;
+  padding: 16px 18px;
+  background: var(--panel-2);
+  border: 0;
+  border-radius: 0;
+}
+.sv__out b {
+  font-size: clamp(32px, 3.8vw, 54px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.sv__out > .sv__out--on {
+  background: var(--green);
+}
+.sv__out > .sv__out--on b {
+  color: #000;
+}
+.sv__stage .sv__out--on .mono {
+  color: rgba(0, 0, 0, 0.72);
+}
+/* 100 prescriptions; the ones a PBM audit would dispute are lit red */
+.sv__dots {
+  display: grid;
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 18px;
+}
+.sv__dots i {
+  aspect-ratio: 1;
+  border-radius: 0;
+  background: var(--box);
+}
+.sv__dots i.on {
+  background: var(--red);
+}
+.sv__dots i.half {
+  background: linear-gradient(90deg, var(--red) 50%, var(--box) 50%);
+}
+.sv__note {
+  margin-top: 14px;
+  font-size: 10.5px;
+}
+
+/* ---------- 09 Testimonials: dark band, names beside an elevated dark quote card ---------- */
+.tq__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px clamp(20px, 3vw, 40px);
+}
+.tq__list {
+  display: grid;
+  align-content: start;
+  border-top: 1px solid var(--line);
+}
+.tq__list button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 11px 0 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  color: var(--dim);
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.tq__list b {
+  font-weight: 500;
+  font-size: 16.5px;
+}
+.tq__list span {
+  grid-column: 1;
+  font-size: 13.5px;
+}
+.tq__list button::after {
+  content: '';
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.22);
+}
+.tq__list button:hover,
+.tq__list button[aria-selected='true'] {
+  color: #fff;
+}
+.tq__list button[aria-selected='true'] {
+  border-bottom-color: var(--green);
+}
+.tq__list button[aria-selected='true']::after {
+  background: var(--green);
+}
+.tq__list button:focus-visible,
+.tq__nav button:focus-visible {
+  outline-color: var(--green);
+}
+.tq__main {
+  grid-column: 2 / 5;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tq__quote {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(380px, 32vw, 460px);
+  color: #fff;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  overflow: hidden;
+}
+.tq__quote[hidden] {
+  display: none;
+}
+.tq__quote header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px clamp(18px, 3vw, 36px);
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.tq__quote header > span > span {
+  color: var(--dim);
+}
+.tq .tq__quote .mono {
+  color: var(--mute);
+}
+.tq__quote blockquote {
+  flex: 1;
+  max-width: 34ch;
+  padding: clamp(22px, 3vw, 40px) clamp(18px, 3vw, 36px) 30px;
+  font-size: clamp(22px, 2.4vw, 34px);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.tq__quote figcaption {
+  margin: 0 clamp(18px, 3vw, 36px);
+  padding: 18px 96px 20px 0;
+  border-top: 1px solid var(--line);
+  color: var(--green);
+}
+.tq__nav {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  gap: 6px;
+}
+.tq__nav button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 0;
+  font-size: 17px;
+  color: #000;
+  background: #fff;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.tq__nav button:hover {
+  color: #000;
+  background: var(--green);
+}
+
+/* ---------- 10 Dedicated support: three hairline panels, charcoal, elevated dark, BatchRx green ---------- */
+.su__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.su__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.su__row > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 40px;
+  min-height: clamp(200px, 22vw, 300px);
+  padding: 20px 24px 26px;
+  background: var(--panel);
+  border-radius: 0;
+}
+.su__row > div:nth-child(2) {
+  background: var(--panel-2);
+}
+.su__row > div:nth-child(3) {
+  background: var(--green);
+}
+.su__row b {
+  font-weight: 500;
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+.su__row > div:nth-child(3) b {
+  color: #000;
+}
+.su__n {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 0;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--green);
+  background: var(--box);
+}
+.su__row > div:nth-child(3) .su__n {
+  color: #fff;
+  background: #000;
+}
+
+/* ---------- 11 States: sharp green tile map on a dark card ---------- */
+.st__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px clamp(24px, 4vw, 64px);
+  align-items: center;
+}
+.st .h2 {
+  margin: 18px 0 24px;
+}
+.st__n {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: clamp(36px, 5vw, 72px);
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.st__n b {
+  font-size: clamp(64px, 7vw, 110px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--green);
+}
+.st__map {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 4px;
+}
+.st__map i {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 0;
+  font: 500 clamp(8px, 0.9vw, 12px) var(--mono);
+  font-style: normal;
+  color: #000;
+  background: var(--green);
+  transition:
+    background 0.45s ease-out calc(var(--d) * 45ms),
+    color 0.45s ease-out calc(var(--d) * 45ms);
+}
+.st__map i:hover {
+  color: #000;
+  background: #fff;
+  transition-delay: 0s;
+}
+.js .st__map:not(.in) i {
+  color: var(--mute);
+  background: var(--box);
+}
+
+/* ---------- 12 Free calculators: hairline dark cards with formula inset ---------- */
+.ft__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.ft__card {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 24px;
+  background: var(--panel);
+  border-radius: 0;
+  transition: background 0.15s;
+}
+.ft__card:hover {
+  background: var(--panel-2);
+}
+.ft__sum {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-height: clamp(190px, 17vw, 230px);
+  margin-bottom: 20px;
+  padding: 20px;
+  background: #080808;
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+.ft__line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font: 400 11.5px/1 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+}
+.ft__line span {
+  padding: 9px 10px;
+  border-radius: 0;
+  background: var(--box);
+}
+.ft__line i {
+  width: 16px;
+  font-style: normal;
+  text-align: center;
+  color: var(--mute);
+}
+.ft__line--end span:last-child {
+  color: #000;
+  background: var(--green);
+}
+.ft__line--end span:first-child:not(:last-child) {
+  color: var(--mute);
+  background: none;
+}
+.ft__card > :not(.ft__sum) {
+  margin-inline: 6px;
+}
+.ft__card .mono {
+  margin-bottom: 8px;
+}
+.ft__card h3 {
+  margin-bottom: 10px;
+  font-size: 21px;
+  letter-spacing: -0.015em;
+  color: #fff;
+}
+.ft__card p {
+  flex: 1;
+  max-width: 40ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--body);
+}
+.ft__go {
+  margin-top: 20px;
+}
+.ft__card:hover .ft__go svg {
+  transform: translateX(3px);
+}
+
+/* ---------- 13 FAQ: hairline dark rows inside the dark card ---------- */
+.fq__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px clamp(20px, 3vw, 40px);
+}
+.fq__side {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+}
+.fq__side .h2 {
+  margin-top: 18px;
+  font-size: clamp(26px, 2.8vw, 36px);
+}
+.fq__list {
+  grid-column: 2 / 5;
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.fq__list details {
+  background: var(--panel);
+  border: 0;
+  border-radius: 0;
+}
+.fq__list summary {
+  display: grid;
+  grid-template-columns: 30px 1fr 14px;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px 16px 16px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 0;
+  font-size: clamp(16.5px, 1.45vw, 20px);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: #fff;
+  transition: color 0.15s;
+}
+.fq__list summary::-webkit-details-marker {
+  display: none;
+}
+/* the number, as a sharp square */
+.fq__list summary .mono {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  border-radius: 0;
+  font-size: 11px;
+  color: var(--green);
+  background: var(--box);
+}
+.fq__list summary::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background:
+    linear-gradient(currentColor, currentColor) 50% 50% / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) 50% 50% / 2px 100% no-repeat;
+  transition: transform 0.2s;
+}
+.fq__list details[open] summary::after {
+  transform: rotate(45deg);
+}
+.fq__list summary:hover {
+  color: var(--green);
+}
+.fq__list details p {
+  max-width: 70ch;
+  padding: 0 44px 22px 62px;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--body);
+}
+
+/* ---------- 14 Ready to know more: the closing box, slabs rising in its corner ---------- */
+.ask .h2 {
+  max-width: none;
+  margin: 18px 0 16px;
+}
+.ask__p {
+  max-width: 44ch;
+  margin-bottom: 26px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+}
+.ask .ask__art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 58%;
+  height: 70%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 34%);
+  mask-image: linear-gradient(90deg, transparent 2%, #000 34%);
+}
+.ask__art svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- 15 Trusted compliance: 1px hairline dark cells ---------- */
+.tc .intro {
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+.tc__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.tc__grid > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  align-items: center;
+  gap: 6px 22px;
+  padding: clamp(20px, 2.6vw, 32px);
+  background: var(--panel);
+  border-radius: 0;
+}
+.tc__grid h3 {
+  align-self: end;
+  font-size: clamp(24px, 2.8vw, 38px);
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  color: #fff;
+}
+.tc__grid .mono {
+  grid-column: 2;
+  align-self: start;
+}
+.tc__mark {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 6vw, 76px);
+  aspect-ratio: 1;
+  border-radius: 0;
+  background: var(--box);
+  border: 1px solid var(--line);
+}
+.tc__mark i {
+  width: 44%;
+  aspect-ratio: 1;
+  border: clamp(5px, 0.6vw, 8px) solid #fff;
+  border-radius: 0;
+}
+.tc__mark--b {
+  background: var(--green);
+  border-color: var(--green);
+}
+.tc__mark--b i {
+  border-color: #000;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Footer: the address and the legal links, above the base line ---------- */
+.foot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  margin: 0 0 24px;
+  font-size: 14px;
+}
+.foot-bar a {
+  color: rgba(255, 255, 255, 0.8);
+}
+.foot-bar a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.foot-bar__ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.foot-bar nav {
+  display: flex;
+  gap: 22px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1280px) {
+  .nav-demo {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
+  .hz .hero__grid {
+    grid-auto-rows: auto;
+  }
+  .hz__stat {
+    grid-column: span 2;
+    min-height: 120px;
+    gap: 24px;
+  }
+  .pm__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .wh__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tq__grid,
+  .fq__grid,
+  .sv__grid,
+  .st__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fq__side {
+    position: static;
+  }
+  .tq__main,
+  .fq__list {
+    grid-column: auto;
+  }
+  .tq__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    border-top: 0;
+  }
+  .tq__list button {
+    gap: 0 10px;
+  }
+  .st__grid {
+    gap: 32px;
+  }
+  .st__n {
+    margin-top: 28px;
+  }
+  .ft__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .hz .hero__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro__side {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    justify-items: start;
+    margin-top: 16px;
+    text-align: left;
+  }
+  /* the slabs drop under the buttons */
+  .ask .ask__art {
+    position: relative;
+    width: auto;
+    height: clamp(120px, 24vw, 200px);
+    margin: 28px calc(clamp(24px, 4vw, 56px) * -1) calc(clamp(32px, 5vw, 72px) * -1);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%);
+    mask-image: linear-gradient(90deg, transparent, #000 30%);
+  }
+}
+@media (max-width: 720px) {
+  .hz__stat {
+    grid-column: 1 / -1;
+    min-height: 0;
+    gap: 14px;
+  }
+  .hz__stat b {
+    font-size: 34px;
+  }
+  .pw .tile {
+    min-width: 140px;
+    height: 72px;
+  }
+  .pm__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pm__grid .tile {
+    height: 120px;
+  }
+  .wh__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wh__grid li {
+    gap: 8px;
+    padding: 12px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .wh__grid li .mono {
+    width: 26px;
+    height: 26px;
+  }
+  .wh__grid li.wh__more {
+    grid-column: 1 / -1;
+  }
+  .sv__out > div {
+    min-height: 112px;
+    padding: 14px;
+  }
+  .sv__out b {
+    font-size: 30px;
+  }
+  .sv__dots {
+    gap: 3px;
+  }
+  .tq__quote {
+    min-height: 0;
+  }
+  .su__top {
+    flex-wrap: wrap;
+  }
+  .su__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .su__row > div {
+    min-height: 140px;
+  }
+  .st__map {
+    gap: 3px;
+  }
+  .st__map i {
+    border-radius: 0;
+  }
+  .ft__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fq__list summary {
+    gap: 12px;
+    padding: 14px;
+  }
+  .fq__list details p {
+    padding: 0 16px 18px;
+  }
+  .tc__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pw__row {
+    overflow-x: auto;
+  }
+  .pw__row ul {
+    animation: none;
+  }
+  .pw__row ul[aria-hidden] {
+    display: none;
+  }
+}
