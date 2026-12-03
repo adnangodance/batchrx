@@ -13,4 +13,5 @@ export const v6Variants: [name: string, href: string][] = [
   ['Version 6 - 7', `${base}/version-6-7`],
   ['Version 6 - 8', `${base}/version-6-8`],
   ['Version 6 - 9', `${base}/version-6-9`],
+  ['Version 6 - 10', `${base}/version-6-10`],
 ];
