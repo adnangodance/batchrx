@@ -382,7 +382,7 @@
   .a-foot { padding-inline: 24px; }
   .a-foot .foot__cols { gap: 22px; padding-bottom: 30px; }
 }
-@media (max-width: 380px) {
+@media (max-width: 420px) {
   .astra { --a-space: 18px; }
   .a-nav .nav__in { padding-inline: 14px; }
   .a-nav .nav__right { gap: 8px; }

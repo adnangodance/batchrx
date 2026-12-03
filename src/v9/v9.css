@@ -222,6 +222,20 @@ svg {
   letter-spacing: -0.03em;
   margin-right: clamp(16px, 6vw, 90px);
 }
+/* The Version 1 logo image (public/logo.png, 521 x 114). */
+.brand img {
+  display: block;
+  width: auto;
+  height: 28px;
+}
+.nav__right .btn {
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .brand img {
+    height: 22px;
+  }
+}
 .nav__links {
   display: flex;
   align-items: center;

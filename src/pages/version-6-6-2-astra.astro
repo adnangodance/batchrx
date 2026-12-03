@@ -49,7 +49,7 @@ const formatStat = (stat: typeof stats[number]) => `${stat.prefix ?? ''}${stat.v
     <a class="skip" href="#main">Skip to content</a>
     <header class="nav a-nav">
       <div class="nav__in">
-        <a href={url} class="brand" aria-label="BatchRx home"><span class="a-mark" aria-hidden="true"><i/><i/><i/><i/></span>batchrx</a>
+        <a href={url} class="brand" aria-label="BatchRx home"><img src={`${base}/logo.png`} alt="BatchRx" width="128" height="28" /></a>
         <nav class="a-primary" aria-label="Primary">{nav.map(([label,href])=><a href={href}>{label}</a>)}
           <details class="a-dropdown"><summary>Version 6</summary><div>{v6Variants.map(([label,href])=><a aria-current={label === name ? 'page' : undefined} href={href}>{label}</a>)}</div></details>
         </nav>
