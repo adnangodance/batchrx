@@ -1,0 +1,209 @@
+---
+/**
+ * The Version 10 footer for every Version 10 - N page: a cropped gradient wordmark over a
+ * dark link block. Styles are scoped.
+ *
+ *   <Foot10 current="Version 10 - 1" home={`${base}/version-10-1`}
+ *           cols={[{ title: 'Product', links: [['Platform', '#platform']] }, ...]} />
+ *
+ * Give it up to three columns; "Version 10" and "Versions" are added after them.
+ * The default slot renders above the base line (a full section list, say).
+ */
+import { site } from '../site';
+import { v10Variants, versions, LOGO } from './variants';
+
+interface Props {
+  current: string;
+  home: string;
+  cols?: { title: string; links: [label: string, href: string][] }[];
+  blurb?: string;
+  note?: string;
+}
+const {
+  current,
+  home,
+  cols = [],
+  blurb = 'Reconciliation, audit reports and audit specialists for independent and multi-store pharmacies.',
+  note = 'HIPAA compliant · Serving all 50 states',
+} = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="foot">
+  <div class="mark" aria-hidden="true">
+    <svg viewBox="0 0 1000 222">
+      <defs>
+        <linearGradient id="foot10-mark" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
+          <stop offset="0" stop-color="#1b2a8f"></stop>
+          <stop offset=".1" stop-color="#ff6a4d"></stop>
+          <stop offset=".27" stop-color="#ffe3d0"></stop>
+          <stop offset=".4" stop-color="#dbe4ff"></stop>
+          <stop offset=".56" stop-color="#1f5bff"></stop>
+          <stop offset=".7" stop-color="#7a5cff"></stop>
+          <stop offset=".86" stop-color="#ff6a4d"></stop>
+          <stop offset="1" stop-color="#ffe7d6"></stop>
+        </linearGradient>
+      </defs>
+      <text x="0" y="252" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#foot10-mark)">batchrx</text>
+    </svg>
+  </div>
+  <div class="body">
+    <div class="wrap">
+      <div class="grid" style={`--cols:${cols.length}`}>
+        <div class="about">
+          <a href={home} class="brand" aria-label="BatchRx home">
+            <svg viewBox="0 0 27.7279 27.7279" width="22" height="22" aria-hidden="true"><path d={LOGO} fill="currentColor"></path></svg>
+            batchrx
+          </a>
+          <p>{blurb}</p>
+          <a href={site.registerUrl} class="cta">Get started</a>
+        </div>
+        {cols.map((c) => (
+          <div>
+            <h2>{c.title}</h2>
+            <ul>{c.links.map(([t, href]) => <li><a href={href}>{t}</a></li>)}</ul>
+          </div>
+        ))}
+        <div>
+          <h2>Version 10</h2>
+          <ul>{v10Variants.map(([t, href]) => <li><a href={href} aria-current={t === current ? 'page' : undefined}>{t}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2>Versions</h2>
+          <ul class="two">{versions.map(([t, href]) => <li><a href={href}>{t}</a></li>)}</ul>
+        </div>
+      </div>
+      <slot />
+      <div class="base">
+        <span>© {year} BatchRx. All rights reserved.</span>
+        <span>{note}</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.62);
+    background: #0c0c0d;
+  }
+  .wrap {
+    width: 100%;
+    max-width: calc(var(--wrap, 1240px) + var(--pad, 24px) * 2);
+    margin-inline: auto;
+    padding-inline: var(--pad, 24px);
+  }
+  .mark {
+    padding: clamp(40px, 6vw, 96px) var(--pad, 24px) 0;
+  }
+  .mark svg {
+    display: block;
+    width: 100%;
+    max-width: 1500px;
+    margin-inline: auto;
+  }
+  .mark text {
+    font: 600 292px var(--sans);
+  }
+  .body {
+    padding: 56px 0 36px;
+    background: #17181a;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.3fr repeat(var(--cols), minmax(0, 0.8fr)) minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 40px 24px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: #fff;
+  }
+  .about p {
+    max-width: 280px;
+    margin: 14px 0 22px;
+    color: inherit;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    background: #1f5bff;
+    transition: background 0.2s;
+  }
+  .cta:hover {
+    background: #0f45dc;
+  }
+  h2 {
+    margin: 0 0 14px;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+    background: none;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding-bottom: 9px;
+    break-inside: avoid;
+  }
+  li a {
+    color: rgba(255, 255, 255, 0.88);
+  }
+  li a:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  li a[aria-current] {
+    color: #3ddc97;
+  }
+  .two {
+    columns: 2;
+    column-gap: 20px;
+  }
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 13.5px;
+  }
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 520px) {
+    .two {
+      columns: 1;
+    }
+  }
+</style>

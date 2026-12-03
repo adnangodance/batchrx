@@ -1,0 +1,1555 @@
+/*
+ * Version 10 - 6.2 Astra. Loads after src/v10/kit.css, which carries the tokens, type, buttons,
+ * .panel tones, the black hero, .intro and the closing box. This file is the Version 10 restyle
+ * of src/v6/v6-6-2-astra.css: the same a-* class names, drawn as rounded black, sand and white
+ * cards instead of square pastel tiles.
+ */
+.astra {
+  --a-gap: clamp(32px, 5vw, 72px);
+  --a-inner: clamp(20px, 2.4vw, 32px);
+  --a-label: 500 11px/1.5 var(--mono);
+}
+.astra [hidden] {
+  display: none !important;
+}
+.astra input,
+.astra select {
+  font: inherit;
+  color: inherit;
+}
+.astra input[type='checkbox'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.astra summary {
+  list-style: none;
+  cursor: pointer;
+}
+.astra summary::-webkit-details-marker {
+  display: none;
+}
+.astra h3 {
+  font-size: clamp(22px, 2.1vw, 28px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Shared pieces ---------- */
+/* Copy beside a figure. Half-width cards stack the two instead. */
+.a-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
+  align-items: center;
+  gap: var(--a-gap);
+}
+.a-copy {
+  min-width: 0;
+}
+.a-copy > .tag {
+  margin-bottom: 22px;
+}
+.a-copy > p {
+  max-width: 44ch;
+  margin-top: 20px;
+  font-size: 19px;
+  line-height: 1.45;
+}
+.on-dark .a-copy > p,
+.go .a-copy > p {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* Mono labels and captions. */
+.a-type,
+.a-caption,
+.a-example,
+.a-machine figcaption,
+.a-stubs figcaption,
+.a-checks legend {
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.a-caption {
+  display: block;
+}
+.on-dark :is(.a-type, .a-caption),
+.a-scene .a-caption {
+  color: rgba(255, 255, 255, 0.5);
+}
+/* A live label on a black card: status dot and mono text. */
+.a-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+/* Card surfaces. Add .on-dark beside .a-night so kit text colours follow. */
+.a-night,
+.a-sand,
+.a-white {
+  min-width: 0;
+  padding: var(--a-inner);
+  border-radius: var(--r);
+}
+.a-night {
+  background: var(--night);
+}
+.a-sand {
+  background: var(--sand);
+}
+.a-white {
+  background: #fff;
+  border: 1px solid var(--sand-2);
+}
+/* A card inside a black half-width card. */
+.a-inset {
+  padding: clamp(18px, 2vw, 24px);
+  background: var(--night-2);
+  border: 1px solid var(--line-w);
+  border-radius: var(--r-md);
+}
+.a-half .a-sand {
+  padding: clamp(18px, 2vw, 24px);
+  border-radius: var(--r-md);
+}
+/* A black card that holds an isometric scene. */
+.a-scene {
+  position: relative;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  min-height: clamp(280px, 34vw, 460px);
+  color: #fff;
+  background: var(--night);
+  border-radius: var(--r);
+}
+.a-scene .astra-scene {
+  transform: scale(1.2);
+}
+.astra-scene {
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+
+/* Label / value rows. */
+.a-dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--sand-2);
+  font-size: 15px;
+}
+.a-dl dt {
+  color: var(--body);
+}
+.a-dl dd {
+  text-align: right;
+  color: var(--ink);
+}
+.on-dark .a-dl > div {
+  border-color: var(--line-w);
+}
+.on-dark .a-dl dt {
+  color: rgba(255, 255, 255, 0.6);
+}
+.on-dark .a-dl dd {
+  color: #fff;
+}
+.a-barcode {
+  width: 96px;
+  height: 17px;
+  color: var(--ink);
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 1px,
+    transparent 1px 3px,
+    currentColor 3px 5px,
+    transparent 5px 7px,
+    currentColor 7px 8px,
+    transparent 8px 11px,
+    currentColor 11px 14px,
+    transparent 14px 16px
+  );
+}
+
+/* Segmented tabs: a sand track, the selected tab in blue. */
+.a-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 28px;
+  padding: 4px;
+  background: var(--sand);
+  border-radius: 10px;
+}
+.a-tabs button {
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 7px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--body);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.a-tabs button:hover:not([aria-selected='true']) {
+  color: var(--ink);
+  background: var(--sand-2);
+}
+.a-tabs button[aria-selected='true'] {
+  color: #fff;
+  background: var(--blue);
+}
+
+/* Text link with an arrow. */
+.a-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--blue);
+}
+.a-link:hover {
+  color: var(--blue-2);
+}
+
+/* Plus that turns into a minus, for the disclosures. */
+.a-format-list summary span,
+.a-faq-items summary span {
+  position: relative;
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+.a-format-list summary span::before,
+.a-format-list summary span::after,
+.a-faq-items summary span::before,
+.a-faq-items summary span::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+}
+.a-format-list summary span::after,
+.a-faq-items summary span::after {
+  transform: rotate(90deg);
+}
+.a-format-list details[open] summary span::after,
+.a-faq-items details[open] summary span::after {
+  display: none;
+}
+
+/* ---------- Pairs: two half-width cards on a sand band ---------- */
+.a-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gut);
+  margin-block: calc(var(--space) * 0.5);
+  padding: clamp(48px, 6vw, 88px) var(--edge);
+  background: var(--sand);
+}
+.a-half {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(24px, 3vw, 40px);
+  background: #fff;
+  border: 1px solid var(--sand-2);
+  border-radius: var(--r);
+}
+.a-half--night {
+  background: var(--night);
+  border-color: var(--night);
+}
+.a-half .a-copy {
+  margin-bottom: 32px;
+}
+.a-half .a-copy > p {
+  margin-top: 14px;
+  font-size: 17px;
+}
+.a-half > figure,
+.a-half > fieldset {
+  margin-top: auto;
+}
+
+/* ---------- Hero ---------- */
+.a-hero-tag {
+  margin-bottom: 28px;
+}
+.a-machine {
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  height: clamp(300px, 36vw, 500px);
+  margin-top: clamp(40px, 5vw, 64px);
+  color: #fff;
+  background: rgba(23, 24, 26, 0.82);
+  border: 1px solid var(--line-w);
+  border-radius: var(--r);
+  isolation: isolate;
+}
+.a-machine .astra-scene {
+  grid-area: 1 / 1;
+  height: 100%;
+  transform: scale(1.18);
+}
+.a-machine-top,
+.a-machine figcaption {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.a-machine-top {
+  top: 18px;
+}
+.a-cross {
+  font: 20px/1 var(--mono);
+  color: rgba(255, 255, 255, 0.5);
+}
+.a-machine figcaption {
+  bottom: 0;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--line-w);
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- Claim records ---------- */
+.a-records {
+  padding: clamp(24px, 3vw, 40px);
+}
+.a-record {
+  --acc: var(--green);
+}
+.a-violet {
+  --acc: var(--blue-soft);
+}
+.a-pink {
+  --acc: var(--amber);
+}
+.a-record-top,
+.a-brief header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* The record's code, tinted by record type. */
+.a-code {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 14%, transparent);
+}
+.a-record h3,
+.a-brief h3 {
+  margin: 26px 0 12px;
+}
+.a-record > p {
+  margin: 20px 0 24px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+.a-record .a-barcode {
+  color: var(--acc);
+}
+
+/* ---------- Reporting window ---------- */
+.a-months {
+  display: grid;
+  grid-template-columns: 0.85fr 1.3fr 0.85fr;
+  gap: 6px;
+  margin: 18px 0 14px;
+  text-align: center;
+}
+.a-months > * {
+  padding: 12px 4px;
+  border-radius: var(--r-sm);
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--body);
+  background: var(--sand);
+}
+.a-months b {
+  color: #fff;
+  background: var(--ink);
+}
+.a-period-lines > div {
+  display: grid;
+  grid-template-columns: 104px auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  font: var(--a-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--body);
+}
+.a-period-lines b {
+  font: inherit;
+  color: var(--ink);
+}
+.a-period-lines i {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--blue);
+}
+.a-period-lines > div + div i {
+  background: var(--blue-soft);
+}
+
+/* ---------- Second supplier ---------- */
+.a-source-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.1fr;
+  gap: var(--gut);
+}
+.a-source-grid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: clamp(200px, 20vw, 260px);
+}
+.a-source-block > b,
+.a-source-result > strong,
+.a-tally-total b {
+  font-size: clamp(48px, 5vw, 80px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.a-source-block small {
+  font-size: clamp(16px, 1.6vw, 22px);
+  letter-spacing: -0.02em;
+  color: var(--body);
+}
+.a-source-block > span:last-child,
+.a-source-block label,
+.a-source-result > span:last-child {
+  font-size: 15px;
+}
+.a-source-block label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.a-source-block.a-secondary {
+  background: #fff;
+  border: 1px solid var(--sand-2);
+}
+.a-source-result > strong {
+  color: var(--green);
+}
+.a-source-result.a-short > strong {
+  color: var(--amber);
+}
+
+/* ---------- Invoice and billed tally ---------- */
+.a-receipt {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 22px 26px 24px;
+  background: #fff;
+  border: 1px solid var(--sand-2);
+  border-radius: 12px;
+}
+.a-receipt h3 {
+  margin: 8px 0;
+}
+.a-receipt .a-dl > div {
+  font-size: 14px;
+}
+.a-receipt .a-barcode {
+  margin-top: 18px;
+}
+.a-tally .a-dl {
+  margin: 10px 0 24px;
+}
+.a-tally-total {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+.a-tally-total b {
+  color: #fff;
+}
+.a-tally-total span {
+  padding-bottom: 6px;
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- Inventory math and price calculator ---------- */
+.a-math-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 22px 0 24px;
+}
+.a-math-board label,
+.a-budget-calc label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.a-math-board label {
+  color: rgba(255, 255, 255, 0.72);
+}
+.a-math-fields input,
+.a-budget-calc input,
+.a-budget-calc select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--r-sm);
+}
+.a-math-fields input {
+  font: 500 clamp(16px, 1.6vw, 22px) / 1 var(--mono);
+  color: #fff;
+  background: var(--night-2);
+  border: 1px solid var(--line-w);
+}
+.a-math-fields input:focus-visible,
+.a-budget-calc :is(input, select):focus-visible {
+  outline: 0;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(31, 91, 255, 0.3);
+}
+.a-math-result,
+.a-budget-calc > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--sand-2);
+}
+.a-math-result {
+  border-color: var(--line-w);
+}
+.a-math-result > span,
+.a-budget-calc > div > span {
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.a-math-result > span {
+  color: rgba(255, 255, 255, 0.5);
+}
+.a-math-result output,
+.a-budget-calc output {
+  font-size: clamp(24px, 2.6vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.a-math-result output {
+  color: #fff;
+}
+.a-budget-calc {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.a-budget-calc label {
+  color: var(--body);
+}
+.a-budget-calc input,
+.a-budget-calc select {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--sand-3);
+}
+.a-budget-calc > div {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Balance by month ---------- */
+.a-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 18px;
+}
+.a-bars > div {
+  position: relative;
+  display: grid;
+  grid-template-rows: 16px 1fr 18px;
+  justify-items: center;
+  height: 130px;
+  font: var(--a-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+.a-bars > div::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 63px;
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+}
+.a-bars i {
+  position: absolute;
+  top: calc(63px - var(--bar));
+  width: min(45%, 54px);
+  height: var(--bar);
+  border-radius: 4px 4px 0 0;
+  background: var(--fill);
+}
+.a-bars .is-negative {
+  top: 64px;
+  border-radius: 0 0 4px 4px;
+}
+.a-bars .is-zero {
+  top: 62px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.45);
+}
+.a-bars b {
+  grid-row: 3;
+  font-weight: 400;
+}
+
+/* ---------- Exposure by payer ---------- */
+.a-rank > div {
+  display: grid;
+  grid-template-columns: 62px 1fr 47px;
+  align-items: center;
+  column-gap: 12px;
+  margin-top: 18px;
+  font: var(--a-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--body);
+}
+.a-rank i {
+  width: var(--w);
+  height: 8px;
+  border-radius: 4px;
+  background: var(--blue);
+}
+.a-rank b {
+  font-weight: 500;
+  text-align: right;
+  color: var(--ink);
+}
+
+/* ---------- BIN search ---------- */
+.a-searchbar {
+  display: grid;
+  grid-template-columns: auto minmax(180px, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 20px;
+  background: var(--night-2);
+  border: 1px solid var(--line-w);
+  border-radius: var(--r-md);
+}
+.a-searchbar label {
+  font-size: 15px;
+  color: #fff;
+}
+.a-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  color: rgba(255, 255, 255, 0.6);
+  background: var(--night);
+  border: 1px solid var(--line-w);
+  border-radius: var(--r-sm);
+}
+.a-search-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 0;
+  font: 15px var(--sans);
+  color: #fff;
+  background: transparent;
+  border: 0;
+}
+.a-search-field input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+.a-search-field:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(31, 91, 255, 0.3);
+}
+.a-search-field input:focus-visible {
+  outline: 0;
+}
+.a-searchbar output,
+.a-table thead th {
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+.a-table-scroll {
+  margin-top: 8px;
+  overflow-x: auto;
+}
+.a-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.a-table th,
+.a-table td {
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--line-w);
+  font-weight: 400;
+}
+.a-table tbody {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.86);
+}
+.a-table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.a-table tbody th {
+  color: #fff;
+}
+.a-table tbody th,
+.a-table td:nth-child(4) {
+  font-family: var(--mono);
+  font-size: 13.5px;
+}
+.a-table th:last-child,
+.a-table td:last-child {
+  text-align: right;
+}
+#claim-empty {
+  margin-top: 12px;
+  padding: 20px;
+  color: rgba(255, 255, 255, 0.86);
+  background: var(--night-2);
+  border-radius: var(--r-md);
+}
+
+/* ---------- Refill interval ---------- */
+.a-dates > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+}
+.a-dates > div span {
+  display: grid;
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--body);
+}
+.a-dates b {
+  font: 400 clamp(40px, 4.4vw, 64px) / 1 var(--sans);
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.a-dates i {
+  flex: 1;
+  height: 12px;
+  border-inline: 2px solid var(--blue);
+  background: linear-gradient(var(--blue), var(--blue)) center / 100% 2px no-repeat;
+}
+.a-dates p {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sand-3);
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+/* ---------- Quantity spike ---------- */
+.a-quantity-chart > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.a-quantity-chart > div > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font: var(--a-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+.a-quantity-chart i {
+  width: min(65%, 54px);
+  height: var(--height);
+  border-radius: 4px 4px 0 0;
+  background: rgba(255, 255, 255, 0.24);
+}
+.a-quantity-chart > div > div:last-child i {
+  background: var(--amber);
+}
+.a-quantity-chart b {
+  font-weight: 400;
+  color: #fff;
+}
+
+/* ---------- Document vault, Desktop App ---------- */
+.a-simple-list {
+  margin-top: 26px;
+}
+.a-simple-list li,
+.a-planwall li {
+  position: relative;
+  padding: 11px 0 11px 18px;
+  border-top: 1px solid var(--sand-2);
+  font-size: 15px;
+  color: var(--ink);
+}
+.a-simple-list li:last-child {
+  border-bottom: 1px solid var(--sand-2);
+}
+.a-simple-list li::before,
+.a-planwall li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 19px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.a-desktop-art figcaption {
+  position: absolute;
+  left: 22px;
+  bottom: 18px;
+}
+.a-desktop .a-link {
+  margin-top: 22px;
+}
+
+/* ---------- Pickup match ---------- */
+.a-stubs {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.a-stubs > div {
+  padding: clamp(16px, 1.9vw, 26px);
+  background: #fff;
+  border: 1px solid var(--sand-2);
+  border-radius: var(--r-md);
+}
+.a-stubs > div b,
+.a-stubs > div small {
+  display: block;
+}
+.a-stubs > div b {
+  margin: 14px 0 8px;
+  font-size: clamp(22px, 2.4vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.a-stubs > div small {
+  font: var(--a-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--body);
+}
+.a-binding {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 17px;
+  line-height: 1;
+  color: #fff;
+  background: var(--blue);
+}
+.a-stubs figcaption {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  color: var(--body);
+}
+
+/* ---------- Request checklist ---------- */
+.a-checks {
+  min-width: 0;
+  margin-inline: 0;
+  padding: 8px 22px 20px;
+  border: 1px solid var(--sand-2);
+  border-radius: var(--r-md);
+}
+.a-checks legend {
+  padding: 0 8px;
+  color: var(--body);
+}
+.a-checks > label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--sand-2);
+  font-size: 15px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.a-checks output {
+  display: block;
+  margin-top: 16px;
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+/* ---------- Packet contents ---------- */
+.a-contents ol {
+  padding-top: 10px;
+}
+.a-contents li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 16px;
+  color: #fff;
+}
+.a-contents li i {
+  flex: 1;
+  border-bottom: 1px solid var(--line-w);
+}
+/* Page numbers as the small rounded squares Version 10 numbers things with. */
+.a-contents li b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  font: var(--a-label);
+  color: #fff;
+  background: var(--night-3);
+}
+
+/* ---------- Specialist brief ---------- */
+.a-brief {
+  padding: clamp(24px, 3vw, 40px);
+}
+.a-brief .a-dl > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* ---------- Audit types ---------- */
+.a-format-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 8px;
+}
+.a-format-list > details {
+  background: var(--night);
+  border-radius: var(--r-md);
+}
+.a-format-list summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 22px 8px;
+  padding: 18px 18px 20px;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #fff;
+}
+.a-format-list summary small {
+  grid-column: 1 / -1;
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  color: var(--green);
+}
+.a-format-list p {
+  padding: 0 18px 20px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Follow-up ---------- */
+.a-exchange .a-caption {
+  margin-bottom: 14px;
+  color: var(--body);
+}
+.a-exchange > div {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid var(--sand-2);
+  border-radius: 12px;
+}
+.a-exchange > div span {
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--body);
+}
+.a-exchange b {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ---------- Stores ---------- */
+.a-storegrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gut);
+}
+.a-storegrid > article {
+  padding: clamp(20px, 2.3vw, 30px);
+  background: var(--sand);
+  border-radius: var(--r);
+}
+/* A small storefront drawn in CSS: wall, awning, door and window. */
+.a-shop {
+  position: relative;
+  width: 71px;
+  height: 54px;
+  margin: 4px 0 28px;
+  color: var(--ink);
+}
+.a-shop i {
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: 1px;
+  right: 4px;
+  border: 1.2px solid;
+  border-radius: 2px;
+  background: #fff;
+}
+.a-shop b {
+  position: absolute;
+  inset: 10px 0 auto;
+  height: 13px;
+  border: 1px solid var(--blue);
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, var(--blue) 0 6px, #fff 6px 12px);
+  transform: skew(-9deg);
+}
+.a-shop span {
+  position: absolute;
+  right: 12px;
+  bottom: 1px;
+  width: 13px;
+  height: 21px;
+  border: 1px solid;
+}
+.a-shop span::before {
+  content: '';
+  position: absolute;
+  right: 20px;
+  bottom: 5px;
+  width: 24px;
+  height: 12px;
+  border: 1px solid;
+}
+.a-storegrid article > p {
+  margin: 10px 0 26px;
+  line-height: 1;
+}
+.a-shop-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sand-3);
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--body);
+}
+.a-shop-foot b {
+  font: inherit;
+  color: var(--ink);
+}
+.a-example {
+  margin-top: 16px;
+  color: var(--body);
+}
+
+/* ---------- Customer story (blue band) ---------- */
+.a-network {
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  gap: var(--a-gap);
+}
+.a-network-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.a-network-label h2 {
+  max-width: 12ch;
+  margin: 22px 0 28px;
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+/* Twelve squares, one per pharmacy in the group. */
+.a-twelve {
+  display: grid;
+  grid-template-columns: repeat(6, 14px);
+  gap: 5px;
+  margin-top: auto;
+}
+.a-twelve i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.a-network figure {
+  padding-left: var(--a-gap);
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+}
+.a-network blockquote {
+  font-size: clamp(26px, 3.1vw, 46px);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+.a-network figcaption {
+  margin-top: 28px;
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.a-network figcaption span {
+  margin-inline: 5px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- Supported systems ---------- */
+.a-directory {
+  padding: clamp(24px, 3vw, 40px);
+}
+.a-directory-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-w);
+}
+.a-directory-head span {
+  font-size: 20px;
+  letter-spacing: -0.015em;
+  color: #fff;
+}
+.a-directory-head b {
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+.a-directory ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 20px;
+}
+.a-directory li {
+  padding: 6px 12px;
+  border: 1px solid var(--line-w);
+  border-radius: 6px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.9);
+  background: var(--night-2);
+}
+
+/* ---------- Headline figures ---------- */
+.a-scale h2 {
+  margin-bottom: clamp(32px, 4.4vw, 56px);
+}
+.a-scale > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 0;
+}
+.a-scale article {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 24px;
+  border-left: 1px solid var(--sand-2);
+}
+.a-scale b {
+  font-size: clamp(34px, 4.4vw, 62px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.a-scale p {
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--body);
+}
+
+/* ---------- Two more customers ---------- */
+.a-voices .a-copy {
+  margin-bottom: clamp(32px, 4.4vw, 56px);
+}
+.a-voices-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gut);
+}
+.a-voices-grid figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: clamp(24px, 3vw, 40px);
+  background: var(--sand);
+  border-radius: var(--r);
+}
+.a-voices-grid blockquote {
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.a-voices-grid figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--body);
+}
+.a-voices-grid figcaption b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ---------- Who works the audit (sand band) ---------- */
+.a-own > h2 {
+  margin-bottom: clamp(32px, 4.4vw, 56px);
+}
+.a-own > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gut);
+}
+.a-own article {
+  padding: clamp(24px, 3vw, 40px);
+  background: #fff;
+  border: 1px solid var(--sand-2);
+  border-radius: var(--r);
+}
+.a-own h3 {
+  margin: 18px 0 10px;
+}
+.a-own article p {
+  max-width: 45ch;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* ---------- Pricing ---------- */
+.a-planwall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gut);
+}
+.a-planwall article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(22px, 2.6vw, 36px);
+  background: var(--sand);
+  border-radius: var(--r);
+}
+.a-planwall .a-plan--night {
+  background: var(--night);
+}
+.a-planwall .a-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 22px 0 14px;
+}
+.a-price b {
+  font-size: clamp(44px, 4.4vw, 64px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.a-price span {
+  font: var(--a-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--body);
+}
+.a-planwall article > p:not(.a-price) {
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.a-planwall ul {
+  width: 100%;
+  margin: 22px 0 26px;
+}
+.a-planwall li {
+  border-color: var(--sand-3);
+  font-size: 14.5px;
+}
+.a-planwall .btn {
+  width: 100%;
+  margin-top: auto;
+}
+.a-plan--night .a-price b,
+.a-plan--night li {
+  color: #fff;
+}
+.a-plan--night .a-price span {
+  color: rgba(255, 255, 255, 0.5);
+}
+.a-plan--night li {
+  border-color: var(--line-w);
+}
+.a-plan--night li::before {
+  background: var(--blue-soft);
+}
+
+/* ---------- Questions ---------- */
+.a-faq {
+  align-items: start;
+}
+.a-faq-items details {
+  border-top: 1px solid var(--sand-2);
+}
+.a-faq-items details:last-child {
+  border-bottom: 1px solid var(--sand-2);
+}
+.a-faq-items summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  font-size: clamp(17px, 1.5vw, 21px);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.a-faq-items p {
+  padding: 0 40px 22px 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* ---------- Closing box ---------- */
+.a-close {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--a-gap);
+  margin-bottom: calc(var(--space) * 1.4);
+}
+.a-close .h2 {
+  margin: 0 0 4px;
+}
+.a-close .go__cta {
+  margin-top: 30px;
+}
+.a-close > figure {
+  color: #fff;
+}
+.a-close .astra-scene {
+  overflow: visible;
+  transform: scale(1.7);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+  .a-format-list,
+  .a-storegrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .a-planwall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .a-source-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .a-source-grid .a-source-result {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+}
+@media (max-width: 900px) {
+  .a-split,
+  .a-network,
+  .a-close {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .a-network figure {
+    padding: 28px 0 0;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  .a-network-label h2 {
+    margin-bottom: 0;
+  }
+  .a-twelve {
+    display: none;
+  }
+  /* The vault's figure follows its copy once the two stack. */
+  .a-vault .a-copy {
+    grid-row: 1;
+  }
+  .a-close > figure {
+    max-width: 520px;
+  }
+}
+@media (max-width: 760px) {
+  .a-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .a-voices-grid,
+  .a-own > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .a-scale > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .a-searchbar {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 14px;
+  }
+  .a-search-field {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .a-searchbar output {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .a-table {
+    min-width: 420px;
+  }
+  .a-table th,
+  .a-table td {
+    padding: 12px 10px;
+    white-space: nowrap;
+  }
+  .a-machine {
+    height: clamp(240px, 62vw, 380px);
+  }
+  .a-machine .astra-scene {
+    transform: scale(1.05);
+  }
+}
+@media (max-width: 520px) {
+  .a-copy > p {
+    font-size: 17px;
+  }
+  .a-format-list,
+  .a-storegrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .a-source-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .a-source-grid > div {
+    min-height: 0;
+  }
+  .a-math-fields {
+    gap: 6px;
+  }
+  .a-math-fields label {
+    font-size: 12.5px;
+  }
+  .a-math-fields input {
+    padding: 11px 8px;
+  }
+  .a-budget-calc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .a-stubs {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+  .a-binding {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+  .a-period-lines > div {
+    grid-template-columns: 92px auto 1fr auto;
+    gap: 6px;
+  }
+  .a-exchange > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .a-machine-top,
+  .a-machine figcaption {
+    left: 14px;
+    right: 14px;
+  }
+  .a-machine figcaption {
+    font-size: 9.5px;
+  }
+}

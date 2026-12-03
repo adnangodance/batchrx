@@ -1,0 +1,1443 @@
+---
+/**
+ * BatchRx — Version 10 - 3 Agy.
+ * The seamless 20-section landing page of Version 6 - 3 Agy, rebuilt in the Version 10
+ * design language (src/v10/kit.css + src/v10/v10-3-agy.css: floating dark nav over a black
+ * rounded hero with the particle field, warm paper, boxed mono tags, two-tone headings,
+ * blue actions, black cards for product UI and sand cards for explanation). The isometric
+ * SVG scenes are still drawn at compile time, recoloured for dark surfaces.
+ *
+ * The page flows without numbered divider banners. A floating "Section guide" trigger
+ * opens an optional slide-over drawer with version comparisons, section explanations,
+ * overlap notes, and an interactive 8–10 section picker.
+ */
+import '../v10/kit.css';
+import '../v10/v10-3-agy.css';
+import Nav10 from '../v10/Nav10.astro';
+import Foot10 from '../v10/Foot10.astro';
+import HeroField from '../v10/HeroField.astro';
+import { site, plans, stats, payers, pmsSystems, wholesalers, testimonials } from '../site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://adnangodance.github.io');
+const THIS = 'Version 10 - 3 Agy';
+const HOME = `${base}/version-10-3-agy`;
+
+const ARROW = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5"/></svg>';
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const TICK = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 6.4 2.6 2.5L10 3.4"/></svg>';
+
+/* ---------- Compile-time Isometric Geometry (recoloured for the dark Version 10 surfaces) ---------- */
+const C = 0.866;
+const iso = (U: number) => {
+  const P = (x: number, y: number, z = 0) => [+((x - y) * C * U).toFixed(1), +((x + y) * 0.5 * U - z * U).toFixed(1)];
+  const poly = (pts: number[][]) => pts.map((p) => p.join(',')).join(' ');
+  const tile = (x: number, y: number, w: number, d: number, g = 0.05) =>
+    poly([P(x + g, y + g), P(x + w - g, y + g), P(x + w - g, y + d - g), P(x + g, y + d - g)]);
+  const box = (x0: number, y0: number, x1: number, y1: number, h: number) => ({
+    top: poly([P(x0, y0, h), P(x1, y0, h), P(x1, y1, h), P(x0, y1, h)]),
+    left: poly([P(x0, y1, h), P(x1, y1, h), P(x1, y1), P(x0, y1)]),
+    right: poly([P(x1, y1, h), P(x1, y0, h), P(x1, y0), P(x1, y1)]),
+    mTop: `matrix(${C} .5 ${-C} .5 ${P(x0, y0, h)})`,
+    mLeft: `matrix(${C} .5 0 1 ${P(x0, y1, h)})`,
+    mRight: `matrix(${C} -.5 0 1 ${P(x1, y1, h)})`,
+    w: (x1 - x0) * U,
+    d: (y1 - y0) * U,
+    hh: h * U,
+    depth: x1 + y1,
+  });
+  return { P, tile, box };
+};
+const rnd = (a: number, b: number) => {
+  const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+/* Hero scene */
+const H = iso(46);
+const heroTiles: { pts: string; fill: string }[] = [];
+for (let j = -18; j <= 32; j++) {
+  for (let i = -20 + (((j % 2) + 2) % 2); i <= 34; i += 2) {
+    const [cx, cy] = H.P(i + 1, j + 0.5);
+    if (cx < -820 || cx > 820 || cy < -120 || cy > 580) continue;
+    const r = rnd(i, j);
+    const fill =
+      r < 0.46 ? '#131416' : r < 0.66 ? '#17181a' : r < 0.81 ? '#1d1f22' : r < 0.91 ? '#26282c'
+      : r < 0.95 ? '#1b2a66' : r < 0.98 ? '#34363b' : '#1f5bff';
+    heroTiles.push({ pts: H.tile(i, j, 2, 1), fill });
+  }
+}
+const hbA = H.box(5, 3, 9, 6, 2.2);
+const hbB = H.box(9, -3, 12, -1, 1.3);
+const hbC = H.box(3, 8, 5, 11, 3);
+const heroBars = [28, 40, 34, 52, 46, 64, 58, 78];
+
+/* Platform 5-block isometric stage */
+const S = iso(46);
+const groundTiles: { pts: string; fill: string }[] = [];
+for (let j = -24; j <= 36; j += 4) {
+  for (let i = -24; i <= 40; i += 4) {
+    const [cx, cy] = S.P(i + 2, j + 2);
+    if (cx < -900 || cx > 900 || cy < -160 || cy > 720) continue;
+    groundTiles.push({ pts: S.tile(i, j, 4, 4, 0.03), fill: (i + j) % 8 === 0 ? '#17181a' : '#121315' });
+  }
+}
+const platform = [
+  {
+    key: 'inventory',
+    name: 'Inventory report',
+    tag: 'INV',
+    body: 'Purchased versus billed for every NDC, across every wholesaler you buy from.',
+    rows: [['Primary + secondary wholesalers', 'Matched'], ['Shortages by NDC', 'Monthly'], ['Pack-size mismatches', 'Flagged']],
+    box: [3, 4, 7, 8, 3.5],
+  },
+  {
+    key: 'pbm',
+    name: 'PBM report',
+    tag: 'PBM',
+    body: 'Shortage exposure by payer, so you know where a recoupment would land before a letter does.',
+    rows: [['Exposure by payer', 'Ranked'], ['Every PBM and plan', 'Covered'], ['Dollar impact', 'Estimated']],
+    box: [8, -3, 12, 1, 3.5],
+  },
+  {
+    key: 'bin',
+    name: 'Billed & BIN search',
+    tag: 'BIN',
+    body: 'Find any claim in seconds by drug, date, payer or BIN — the lookup every audit starts with.',
+    rows: [['Search by BIN or NDC', 'Instant'], ['Claim history', 'Complete'], ['Export for auditors', 'Included']],
+    box: [-3, 6, 1, 10, 3],
+  },
+  {
+    key: 'aberrant',
+    name: 'Aberrant claims',
+    tag: 'ABR',
+    body: 'Early refills, quantity spikes and outliers flagged before an auditor finds them.',
+    rows: [['Early refills', 'Flagged'], ['Quantity spikes', 'Flagged'], ['Controlled substances', 'Balanced']],
+    box: [10, 5, 14, 9, 3],
+  },
+  {
+    key: 'vault',
+    name: 'Document vault',
+    tag: 'DOC',
+    body: 'Invoices and signatures stored audit-ready, so a response packet is assembled, not hunted for.',
+    rows: [['Wholesaler invoices', 'Stored'], ['Signature logs', 'Stored'], ['Audit packets', 'Ready']],
+    box: [1, 12, 5, 16, 2.5],
+  },
+].map((p, n) => {
+  const [x0, y0, x1, y1, h] = p.box;
+  const b = S.box(x0, y0, x1, y1, h);
+  const cols = 4;
+  const rowsN = Math.max(2, Math.floor((b.hh - 14) / 40));
+  const pad = 9;
+  const sz = (b.w - pad * (cols + 1)) / cols;
+  const win = [];
+  for (let r = 0; r < rowsN; r++)
+    for (let c = 0; c < cols; c++)
+      win.push({ x: +(pad + c * (sz + pad)).toFixed(1), y: +(pad + r * (sz + pad)).toFixed(1), dark: rnd(c + n * 7, r + 3) < 0.3 });
+  return { ...p, b, win, sz: +sz.toFixed(1) };
+});
+const platformDraw = [...platform].sort((a, b) => a.b.depth - b.b.depth);
+
+/* Closing rising slabs */
+const D = iso(30);
+const slabs = Array.from({ length: 15 }, (_, k) => {
+  const x0 = k * 1.25 - 9;
+  const y0 = -k * 1.25 + 9;
+  const late = k > 8;
+  return {
+    b: D.box(x0, y0, x0 + 0.42, y0 + 2.6, 0.7 + k * 0.26),
+    top: late ? '#7f9bff' : '#34363b',
+    left: late ? '#1f5bff' : '#1d1f22',
+    right: late ? '#0f45dc' : '#26282c',
+  };
+});
+
+/* ---------- Version family explanation (lives inside optional slide-over drawer) ---------- */
+const versionMap = [
+  {
+    name: 'Version 10',
+    href: `${base}/version-10`,
+    tag: 'Original',
+    desc: 'The baseline: black hero with the particle field, report cards, pinned audit-ready panel, blue customer band, pricing.',
+  },
+  {
+    name: 'Version 10 - 1',
+    href: `${base}/version-10-1`,
+    tag: '20 sections · Inline notes',
+    desc: '20 sections separated by visible review banners above each panel.',
+  },
+  {
+    name: 'Version 10 - 2 Codex',
+    href: `${base}/version-10-2`,
+    tag: '20 sections · Codex cut',
+    desc: 'Alternative 20-section catalog with inline review notes and ordering variations.',
+  },
+  {
+    name: 'Version 10 - 3 Agy',
+    href: `${base}/version-10-3-agy`,
+    tag: 'Active · Pure landing page',
+    desc: 'Reads like a real, uninterrupted landing page; section guide & 8–10 picker stay tucked in this drawer.',
+  },
+];
+
+/* ---------- 20 Sections Metadata (by natural section name, no numbered dividers on page) ---------- */
+const guide = [
+  {
+    id: 'hero',
+    name: 'Hero',
+    role: 'Core',
+    pick: true,
+    does: 'Headline value proposition, primary CTAs, isometric pharmacy audit scene, and eight PBM payer tiles.',
+    keep: 'Always keep — anchors the page.',
+  },
+  {
+    id: 'track-record',
+    name: 'Track record',
+    role: 'Proof',
+    pick: true,
+    does: 'Four headline metrics ($50M+ saved, 13,500+ audits, 400+ pharmacies, 50 states) in a clean ruled strip.',
+    keep: 'Keep near top for instant credibility, or drop for an 8-section cut.',
+  },
+  {
+    id: 'systems',
+    name: 'Systems & wholesalers',
+    role: 'Trust',
+    pick: true,
+    does: 'Tile wall of supported PMS platforms (PrimeRx, Pioneer, Datascan, etc.) and wholesalers.',
+    keep: 'Keep if compatibility is question #1. Overlaps with Security & coverage.',
+  },
+  {
+    id: 'statement',
+    name: 'Editorial statement',
+    role: 'Brand',
+    pick: false,
+    does: 'Large scroll-lit paragraph stating the BatchRx promise.',
+    keep: 'Optional brand pause; easy cut when trimming to 8–10 functional sections.',
+  },
+  {
+    id: 'why-audits-hurt',
+    name: 'Why audits hurt',
+    role: 'Problem',
+    pick: false,
+    does: 'Three cards naming the core clawback causes: the deadline letter, the NDC gap, and scattered records.',
+    keep: 'Useful for cold traffic; overlaps with Exposure calculator and Before & after.',
+  },
+  {
+    id: 'calculator',
+    name: 'Exposure calculator',
+    role: 'Conversion',
+    pick: false,
+    does: 'Interactive estimator calculating annual audit exposure and prep hours vs. $350/month.',
+    keep: 'High-engagement alternative to Why audits hurt — great for a lean 8-section cut.',
+  },
+  {
+    id: 'how-it-works',
+    name: 'How it works',
+    role: 'Product',
+    pick: true,
+    does: 'Three clean stages from connecting exports to reconciling NDCs and defending with a specialist.',
+    keep: 'Keep — clearest 10-second explanation of the product.',
+  },
+  {
+    id: 'platform',
+    name: 'Platform reports',
+    role: 'Product',
+    pick: true,
+    does: 'Signature Version 10 isometric stage with five clickable report tabs.',
+    keep: 'Keep for the signature Version 10 visual. Overlaps with Live workbench.',
+  },
+  {
+    id: 'workbench',
+    name: 'Live workbench',
+    role: 'Product',
+    pick: false,
+    does: 'Interactive NDC search, Shortages Only filter, and PBM exposure bar toggle.',
+    keep: 'Keep when buyers want to inspect real sample output. Can pair with or replace Platform reports.',
+  },
+  {
+    id: 'audits',
+    name: 'Audit types covered',
+    role: 'Trust',
+    pick: true,
+    does: 'Four cards covering Desktop, OnSite, CMS, and Investigative audits.',
+    keep: 'Keep — pharmacists immediately scan for the exact audit on their letter.',
+  },
+  {
+    id: 'timeline',
+    name: 'Response timeline',
+    role: 'Process',
+    pick: false,
+    does: 'Five horizontal milestones from the day a PBM letter lands to final submission.',
+    keep: 'Optional reassurance; overlaps with How it works and Dedicated specialist.',
+  },
+  {
+    id: 'specialist',
+    name: 'Dedicated specialist',
+    role: 'Differentiator',
+    pick: true,
+    does: 'Highlights one-on-one specialist defense alongside an active Audit Response Packet checklist.',
+    keep: 'Keep — BatchRx’s clearest differentiator from software-only tools.',
+  },
+  {
+    id: 'comparison',
+    name: 'Before & after',
+    role: 'Conversion',
+    pick: false,
+    does: 'Two-column comparison contrasting manual audit prep against running on BatchRx.',
+    keep: 'Optional fast-skim closer; overlaps with Why audits hurt.',
+  },
+  {
+    id: 'outcomes',
+    name: 'Outcomes & stories',
+    role: 'Proof',
+    pick: true,
+    does: 'Sticky four-tab switcher pairing each outcome with a verified pharmacy story.',
+    keep: 'Keep for compact storytelling + quotes. If kept, cut Customer voices.',
+  },
+  {
+    id: 'customers',
+    name: 'Customer voices',
+    role: 'Proof',
+    pick: false,
+    does: 'All four pharmacy owner quotes visible side by side at once.',
+    keep: 'Keep only if you drop Outcomes & stories — both use the same four quotes.',
+  },
+  {
+    id: 'multi-store',
+    name: 'Multi-store view',
+    role: 'Scale',
+    pick: false,
+    does: 'Multi-location dashboard sheet paired with David’s 12-pharmacy quote.',
+    keep: 'Keep if multi-location owners are a priority segment.',
+  },
+  {
+    id: 'security',
+    name: 'Security & coverage',
+    role: 'Trust',
+    pick: false,
+    does: 'HIPAA & zero-cloud Desktop App cards plus full named 50-state payer, PMS, and wholesaler lists.',
+    keep: 'Keep for privacy-first buyers & SEO; overlaps with Systems & wholesalers.',
+  },
+  {
+    id: 'pricing',
+    name: 'Pricing',
+    role: 'Conversion',
+    pick: true,
+    does: 'Three transparent monthly plans ($250 Platform, $350 Specialist, $450 Zero-Cloud Desktop App).',
+    keep: 'Keep — pre-qualifies leads and highlights the zero-cloud option.',
+  },
+  {
+    id: 'faq',
+    name: 'FAQ',
+    role: 'Conversion',
+    pick: false,
+    does: 'Eight common pre-demo questions in an expandable accordion.',
+    keep: 'Easy add for a 10-section page; easy cut for an 8-section build.',
+  },
+  {
+    id: 'start',
+    name: 'Get started CTA',
+    role: 'Core',
+    pick: true,
+    does: 'Closing call-to-action beside rising isometric slabs.',
+    keep: 'Always keep — cleanly closes the page.',
+  },
+];
+
+const presets = {
+  rec10: { label: 'Recommended 10', ids: ['hero', 'track-record', 'systems', 'how-it-works', 'platform', 'audits', 'specialist', 'outcomes', 'pricing', 'start'] },
+  tight8: { label: 'Tight 8', ids: ['hero', 'calculator', 'how-it-works', 'platform', 'audits', 'specialist', 'pricing', 'start'] },
+  owner10: { label: 'Owner & Multi-Store 10', ids: ['hero', 'track-record', 'how-it-works', 'workbench', 'audits', 'specialist', 'customers', 'multi-store', 'pricing', 'start'] },
+  all20: { label: 'All 20', ids: guide.map((g) => g.id) },
+};
+
+const fmt = (s: (typeof stats)[number]) =>
+  `${'prefix' in s ? (s.prefix ?? '') : ''}${s.value.toLocaleString('en-US')}${s.suffix ?? ''}`;
+
+/* ---------- Natural Landing-Page Content ---------- */
+const reports = platform.slice(0, 4).map((p) => [p.name, p.body]);
+const audits = [
+  ['Desktop', 'Desktop audits', 'Complete invoice and signature packets assembled and submitted before the PBM deadline.'],
+  ['OnSite', 'OnSite audits', 'Records organized, counts checked, and staff prepped before the auditor walks through the door.'],
+  ['Medicare', 'CMS audits', 'Medicare Part B and Part D reviews worked requirement by requirement with specialist oversight.'],
+  ['Complex', 'Investigative audits', 'Focused, one-on-one defense when network standing and high-dollar claims are on the line.'],
+];
+
+const makeTiles = (list: string[][], sky: number[] = [], lime: number[] = []) =>
+  list.map(([kind, name], i) => ({
+    kind,
+    name,
+    tone: sky.includes(i) ? 'tile--sky' : lime.includes(i) ? 'tile--lime' : '',
+  }));
+
+const heroPayerTiles = makeTiles(payers.slice(0, 8).map((n) => ['PBM', n]), [2], [5]);
+const systemTiles = makeTiles(
+  [...pmsSystems.map((n) => ['PMS', n]), ...wholesalers.slice(0, 12).map((n) => ['WHS', n])],
+  [3, 10],
+  [14],
+);
+
+const statement =
+  'Stay ahead of every PBM with records that hold up: invoices you can produce, claims you can explain, and shortages you find first. Built for independent and multi-store pharmacies, with audit specialists who work as an extension of your team.';
+
+const problems = [
+  ['Audit notice', 'The tight deadline', 'A PBM requests months of invoices and signature logs on a short clock while your pharmacy still has patients waiting at the counter.'],
+  ['Inventory gap', 'The undocumented NDC', 'Any billed unit your wholesaler invoices cannot support becomes a shortage—and a shortage becomes a direct recoupment.'],
+  ['Scattered records', 'The paperwork scramble', 'Primary invoices live in one portal, secondary invoices in another, and signature logs sit in binders until an auditor asks for all of them.'],
+];
+
+const howSteps = [
+  ['Connect', 'Bring in your exports', 'Sync purchases from every primary and secondary wholesaler alongside billed claims from your pharmacy management system.'],
+  ['Reconcile', 'Catch every NDC gap early', 'BatchRx compares purchased units against billed claims by drug and payer, flagging shortages and aberrant fills automatically.'],
+  ['Defend', 'Answer with a specialist', 'Your records stay organized all year, and a dedicated specialist builds and reviews your response whenever a letter arrives.'],
+];
+
+const workbenchRows = [
+  { drug: 'Apixaban 5 mg', ndc: '00003-0894-21', payer: 'CVS Caremark', bought: 540, billed: 600 },
+  { drug: 'Lisinopril 10 mg', ndc: '00071-0155-23', payer: 'Express Scripts', bought: 120, billed: 150 },
+  { drug: 'Omeprazole 20 mg', ndc: '00093-5264-56', payer: 'OptumRx', bought: 90, billed: 110 },
+  { drug: 'Atorvastatin 20 mg', ndc: '00093-0150-01', payer: 'Prime Therapeutics', bought: 240, billed: 240 },
+  { drug: 'Metformin ER 500 mg', ndc: '68382-0028-01', payer: 'MedImpact', bought: 500, billed: 500 },
+  { drug: 'Amlodipine 5 mg', ndc: '00069-1530-68', payer: 'CVS Caremark', bought: 300, billed: 300 },
+];
+
+const pbmExposure = [
+  [payers[0], '$4,180', 100, true],
+  [payers[1], '$2,960', 71, false],
+  [payers[2], '$1,640', 39, false],
+  [payers[3], '$410', 10, false],
+  [payers[4], '$0', 2, false],
+] as const;
+
+const timeline = [
+  ['Intake', 'Letter arrives', 'Send the PBM notice to your dedicated specialist the day it lands.'],
+  ['Scope', 'Claims mapped', 'Confirm every Rx number, date window, BIN, and required attachment.'],
+  ['Evidence', 'Proof pulled', 'Pull matched wholesaler invoices and signature logs straight from your vault.'],
+  ['Review', 'Specialist QA', 'Line-by-line review against PBM requirements before anything leaves the store.'],
+  ['Submission', 'Filed on time', 'Complete packet submitted ahead of deadline, with follow-ups handled together.'],
+];
+
+const packet = [
+  ['Audit type', 'Desktop Audit'],
+  ['Payer', 'Express Scripts'],
+  ['Claims in scope', '26 prescriptions'],
+  ['Invoices matched', '26 / 26 NDCs'],
+  ['Signature logs', '26 / 26 attached'],
+  ['Status', 'Ready to send'],
+];
+
+const versus = [
+  ['Chase missing invoices from multiple wholesalers after the letter arrives', 'Wholesaler invoices already matched to billed claims every month'],
+  ['Discover inventory shortages for the first time on the recoupment notice', 'Spot NDC shortages and aberrant claims months before an auditor does'],
+  ['Look up audited claims one by one across disconnected exports', 'Search any claim by drug, date, payer, or BIN in seconds'],
+  ['Write the audit response alone between filling prescriptions', 'Work one-on-one with a dedicated pharmacy audit specialist'],
+  ['Track each pharmacy store in separate spreadsheets', 'Monitor every location, shortage, and deadline from one screen'],
+];
+
+const outcomes = [
+  {
+    key: 'Shortages',
+    head: ['Find the shortage', 'before a PBM does.'],
+    body: 'Match purchased units from every primary and secondary wholesaler against billed claims each month, so gaps surface before a recoupment letter does.',
+    t: testimonials[1],
+    about: 'An independent pharmacy that reconciles wholesaler invoices against billed claims every month.',
+    stats: [['Monthly', 'Reconciliation'], ['4', 'Core reports']],
+  },
+  {
+    key: 'Recoupments',
+    head: ['Keep the claims', 'you’ve already earned.'],
+    body: 'Fast BIN searches, aberrant-claim reviews and one-on-one support keep avoidable recoupments off the books.',
+    t: testimonials[2],
+    about: 'An independent pharmacy using BatchRx reports and specialists to prevent recoupments.',
+    stats: [['4', 'Audit types covered'], ['1:1', 'Specialist support']],
+  },
+  {
+    key: 'Compliance',
+    head: ['Be audit-ready', 'on an ordinary day.'],
+    body: 'Invoices, signatures and controlled-substance counts stay organised all year, with HIPAA-compliant handling of patient information.',
+    t: testimonials[3],
+    about: 'An independent pharmacy that keeps records audit-ready with straightforward tools.',
+    stats: [['50', 'States served'], ['HIPAA', 'Compliant']],
+  },
+  {
+    key: 'Multi-store',
+    head: ['See every location', 'from one screen.'],
+    body: 'Owners oversee reconciliation rates, shortages and active audit deadlines across every store, without chasing a single spreadsheet.',
+    t: testimonials[0],
+    about: 'A twelve-pharmacy network overseeing every location from a single BatchRx view.',
+    stats: [['12', 'Locations, one screen'], [`$${site.price}`, 'Per pharmacy / month']],
+  },
+];
+
+const stores = [
+  ['Brooklyn Main', 'Reconciled', '0', 'None'],
+  ['Queens Blvd', 'Reconciled', '2', 'Desktop'],
+  ['Midtown East', 'In progress', '1', 'None'],
+  ['Astoria Care', 'Reconciled', '0', 'OnSite'],
+  ['Staten Island', 'Reconciled', '0', 'None'],
+];
+
+const safe = [
+  ['Compliance', 'HIPAA compliant', 'Patient health information handled to strict pharmacy compliance standards end to end.'],
+  ['Cloud', 'Encrypted workspace', 'On Platform plans ($250 / $350), reports and audit documents stay securely accessible anywhere.'],
+  ['Local', 'Zero-cloud Desktop App', 'Prefer zero data off-site? Our $450/mo Desktop App installs directly on your pharmacy computer.'],
+  ['Records', 'Audit-ready vault', 'Every wholesaler invoice and signature log stays indexed by NDC and BIN for instant retrieval.'],
+];
+
+const faqs = [
+  ['What does BatchRx actually do?', 'BatchRx reconciles the medication you purchase from wholesalers against the claims you bill to each PBM, flags discrepancies like shortages and aberrant claims, and organises the documents auditors request.'],
+  ['Which pharmacy management systems do you support?', `All major systems, including ${pmsSystems.slice(0, -1).join(', ')} and ${pmsSystems.at(-1)}.`],
+  ['Which wholesalers do you work with?', `All primary and secondary wholesalers, including ${wholesalers.slice(0, -1).join(', ')} and ${wholesalers.at(-1)}.`],
+  ['What types of audits do you help with?', 'Desktop, OnSite, CMS and investigative audits, plus the inventory reconciliation PBMs use to find shortages.'],
+  ['How much does it cost?', `${plans.map((p) => `${p.name} is $${p.price} a month`).join(', ')}. Billed monthly per pharmacy, no setup fees, cancel anytime.`],
+  ['Is my pharmacy’s data secure?', 'Yes. BatchRx is HIPAA compliant, and the Desktop App keeps zero data on the cloud if you would rather have nothing off-site.'],
+  ['I own several pharmacies. Can I manage them together?', 'Yes. Multi-store owners can oversee every location’s reports and audits from one screen.'],
+  ['Where do you operate?', 'BatchRx serves independent and multi-store pharmacies in all 50 states.'],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx — Audit-ready pharmacies are built on BatchRx</title>
+    <meta
+      name="description"
+      content={`Wholesaler-to-PBM reconciliation, audit reports and one-on-one audit specialists for independent and multi-store pharmacies. From $${plans[0].price}/month, HIPAA compliant, all 50 states.`}
+    />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#0c0c0d" />
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+
+    <!-- ================= NAV ================= -->
+    <Nav10
+      current={THIS}
+      home={HOME}
+      links={[
+        ['Platform', '#platform'],
+        ['How it works', '#how-it-works'],
+        ['Audits', '#audits'],
+        ['Outcomes', '#outcomes'],
+        ['Pricing', '#pricing'],
+        ['FAQ', '#faq'],
+      ]}
+    />
+
+    <main id="main">
+      <!-- ================= HERO ================= -->
+      <section class="panel hero sblock" id="hero" data-sec="hero" data-kept="true" aria-label="Hero">
+        <HeroField at={0.58} />
+        <a class="hero__news" href="#security">
+          <b>NEW</b><span>Zero-cloud Desktop App</span>
+          <Fragment set:html={ARROW} />
+        </a>
+        <div class="hero__head">
+          <h1>
+            <span class="up"><span>Audit-ready pharmacies</span></span>
+            <span class="up dim"><span>are built on BatchRx</span></span>
+          </h1>
+          <div class="hero__side">
+            <p>
+              BatchRx brings invoice reconciliation, audit reports and one-on-one specialists together on one
+              platform, so the claims you bill stay paid.
+            </p>
+            <div class="hero__cta">
+              <a href={site.registerUrl} class="btn">Start now</a>
+              <a href="#start" class="btn btn--ghost">Talk to a specialist</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__grid">
+          <div class="hero__art">
+            <svg viewBox="-700 -60 1400 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              {heroTiles.map((t) => <polygon points={t.pts} fill={t.fill} />)}
+              <polygon points={hbB.top} fill="#34363b" />
+              <polygon points={hbB.left} fill="#1d1f22" />
+              <polygon points={hbB.right} fill="#26282c" />
+              <g transform={hbB.mLeft} font-family="Geist Mono, monospace" fill="rgba(255,255,255,.6)">
+                <text x="10" y="20" font-size="10" letter-spacing="1.2">DESKTOP AUDIT</text>
+                <text x="10" y="46" font-size="22" fill="#3ddc97">26/26</text>
+              </g>
+              <g transform={hbB.mRight} font-family="Geist Mono, monospace" fill="rgba(255,255,255,.6)">
+                <text x="8" y="20" font-size="9" letter-spacing="1">DOCS SENT</text>
+                <text x="8" y="42" font-size="16" fill="#3ddc97">ON TIME</text>
+              </g>
+              <polygon points={hbA.top} fill="#7f9bff" />
+              <polygon points={hbA.left} fill="#1f5bff" />
+              <polygon points={hbA.right} fill="#0f45dc" />
+              <g transform={hbA.mTop}>
+                <rect x="8" y="8" width={hbA.w - 16} height={hbA.d - 16} rx="6" fill="#0c0c0d" />
+                <text x="18" y="26" font-family="Geist Mono, monospace" font-size="9" fill="rgba(255,255,255,.6)" letter-spacing="1">RECONCILIATION · NDC MATCH</text>
+                {heroBars.map((bh, i) => (
+                  <rect x={18 + i * 19} y={hbA.d - 22 - bh} width="12" height={bh} rx="2" fill={i === 7 ? '#3ddc97' : '#7f9bff'} />
+                ))}
+              </g>
+              <g transform={hbA.mLeft} font-family="Geist Mono, monospace" fill="rgba(255,255,255,.8)">
+                <text x="12" y="22" font-size="10" letter-spacing="1.2">SAVED FOR PHARMACIES</text>
+                <text x="12" y="64" font-size="38" fill="#ffffff">$50M+</text>
+                <text x="12" y="86" font-size="9" letter-spacing="1">13,500+ AUDITS GENERATED</text>
+              </g>
+              <g transform={hbA.mRight} font-family="Geist Mono, monospace" fill="rgba(255,255,255,.8)">
+                <text x="12" y="24" font-size="10" letter-spacing="1.2">ACTIVE</text>
+                <text x="12" y="56" font-size="26" fill="#ffffff">400+</text>
+                <text x="12" y="76" font-size="9" letter-spacing="1">50 STATES</text>
+              </g>
+              <polygon points={hbC.top} fill="#34363b" />
+              <polygon points={hbC.left} fill="#1d1f22" />
+              <polygon points={hbC.right} fill="#26282c" />
+              <g transform={hbC.mLeft} font-family="Geist Mono, monospace" fill="rgba(255,255,255,.6)">
+                <text x="10" y="24" font-size="9" letter-spacing="1">VAULT</text>
+                <rect x="10" y="38" width="58" height="4" rx="2" fill="#3ddc97" />
+                <rect x="10" y="50" width="46" height="4" rx="2" fill="rgba(255,255,255,.3)" />
+                <rect x="10" y="62" width="52" height="4" rx="2" fill="rgba(255,255,255,.3)" />
+                <rect x="10" y="74" width="38" height="4" rx="2" fill="rgba(255,255,255,.3)" />
+              </g>
+            </svg>
+
+            <div class="hero__card" data-rotator data-items={JSON.stringify(reports)}>
+              <div class="hero__card-top">
+                <i class="sq" aria-hidden="true"></i>
+                <strong data-rot-title>{reports[0][0]}</strong>
+                <span class="mono">BatchRx</span>
+              </div>
+              <p data-rot-body>{reports[0][1]}</p>
+              <div class="hero__bar" aria-hidden="true"><i data-rot-bar></i></div>
+            </div>
+          </div>
+
+          {heroPayerTiles.map((t) => (
+            <div class:list={['tile', t.tone]}>
+              <small>{t.kind}</small>
+              <span>{t.name}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ================= TRACK RECORD ================= -->
+      <section class="panel sblock" id="track-record" data-sec="track-record" data-kept="true" aria-labelledby="tr-h">
+        <div class="intro" data-rv>
+          <span class="chip">Track record</span>
+          <h2 class="h2" id="tr-h">Built on <span class="dim">real pharmacy audits</span></h2>
+        </div>
+        <div class="stats" data-rv-group>
+          {stats.map((s) => (
+            <div>
+              <b>{fmt(s)}</b>
+              <span class="mono">{s.label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ================= SYSTEMS & WHOLESALERS ================= -->
+      <section class="panel panel--dark sblock" id="systems" data-sec="systems" data-kept="true" aria-labelledby="sys-h">
+        <div class="intro" data-rv>
+          <span class="chip">Works with your stack</span>
+          <h2 class="h2" id="sys-h">Every major pharmacy system <span class="dim">and wholesaler</span></h2>
+        </div>
+        <div class="wall" data-rv>
+          {systemTiles.map((t) => (
+            <div class:list={['tile', t.tone]}>
+              <small>{t.kind}</small>
+              <span>{t.name}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ================= EDITORIAL STATEMENT ================= -->
+      <section class="panel say sblock" id="statement" data-sec="statement" data-kept="false" aria-label="What BatchRx does">
+        <p data-lit>{statement}</p>
+      </section>
+
+      <!-- ================= WHY AUDITS HURT ================= -->
+      <section class="panel panel--sand sblock" id="why-audits-hurt" data-sec="why-audits-hurt" data-kept="false" aria-labelledby="prob-h">
+        <div class="intro" data-rv>
+          <span class="chip">Why audits hurt</span>
+          <h2 class="h2" id="prob-h">Recoupments start <span class="dim">long before the letter arrives</span></h2>
+          <p>Most pharmacies don’t lose audits because they dispensed wrong—they lose because missing invoices and tight deadlines leave billed claims undocumented.</p>
+        </div>
+        <div class="cards cards--3" data-rv-group>
+          {problems.map(([kicker, t, d], i) => (
+            <article class="card">
+              <div class="card__top"><i class="num" aria-hidden="true">{pad2(i + 1)}</i><span class="mono">{kicker}</span></div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <!-- ================= EXPOSURE CALCULATOR ================= -->
+      <section class="panel sblock" id="calculator" data-sec="calculator" data-kept="false" aria-labelledby="calc-h">
+        <div class="intro" data-rv>
+          <span class="chip">Exposure estimator</span>
+          <h2 class="h2" id="calc-h">See what an <span class="dim">undocumented shortage costs</span></h2>
+          <p>Adjust monthly prescriptions and wholesaler complexity to estimate annual audit exposure versus flat monthly protection.</p>
+        </div>
+        <div class="calc" data-calc data-rv>
+          <div class="calc__ctrl">
+            <div class="calc__field">
+              <label for="rx-vol"><span>Monthly prescriptions filled</span><b data-rx-val>4,500 Rx</b></label>
+              <input id="rx-vol" type="range" min="1500" max="15000" step="500" value="4500" data-rx-input />
+              <div class="calc__ticks"><span>1,500 / mo</span><span>8,000 / mo</span><span>15,000 / mo</span></div>
+            </div>
+            <div class="calc__field">
+              <label><span>Wholesalers purchased from</span><b data-whs-val>2–3 Mixed</b></label>
+              <div class="calc__pills" role="group" aria-label="Wholesaler count">
+                <button type="button" class="calc__pill" data-whs="1" aria-pressed="false">1 Primary</button>
+                <button type="button" class="calc__pill" data-whs="1.35" aria-pressed="true">2–3 Mixed</button>
+                <button type="button" class="calc__pill" data-whs="1.7" aria-pressed="false">4+ Secondary</button>
+              </div>
+            </div>
+            <p class="mono">Illustrative estimate based on typical 0.8%–1.4% undocumented NDC invoice gaps.</p>
+          </div>
+          <div class="calc__out on-dark">
+            <span class="mono">Estimated annual audit exposure</span>
+            <div class="calc__big" data-calc-exp>$18,225</div>
+            <div class="calc__rows">
+              <div><span>Estimated manual audit prep</span><b data-calc-hrs>~42 hrs / yr</b></div>
+              <div><span>BatchRx Platform + Specialist</span><b>${site.price * 12} / yr (${site.price}/mo)</b></div>
+              <div><span>Break-even</span><b>1 prevented shortage</b></div>
+            </div>
+            <a href={site.registerUrl} class="btn">Protect your pharmacy</a>
+            <p class="calc__note">Figures are illustrative planning estimates, not a guarantee of audit outcomes.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= HOW IT WORKS ================= -->
+      <section class="panel sblock" id="how-it-works" data-sec="how-it-works" data-kept="true" aria-labelledby="how-h">
+        <div class="intro" data-rv>
+          <span class="chip">How it works</span>
+          <h2 class="h2" id="how-h">From scattered exports <span class="dim">to audit-ready</span></h2>
+        </div>
+        <ol class="steps" data-rv-group>
+          {howSteps.map(([kicker, t, d], i) => (
+            <li>
+              <div class="steps__top">
+                <i class="num" aria-hidden="true">{pad2(i + 1)}</i>
+                <span class="steps__kicker">{kicker}</span>
+              </div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- ================= PLATFORM ISOMETRIC STAGE ================= -->
+      <section class="panel plat sblock" id="platform" data-sec="platform" data-kept="true" aria-labelledby="plat-h" data-tabs>
+        <div class="intro" data-rv>
+          <span class="chip">Platform</span>
+          <h2 class="h2" id="plat-h">Every report and record <span class="dim">on one platform</span></h2>
+        </div>
+        <div class="plat__stage" data-rv>
+          <svg viewBox="-520 -110 1240 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            {groundTiles.map((t) => <polygon points={t.pts} fill={t.fill} />)}
+            {platformDraw.map((p) => (
+              <g class="blk" data-blk={p.key} data-on={p.key === platform[0].key ? '' : undefined}>
+                <polygon class="t" points={p.b.top} />
+                <polygon class="l" points={p.b.left} />
+                <polygon class="r" points={p.b.right} />
+                <g transform={p.b.mLeft}>
+                  {p.win.map((w) => <rect class:list={['w', { d: w.dark }]} x={w.x} y={w.y} width={p.sz} height={p.sz} rx="3" />)}
+                </g>
+                <g transform={p.b.mTop}>
+                  <text x="14" y="28">{p.tag}</text>
+                </g>
+              </g>
+            ))}
+          </svg>
+
+          <div class="tabs" role="tablist" aria-label="Platform reports">
+            {platform.map((p, i) => (
+              <button type="button" role="tab" id={`tab-${p.key}`} aria-controls={`card-${p.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={p.key}>
+                {p.name}
+              </button>
+            ))}
+          </div>
+
+          {platform.map((p, i) => (
+            <div class="plat__card" role="tabpanel" id={`card-${p.key}`} aria-labelledby={`tab-${p.key}`} data-card={p.key} hidden={i !== 0}>
+              <h3><i class="sq" aria-hidden="true"></i>{p.name}</h3>
+              <p>{p.body}</p>
+              <ul>{p.rows.map(([k, v]) => <li><span>{k}</span><b>{v}</b></li>)}</ul>
+              <a href={site.registerUrl} class="btn btn--block">Explore {p.name.toLowerCase()}</a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ================= LIVE REPORT WORKBENCH ================= -->
+      <section class="panel panel--sand sblock" id="workbench" data-sec="workbench" data-kept="false" aria-labelledby="wb-h">
+        <div class="split">
+          <div class="sec" data-rv>
+            <span class="chip">Live preview</span>
+            <h2 class="h2" id="wb-h">See the shortage <span class="dim">down to the NDC and payer</span></h2>
+            <p>Filter sample inventory records or switch to payer exposure to see the exact clarity your team gets every month.</p>
+            <ul class="ticks">
+              <li><Fragment set:html={TICK} />Primary and secondary wholesalers merged automatically</li>
+              <li><Fragment set:html={TICK} />Shortages ranked by estimated PBM recoupment dollars</li>
+              <li><Fragment set:html={TICK} />Export-ready schedules for desktop and onsite auditors</li>
+            </ul>
+          </div>
+          <div class="sheet-stage sheet-stage--bare" data-rv>
+            <div class="sheet on-dark" data-workbench>
+              <header><i class="sq"></i>BatchRx Workbench<span class="mono">Interactive sample</span></header>
+              <div class="wb__bar">
+                <div class="wb__tabs" role="tablist" aria-label="Sample report views">
+                  <button type="button" class="wb__tab" role="tab" aria-selected="true" data-wb-tab="ndc">NDC Inventory</button>
+                  <button type="button" class="wb__tab" role="tab" aria-selected="false" data-wb-tab="pbm">PBM Exposure</button>
+                </div>
+                <div class="wb__search" data-wb-controls>
+                  <input type="search" placeholder="Filter drug or NDC..." aria-label="Filter drug or NDC" data-wb-search />
+                  <button type="button" class="wb__chip" aria-pressed="false" data-wb-short>Shortages only</button>
+                </div>
+              </div>
+
+              <div class="sheet__scroll" data-wb-pane="ndc">
+                <table>
+                  <thead>
+                    <tr><th>Drug</th><th>NDC</th><th>Bought</th><th>Billed</th><th>Status</th></tr>
+                  </thead>
+                  <tbody>
+                    {workbenchRows.map((r) => {
+                      const diff = r.bought - r.billed;
+                      return (
+                        <tr data-wb-row data-q={`${r.drug} ${r.ndc} ${r.payer}`.toLowerCase()} data-short={diff < 0 ? 'true' : 'false'}>
+                          <td>{r.drug}</td>
+                          <td class="mono-cell">{r.ndc}</td>
+                          <td>{r.bought}</td>
+                          <td>{r.billed}</td>
+                          <td><em class:list={{ bad: diff < 0 }}>{diff < 0 ? `${diff} short` : 'Matched'}</em></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div data-wb-pane="pbm" hidden>
+                <div class="pbm-bars">
+                  {pbmExposure.map(([name, amt, pct, top]) => (
+                    <div>
+                      <div class="pbm-bar__head"><span>{name}</span><b>{amt}</b></div>
+                      <div class="pbm-bar__track"><div class:list={['pbm-bar__fill', { 'pbm-bar__fill--top': top }]} style={`width:${pct}%`}></div></div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= AUDIT TYPES COVERED ================= -->
+      <section class="panel sblock" id="audits" data-sec="audits" data-kept="true" aria-labelledby="aud-h">
+        <div class="intro" data-rv>
+          <span class="chip">Audits we defend</span>
+          <h2 class="h2" id="aud-h">Covered for every audit letter <span class="dim">a payer can send</span></h2>
+        </div>
+        <div class="cards cards--4 cards--night" data-rv-group>
+          {audits.map(([kicker, t, d], i) => (
+            <article class="card on-dark">
+              <div class="card__top"><span class="card__count">{pad2(i + 1)} / {pad2(audits.length)}</span><span class="mono">{kicker}</span></div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <!-- ================= AUDIT RESPONSE TIMELINE ================= -->
+      <section class="panel panel--card sblock" id="timeline" data-sec="timeline" data-kept="false" aria-labelledby="tl-h">
+        <div class="intro" data-rv>
+          <span class="chip">When a letter lands</span>
+          <h2 class="h2" id="tl-h">From audit notice <span class="dim">to finished submission</span></h2>
+        </div>
+        <ol class="tl" data-rv-group>
+          {timeline.map(([stage, t, d], i) => (
+            <li>
+              <i class="num" aria-hidden="true">{pad2(i + 1)}</i>
+              <span class="mono">{stage}</span>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- ================= DEDICATED SPECIALIST ================= -->
+      <section class="panel sblock" id="specialist" data-sec="specialist" data-kept="true" aria-labelledby="sp-h">
+        <div class="split split--flip">
+          <div class="sec" data-rv>
+            <span class="chip">One-on-one support</span>
+            <h2 class="h2" id="sp-h">Software finds the gaps. <span class="dim">Your specialist defends the audit.</span></h2>
+            <p>With Platform + Specialist, you don’t get a generic ticket queue—you get a dedicated pharmacy audit specialist who knows PBM requirements and works every request with you.</p>
+            <ul class="ticks">
+              <li><Fragment set:html={TICK} />Reviews every audit letter and claim scope with your team</li>
+              <li><Fragment set:html={TICK} />Checks wholesaler invoices and signature logs before submission</li>
+              <li><Fragment set:html={TICK} />Stays with you through PBM follow-up questions and appeals</li>
+            </ul>
+            <a href={site.registerUrl} class="btn">Meet your specialist</a>
+          </div>
+          <div class="sheet-stage" data-rv>
+            <div class="sheet sheet--sm on-dark" role="img" aria-label="Sample audit packet tracked by a specialist">
+              <header><i class="sq"></i>Audit response packet<span class="mono">Active</span></header>
+              <ul>
+                {packet.map(([k, v]) => <li><span>{k}</span><b>{v}</b></li>)}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= BEFORE & AFTER ================= -->
+      <section class="panel sblock" id="comparison" data-sec="comparison" data-kept="false" aria-labelledby="vs-h">
+        <div class="intro" data-rv>
+          <span class="chip">Before &amp; after</span>
+          <h2 class="h2" id="vs-h">Doing audits by hand <span class="dim">versus running on BatchRx</span></h2>
+        </div>
+        <div class="vs" data-rv-group>
+          <div class="vs__col">
+            <h3>Without BatchRx</h3>
+            <ul>
+              {versus.map(([bad]) => <li><i aria-hidden="true"></i><span>{bad}</span></li>)}
+            </ul>
+          </div>
+          <div class="vs__col vs__col--on on-dark">
+            <h3>With BatchRx</h3>
+            <ul>
+              {versus.map(([, good]) => <li><Fragment set:html={TICK} /><span>{good}</span></li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= OUTCOMES & STORIES ================= -->
+      <section class="panel out sblock" id="outcomes" data-sec="outcomes" data-kept="true" aria-labelledby="out-h" data-tabs>
+        <div class="intro" data-rv>
+          <span class="chip">Outcomes</span>
+          <h2 class="h2" id="out-h">What audit-ready <span class="dim">looks like</span></h2>
+        </div>
+        <div class="out__grid" data-rv>
+          <div class="out__side">
+            <div class="out__tabs" role="tablist" aria-label="Outcomes">
+              {outcomes.map((o, i) => (
+                <button type="button" role="tab" id={`otab-${o.key}`} aria-controls={`ocard-${o.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={o.key}>
+                  {o.key}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div class="out__main">
+            {outcomes.map((o, i) => (
+              <div class="out__pane" role="tabpanel" id={`ocard-${o.key}`} aria-labelledby={`otab-${o.key}`} data-card={o.key} hidden={i !== 0}>
+                <div class="out__copy">
+                  <h3><span>{o.head[0]}</span> <span>{o.head[1]}</span></h3>
+                  <p>{o.body}</p>
+                  <a href={site.registerUrl} class="btn">Start now</a>
+                </div>
+                <div class="story">
+                  <div class="story__who">
+                    <header>{o.t.place}</header>
+                    <div class="story__mark">{o.t.name}</div>
+                    <p>{o.about}</p>
+                  </div>
+                  <figure class="story__quote">
+                    <blockquote>“{o.t.quote}”</blockquote>
+                    <div class="story__stats">
+                      {o.stats.map(([v, l]) => <div><b>{v}</b><small>{l}</small></div>)}
+                    </div>
+                  </figure>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CUSTOMER VOICES ================= -->
+      <section class="panel panel--blue sblock" id="customers" data-sec="customers" data-kept="false" aria-labelledby="cust-h">
+        <div class="intro" data-rv>
+          <span class="chip">Customers</span>
+          <h2 class="h2" id="cust-h">Pharmacies that <span class="dim">run on BatchRx</span></h2>
+        </div>
+        <div class="quotes" data-rv-group>
+          {testimonials.map((t, i) => (
+            <figure class:list={['quote', { 'quote--on': i === 0 }]}>
+              <header><i aria-hidden="true">{t.name[0]}</i><b>{t.name}</b>, <span>{t.place}</span></header>
+              <blockquote>“{t.quote}”</blockquote>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <!-- ================= MULTI-STORE OVERSIGHT ================= -->
+      <section class="panel sblock" id="multi-store" data-sec="multi-store" data-kept="false" aria-labelledby="ms-h">
+        <div class="split">
+          <div class="sec" data-rv>
+            <span class="chip">Multi-store</span>
+            <h2 class="h2" id="ms-h">Every pharmacy location <span class="dim">on one screen</span></h2>
+            <p>Owners of multi-store groups monitor reconciliation health, shortages, and open audit deadlines across every store without chasing spreadsheets.</p>
+            <blockquote class="pull">
+              “{testimonials[0].quote}”
+              <span class="mono">{testimonials[0].name} · {testimonials[0].place}</span>
+            </blockquote>
+          </div>
+          <div class="sheet-stage" data-rv>
+            <div class="sheet on-dark" role="img" aria-label="Sample multi-store view">
+              <header><i class="sq"></i>All locations<span class="mono">Sample view</span></header>
+              <div class="sheet__scroll">
+                <table>
+                  <thead><tr><th>Location</th><th>This month</th><th>Shortages</th><th>Open audit</th></tr></thead>
+                  <tbody>
+                    {stores.map(([a, b, c, d]) => (
+                      <tr><td>{a}</td><td><em class:list={{ wait: b !== 'Reconciled' }}>{b}</em></td><td>{c}</td><td>{d}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECURITY & COVERAGE ================= -->
+      <section class="panel panel--sand sblock" id="security" data-sec="security" data-kept="false" aria-labelledby="sec-h">
+        <div class="intro" data-rv>
+          <span class="chip">Security &amp; coverage</span>
+          <h2 class="h2" id="sec-h">HIPAA compliant, zero-cloud optional, <span class="dim">all 50 states</span></h2>
+        </div>
+        <div class="cards cards--4" data-rv-group>
+          {safe.map(([kicker, t, d], i) => (
+            <article class="card">
+              <div class="card__top"><i class="num" aria-hidden="true">{pad2(i + 1)}</i><span class="mono">{kicker}</span></div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </article>
+          ))}
+        </div>
+        <div class="cov" data-rv>
+          <div class="cov__big">
+            <span class="chip chip--soft">Nationwide</span>
+            <b>50</b>
+            <p>States served across every major PBM, pharmacy system, and wholesaler.</p>
+          </div>
+          <div class="cov__lists">
+            {[
+              ['Payers & PBMs', payers],
+              ['Pharmacy systems', pmsSystems],
+              ['Wholesalers', wholesalers],
+            ].map(([h, list]) => (
+              <div>
+                <h3 class="mono">{h} · {(list as string[]).length}</h3>
+                <ul>{(list as string[]).map((n) => <li>{n}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PRICING ================= -->
+      <section class="panel sblock" id="pricing" data-sec="pricing" data-kept="true" aria-labelledby="pr-h">
+        <div class="intro" data-rv>
+          <span class="chip">Pricing</span>
+          <h2 class="h2" id="pr-h">One platform, <span class="dim">three transparent plans</span></h2>
+          <p>Billed monthly per pharmacy. No setup fees, cancel anytime.</p>
+        </div>
+        <div class="plans" data-rv-group>
+          {plans.map((p) => (
+            <article class:list={['plan', { 'plan--on on-dark': 'featured' in p && p.featured }]}>
+              <h3>{p.name}</h3>
+              <p class="plan__price"><b>${p.price}</b><span class="mono">per month</span></p>
+              <p>{p.line}</p>
+              <ul class="ticks">
+                {p.points.map((pt) => <li><Fragment set:html={TICK} />{pt}</li>)}
+              </ul>
+              <a href={site.registerUrl} class:list={['btn', 'btn--block', { 'btn--ghost': !('featured' in p && p.featured) }]}>
+                Choose {p.name}
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section class="panel panel--card sblock" id="faq" data-sec="faq" data-kept="false" aria-labelledby="faq-h">
+        <div class="faq">
+          <div class="sec" data-rv>
+            <span class="chip">Questions</span>
+            <h2 class="h2" id="faq-h">Asked before <span class="dim">every demo</span></h2>
+          </div>
+          <div class="faq__list" data-rv>
+            {faqs.map(([q, a], i) => (
+              <details name="faq" open={i === 0}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= GET STARTED ================= -->
+      <section class="panel go sblock" id="start" data-sec="start" data-kept="true" aria-labelledby="go-h">
+        <div class="go__art" aria-hidden="true">
+          <svg viewBox="-500 -150 1040 210" preserveAspectRatio="xMaxYMax meet">
+            {slabs.map((s) => (
+              <g>
+                <polygon points={s.b.left} fill={s.left} />
+                <polygon points={s.b.right} fill={s.right} />
+                <polygon points={s.b.top} fill={s.top} />
+              </g>
+            ))}
+          </svg>
+        </div>
+        <span class="chip">Get started</span>
+        <h2 class="h2" id="go-h">Built for audits. <span class="dim">Ready for the letter.</span></h2>
+        <div class="go__cta">
+          <a href={site.registerUrl} class="btn">Start now</a>
+          <a href={site.appUrl} class="btn btn--ghost">Talk to a specialist</a>
+        </div>
+        <p class="mono go__note">From ${plans[0].price}/month per pharmacy · HIPAA compliant · All 50 states</p>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <Foot10
+      current={THIS}
+      home={HOME}
+      note="HIPAA compliant · all 50 states"
+      cols={[
+        { title: 'Platform', links: platform.map((p) => [p.name, '#platform']) },
+        { title: 'Audits', links: audits.map(([, t]) => [t, '#audits']) },
+        {
+          title: 'Account',
+          links: [
+            ['Log in', site.loginUrl],
+            ['Get started', site.registerUrl],
+            ['Pricing', '#pricing'],
+            ['Outcomes', '#outcomes'],
+          ],
+        },
+      ]}
+    />
+
+    <!-- Floating trigger: the page stays a clean landing page until the guide is opened -->
+    <button type="button" class="guide-fab" data-open-drawer aria-haspopup="dialog" aria-controls="section-drawer">
+      <span class="guide-fab__dot" aria-hidden="true"></span>
+      <span>Section guide</span>
+    </button>
+
+    <!-- Slide-over drawer: version comparison, section notes and the 8–10 section picker -->
+    <div class="drawer-backdrop" data-drawer-backdrop hidden></div>
+    <aside class="drawer" id="section-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-h" data-drawer hidden>
+      <div class="drawer__head">
+        <div>
+          <span class="mono">{THIS} · 20 sections</span>
+          <h2 id="drawer-h">Version guide &amp; section picker</h2>
+        </div>
+        <button type="button" class="drawer__close" data-close-drawer aria-label="Close section guide">✕</button>
+      </div>
+
+      <div class="drawer__body">
+        <p class="drawer__intro">
+          This page reads like a clean landing page from top to bottom. Use this drawer whenever you want to compare the
+          Version 10 variants or toggle which 8–10 sections to keep.
+        </p>
+
+        <div class="drawer__vgrid">
+          {versionMap.map((v) => (
+            <a class:list={['drawer__vcard', { 'drawer__vcard--on': v.name === THIS }]} href={v.href}>
+              <strong>{v.name}</strong>
+              <span>{v.tag}</span>
+              <p>{v.desc}</p>
+            </a>
+          ))}
+        </div>
+
+        <div class="drawer__presets">
+          {Object.entries(presets).map(([key, p]) => (
+            <button type="button" class="sbtn" data-preset={key}>{p.label}</button>
+          ))}
+        </div>
+
+        <ul class="drawer__list">
+          {guide.map((g) => (
+            <li class="drawer__item" data-index-row={g.id} data-kept={String(g.pick)}>
+              <button type="button" class="drawer__pick" data-toggle-sec={g.id} aria-label={`Toggle ${g.name}`}>
+                <Fragment set:html={TICK} />
+              </button>
+              <div>
+                <div class="drawer__item-top">
+                  <a href={`#${g.id}`} data-jump-sec>{g.name}</a>
+                  <span class="drawer__tag">{g.role}</span>
+                </div>
+                <p class="drawer__does">{g.does}</p>
+                <p class="drawer__keep">{g.keep}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="drawer__foot">
+        <span class="drawer__foot-count"><b data-count>10</b> / 20 selected</span>
+        <div class="drawer__foot-actions">
+          <button type="button" class="sbtn" data-preview-btn aria-pressed="false">Show selected only</button>
+          <button type="button" class="sbtn sbtn--go" data-copy-btn>Copy shortlist</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="agy-toast" data-toast hidden role="status" aria-live="polite"></div>
+
+    <script define:vars={{ presets, sectionList: guide.map((g) => ({ id: g.id, name: g.name })) }}>
+      // Slide-over Section Guide Drawer
+      const drawer = document.querySelector('[data-drawer]');
+      const backdrop = document.querySelector('[data-drawer-backdrop]');
+      const openBtn = document.querySelector('[data-open-drawer]');
+      const closeBtn = document.querySelector('[data-close-drawer]');
+
+      const setDrawer = (open) => {
+        if (!drawer || !backdrop) return;
+        drawer.hidden = !open;
+        backdrop.hidden = !open;
+        if (open) closeBtn?.focus();
+      };
+
+      openBtn?.addEventListener('click', () => setDrawer(true));
+      closeBtn?.addEventListener('click', () => setDrawer(false));
+      backdrop?.addEventListener('click', () => setDrawer(false));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawer && !drawer.hidden) setDrawer(false);
+      });
+      document.querySelectorAll('[data-jump-sec]').forEach((a) => {
+        a.addEventListener('click', () => setDrawer(false));
+      });
+
+      // Shortlist picker state
+      const blocks = [...document.querySelectorAll('[data-sec]')];
+      const rows = [...document.querySelectorAll('[data-index-row]')];
+      const counts = [...document.querySelectorAll('[data-count]')];
+      const previewBtn = document.querySelector('[data-preview-btn]');
+      const toast = document.querySelector('[data-toast]');
+
+      const kept = new Set(blocks.filter((b) => b.dataset.kept === 'true').map((b) => b.dataset.sec));
+      let previewOnly = false;
+      let toastTimer;
+
+      const notify = (msg) => {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toast.hidden = true), 3000);
+      };
+
+      const sync = () => {
+        blocks.forEach((b) => {
+          const id = b.dataset.sec;
+          const on = kept.has(id);
+          b.dataset.kept = String(on);
+          b.dataset.hiddenPreview = String(previewOnly && !on);
+        });
+        rows.forEach((r) => {
+          r.dataset.kept = String(kept.has(r.dataset.indexRow));
+        });
+        counts.forEach((c) => (c.textContent = String(kept.size)));
+        if (previewBtn) {
+          previewBtn.setAttribute('aria-pressed', String(previewOnly));
+          previewBtn.textContent = previewOnly ? `Showing ${kept.size} selected` : 'Show selected only';
+        }
+      };
+
+      document.querySelectorAll('[data-toggle-sec]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleSec;
+          if (kept.has(id)) kept.delete(id);
+          else kept.add(id);
+          sync();
+        });
+      });
+
+      document.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = presets[btn.dataset.preset];
+          if (!p) return;
+          kept.clear();
+          p.ids.forEach((id) => kept.add(id));
+          sync();
+          notify(`Selected ${p.label} (${p.ids.length} sections)`);
+        });
+      });
+
+      previewBtn?.addEventListener('click', () => {
+        previewOnly = !previewOnly;
+        sync();
+        notify(previewOnly ? `Showing only ${kept.size} selected sections` : 'Showing all 20 sections');
+      });
+
+      document.querySelector('[data-copy-btn]')?.addEventListener('click', async () => {
+        const names = sectionList.filter((s) => kept.has(s.id)).map((s) => s.name).join(', ');
+        const text = `Version 10 - 3 Agy shortlist (${kept.size} sections): ${names}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          notify(`Copied ${kept.size}-section shortlist`);
+        } catch {
+          notify(text);
+        }
+      });
+
+      sync();
+
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Tabs (Platform stage + Outcomes)
+      document.querySelectorAll('[data-tabs]').forEach((root) => {
+        const tabs = [...root.querySelectorAll('[data-tab]')];
+        const select = (key, focus = false) => {
+          tabs.forEach((t) => {
+            const on = t.dataset.tab === key;
+            t.setAttribute('aria-selected', String(on));
+            t.tabIndex = on ? 0 : -1;
+            if (on && focus) t.focus();
+          });
+          root.querySelectorAll('[data-card]').forEach((c) => (c.hidden = c.dataset.card !== key));
+          root.querySelectorAll('[data-blk]').forEach((b) => b.toggleAttribute('data-on', b.dataset.blk === key));
+        };
+        tabs.forEach((t, i) => {
+          t.addEventListener('click', () => select(t.dataset.tab));
+          t.addEventListener('keydown', (e) => {
+            const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+            if (!d) return;
+            e.preventDefault();
+            select(tabs[(i + d + tabs.length) % tabs.length].dataset.tab, true);
+          });
+        });
+      });
+
+      // Hero card rotator
+      const rot = document.querySelector('[data-rotator]');
+      if (rot && !reduce) {
+        const items = JSON.parse(rot.dataset.items || '[]');
+        const title = rot.querySelector('[data-rot-title]');
+        const body = rot.querySelector('[data-rot-body]');
+        const bar = rot.querySelector('[data-rot-bar]');
+        let n = 0;
+        const run = () => {
+          bar.classList.remove('run');
+          void bar.offsetWidth;
+          bar.classList.add('run');
+        };
+        bar.addEventListener('animationend', () => {
+          n = (n + 1) % items.length;
+          title.textContent = items[n][0];
+          body.textContent = items[n][1];
+          run();
+        });
+        run();
+      }
+
+      // Scroll-lit statement
+      const lit = document.querySelector('[data-lit]');
+      if (lit) {
+        const words = (lit.textContent || '').trim().split(/\s+/);
+        lit.textContent = '';
+        const spans = words.map((w, i) => {
+          const s = document.createElement('span');
+          s.textContent = w;
+          lit.append(s, i < words.length - 1 ? ' ' : '');
+          return s;
+        });
+        if (reduce) spans.forEach((s) => s.classList.add('on'));
+        else {
+          const paint = () => {
+            const r = lit.getBoundingClientRect();
+            const p = (innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.35);
+            const upto = Math.round(Math.min(1, Math.max(0, p)) * spans.length);
+            spans.forEach((s, i) => s.classList.toggle('on', i < upto));
+          };
+          addEventListener('scroll', paint, { passive: true });
+          addEventListener('resize', paint);
+          paint();
+        }
+      }
+
+      // Recoupment calculator
+      const calc = document.querySelector('[data-calc]');
+      if (calc) {
+        const rxInput = calc.querySelector('[data-rx-input]');
+        const rxVal = calc.querySelector('[data-rx-val]');
+        const whsVal = calc.querySelector('[data-whs-val]');
+        const expEl = calc.querySelector('[data-calc-exp]');
+        const hrsEl = calc.querySelector('[data-calc-hrs]');
+        const pills = [...calc.querySelectorAll('[data-whs]')];
+        let mult = 1.35;
+
+        const updateCalc = () => {
+          const rx = Number(rxInput.value);
+          rxVal.textContent = `${rx.toLocaleString('en-US')} Rx`;
+          const est = Math.round(rx * 3.0 * mult);
+          const hrs = Math.round((rx / 120) * mult);
+          expEl.textContent = `$${est.toLocaleString('en-US')}`;
+          hrsEl.textContent = `~${hrs} hrs / yr`;
+        };
+        rxInput.addEventListener('input', updateCalc);
+        pills.forEach((p) => {
+          p.addEventListener('click', () => {
+            mult = Number(p.dataset.whs);
+            pills.forEach((x) => x.setAttribute('aria-pressed', String(x === p)));
+            whsVal.textContent = p.textContent;
+            updateCalc();
+          });
+        });
+        updateCalc();
+      }
+
+      // Live report workbench
+      const wb = document.querySelector('[data-workbench]');
+      if (wb) {
+        const wbTabs = [...wb.querySelectorAll('[data-wb-tab]')];
+        const wbPanes = [...wb.querySelectorAll('[data-wb-pane]')];
+        const wbControls = wb.querySelector('[data-wb-controls]');
+        const wbSearch = wb.querySelector('[data-wb-search]');
+        const wbShort = wb.querySelector('[data-wb-short]');
+        const wbRows = [...wb.querySelectorAll('[data-wb-row]')];
+        let shortOnly = false;
+
+        wbTabs.forEach((t) => {
+          t.addEventListener('click', () => {
+            const id = t.dataset.wbTab;
+            wbTabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+            wbPanes.forEach((p) => (p.hidden = p.dataset.wbPane !== id));
+            if (wbControls) wbControls.hidden = id !== 'ndc';
+          });
+        });
+
+        const filterWb = () => {
+          const q = (wbSearch?.value || '').trim().toLowerCase();
+          wbRows.forEach((r) => {
+            const matchQ = (r.dataset.q || '').includes(q);
+            const matchS = !shortOnly || r.dataset.short === 'true';
+            r.hidden = !(matchQ && matchS);
+          });
+        };
+        wbSearch?.addEventListener('input', filterWb);
+        wbShort?.addEventListener('click', () => {
+          shortOnly = !shortOnly;
+          wbShort.setAttribute('aria-pressed', String(shortOnly));
+          filterWb();
+        });
+      }
+    </script>
+  </body>
+</html>

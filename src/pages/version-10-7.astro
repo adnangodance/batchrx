@@ -1,0 +1,1130 @@
+---
+/**
+ * BatchRx — Version 10 - 7.
+ * The Version 10 look (black rounded hero under a floating nav, warm paper, boxed mono
+ * tags, two-tone headings, blue actions, rounded dark and sand cards) on a page whose
+ * twenty sections explain the product: what it is, the one comparison behind it, a
+ * five-screen tour, how to read a report, and what happens before and after sign-up.
+ * The nav carries a section counter and a progress line; the hero routes visitors by
+ * intent; the footer lists every section.
+ */
+import '../v10/kit.css';
+import '../v10/v10-7.css';
+import { site, plans, stats, payers, pmsSystems, wholesalers, testimonials } from '../site';
+import Nav10 from '../v10/Nav10.astro';
+import Foot10 from '../v10/Foot10.astro';
+import HeroField from '../v10/HeroField.astro';
+
+const THIS = 'Version 10 - 7';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const home = `${base}/version-10-7`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://adnangodance.github.io');
+const ARROW = 'M1 7h11M8 3l4 4-4 4';
+
+/* ---------- Isometric helpers (compile time) ---------- */
+const C = 0.866;
+const iso = (U: number) => {
+  const P = (x: number, y: number, z = 0) => [+((x - y) * C * U).toFixed(1), +((x + y) * 0.5 * U - z * U).toFixed(1)];
+  const poly = (pts: number[][]) => pts.map((p) => p.join(',')).join(' ');
+  const tile = (x: number, y: number, w: number, d: number, g = 0.05) =>
+    poly([P(x + g, y + g), P(x + w - g, y + g), P(x + w - g, y + d - g), P(x + g, y + d - g)]);
+  const box = (x0: number, y0: number, x1: number, y1: number, z0: number, z1: number) => ({
+    top: poly([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)]),
+    left: poly([P(x0, y1, z1), P(x1, y1, z1), P(x1, y1, z0), P(x0, y1, z0)]),
+    right: poly([P(x1, y1, z1), P(x1, y0, z1), P(x1, y0, z0), P(x1, y1, z0)]),
+    mLeft: `matrix(${C} .5 0 1 ${P(x0, y1, z1)})`,
+    mRight: `matrix(${C} -.5 0 1 ${P(x1, y1, z1)})`,
+    w: (x1 - x0) * U,
+    hh: (z1 - z0) * U,
+  });
+  return { P, tile, box };
+};
+const rnd = (a: number, b: number) => {
+  const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+/* Hero scene: what you bought beside what you billed, with the difference on top. */
+const H = iso(46);
+const heroTiles: { pts: string; fill: string }[] = [];
+for (let j = -18; j <= 40; j++) {
+  for (let i = -26 + (((j % 2) + 2) % 2); i <= 40; i += 2) {
+    const [cx, cy] = H.P(i + 1, j + 0.5);
+    if (cx < -880 || cx > 680 || cy < -120 || cy > 580) continue;
+    const r = rnd(i, j);
+    const fill =
+      r < 0.5 ? '#1b1c1f' : r < 0.7 ? '#202226' : r < 0.78 ? '#26282c' : r < 0.84 ? '#1a2552'
+      : r < 0.89 ? '#2d2f34' : r < 0.94 ? '#22306e' : '#34363b';
+    heroTiles.push({ pts: H.tile(i, j, 2, 1), fill });
+  }
+}
+const bought = H.box(8.5, 4.5, 11, 7, 0, 3);
+const billed = H.box(12, 1, 14.5, 3.5, 0, 3);
+const short = H.box(12, 1, 14.5, 3.5, 3, 3.3);
+const floorA = `matrix(${C} .5 ${-C} .5 ${H.P(8.5, 7.25)})`;
+const floorB = `matrix(${C} .5 ${-C} .5 ${H.P(12, 3.75)})`;
+
+/* Closing scene: a row of rising slabs; the last six are lit. */
+const D = iso(30);
+const slabs = Array.from({ length: 15 }, (_, k) => {
+  const x0 = k * 1.25 - 9;
+  const y0 = -k * 1.25 + 9;
+  const late = k > 8;
+  return {
+    b: D.box(x0, y0, x0 + 0.42, y0 + 2.6, 0, 0.7 + k * 0.26),
+    top: late ? '#9db2ff' : '#4a4d54',
+    left: late ? '#1f5bff' : '#26282c',
+    right: late ? '#0f45dc' : '#34363b',
+  };
+});
+
+/* ---------- Page map ---------- */
+const sections = [
+  ['top', 'Overview'],
+  ['what', 'In plain words'],
+  ['idea', 'The idea'],
+  ['tour', 'Product tour'],
+  ['flow', 'What goes in, what comes out'],
+  ['row', 'Reading a report'],
+  ['status', 'Three results'],
+  ['causes', 'Why a drug shows short'],
+  ['ask', 'Questions it answers'],
+  ['moments', 'When you use it'],
+  ['lanes', 'Who does what'],
+  ['before', 'Before and after'],
+  ['need', 'What you need'],
+  ['fit', 'Is it a fit'],
+  ['proof', 'Track record'],
+  ['voices', 'Pharmacies'],
+  ['pricing', 'Pricing'],
+  ['answers', 'Common questions'],
+  ['next', 'After you sign up'],
+  ['start', 'Get started'],
+];
+const total = sections.length;
+const label = (id: string) => sections.find(([k]) => k === id)![1];
+const count = (id: string) => `${String(sections.findIndex(([k]) => k === id) + 1).padStart(2, '0')} / ${total}`;
+
+// Header links; each one stays lit while any of its sections is on screen.
+const nav = [
+  { name: 'What it is', href: '#what', ids: ['what', 'idea'] },
+  { name: 'How it works', href: '#tour', ids: ['tour', 'flow'] },
+  { name: 'Reports', href: '#row', ids: ['row', 'status', 'causes', 'ask'] },
+  { name: 'Who it’s for', href: '#moments', ids: ['moments', 'lanes', 'before', 'need', 'fit', 'proof', 'voices'] },
+  { name: 'Pricing', href: '#pricing', ids: ['pricing', 'answers', 'next', 'start'] },
+];
+
+/* ---------- Content ---------- */
+const lowest = Math.min(...plans.map((p) => p.price));
+const fmt = (s: (typeof stats)[number]) =>
+  `${'prefix' in s ? (s.prefix ?? '') : ''}${s.value.toLocaleString('en-US')}${s.suffix ?? ''}`;
+const list = (xs: string[]) => `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+
+const ways = [
+  ['New to audit software', 'Start with what BatchRx is', '#what'],
+  ['An audit letter just arrived', 'See how a response gets built', '#moments'],
+  ['I run several pharmacies', 'See who does what', '#lanes'],
+  ['I only want the price', `From $${lowest} a month`, '#pricing'],
+];
+
+const heroDrugs = [
+  ['Lisinopril 10 mg', 'Purchased 300, billed 330. Thirty units short, so the next step is to look for a missing invoice.'],
+  ['Atorvastatin 20 mg', 'Purchased 900, billed 900. Matched, and there is nothing to do.'],
+  ['Metformin ER 500 mg', 'Purchased 1,000, billed 940. Sixty units are still on the shelf.'],
+];
+
+const plain = [
+  ['What it is', 'Audit software for pharmacies. It compares the drugs you bought with the drugs you billed.'],
+  ['Who uses it', 'Owners, pharmacists and technicians at independent and multi-store pharmacies.'],
+  ['What you get', 'Four reports, a BIN search, a place to keep invoices and signatures, and on two of the plans a dedicated audit specialist.'],
+  ['What it costs', `$${plans.map((p) => p.price).join(', $').replace(/, \$(\d+)$/, ' or $$$1')} a month per pharmacy, depending on the plan.`],
+];
+
+const BILLED = 330;
+
+const tour = [
+  { key: 'upload', name: 'Upload', title: 'Upload your files', body: 'Export billed claims from your pharmacy system and add the invoices from each wholesaler you buy from.' },
+  { key: 'report', name: 'Report', title: 'Read the inventory report', body: 'Every drug gets one line: units purchased, units billed and the difference between them.' },
+  { key: 'drill', name: 'Drill down', title: 'Open a short drug', body: 'See which payers the short units were billed to and which claims are behind them.' },
+  { key: 'fix', name: 'Fix', title: 'Close the gap', body: 'Add the invoice that was missing, or correct the claim. The line turns to matched.' },
+  { key: 'respond', name: 'Respond', title: 'Answer the audit', body: 'When a letter arrives, the documents are already in the vault and your specialist helps with the response.' },
+];
+const reportRows = [
+  ['Lisinopril 10 mg', '300', '330', '−30', 'short'],
+  ['Atorvastatin 20 mg', '900', '900', '0', 'ok'],
+  ['Metformin ER 500 mg', '1,000', '940', '+60', 'over'],
+  ['Amlodipine 5 mg', '600', '600', '0', 'ok'],
+  ['Apixaban 5 mg', '120', '180', '−60', 'short'],
+];
+const status: Record<string, string> = { short: 'Short', ok: 'Matched', over: 'Over' };
+
+const inputs = [
+  { name: 'Billed claims', from: 'From your pharmacy system', chips: pmsSystems },
+  { name: 'Purchase invoices', from: 'From every wholesaler', chips: wholesalers.slice(0, 5).concat(`+${wholesalers.length - 5} more`) },
+];
+const outputs = [
+  ['Inventory report', 'Purchased against billed, drug by drug'],
+  ['PBM report', 'Shortage exposure grouped by payer'],
+  ['Billed report and BIN search', 'Any claim by drug, date, payer or BIN'],
+  ['Aberrant report', 'Early refills and unusual quantities'],
+  ['Document vault', 'Invoices and signatures, kept together'],
+];
+
+const anatomy = [
+  { key: 'ndc', head: 'NDC', val: '12345-0678-90', title: 'The NDC', body: 'The code for one exact product and package. BatchRx matches on it, because an auditor compares purchases and claims for the same NDC.' },
+  { key: 'drug', head: 'Drug', val: 'Lisinopril 10 mg', title: 'The drug name', body: 'The name and strength in words, so the line can be read without looking the code up.' },
+  { key: 'bought', head: 'Purchased', val: '300', title: 'Units purchased', body: 'Every unit on your invoices for the period, from primary and secondary wholesalers, with packs converted to units.' },
+  { key: 'billed', head: 'Billed', val: '330', title: 'Units billed', body: 'Every unit on the claims you submitted for the same period, across all payers.' },
+  { key: 'bal', head: 'Balance', val: '−30', title: 'The balance', body: 'Purchased minus billed. A negative number means you billed more than your invoices show, and that is the number an auditor looks for.' },
+  { key: 'payers', head: 'Payers', val: '3', title: 'Payers on the line', body: 'How many payers the drug was billed to. Open it to see how the short units divide between them.' },
+];
+
+const results = [
+  { tone: 'ok', name: 'Matched', n: '0', means: 'Your invoices cover every unit you billed.', act: 'Nothing to do. Keep the invoices in the vault.' },
+  { tone: 'over', name: 'Over', n: '+60', means: 'You bought more than you billed. The rest is stock on the shelf.', act: 'Nothing to do for an audit.' },
+  { tone: 'short', name: 'Short', n: '−30', means: 'You billed more than your invoices show.', act: 'Find the cause now, while there is no deadline.' },
+];
+
+const causes = [
+  { key: 'second', name: 'A wholesaler is missing', what: 'You bought the drug from a secondary wholesaler and that invoice was never added.', see: 'The balance is negative by about one order’s worth of units.', fix: 'Upload the secondary wholesaler’s invoices for the period and the line recalculates.' },
+  { key: 'ndc', name: 'The claim used another NDC', what: 'The drug on the shelf and the NDC on the claim are different products, often another manufacturer.', see: 'One NDC is short and a sister NDC of the same drug is over by a similar amount.', fix: 'Review the claims for that drug in the billed report and correct the NDC going forward.' },
+  { key: 'pack', name: 'The pack size was counted wrong', what: 'A bottle of 100 was counted as a bottle of 30, or the other way round.', see: 'The shortage is a round multiple of a pack size.', fix: 'Check the invoice line against the product’s pack size.' },
+  { key: 'dates', name: 'The purchase is outside the dates', what: 'The stock was bought just before the period started, and the report only looks inside it.', see: 'The drug is short this period and was over in the one before.', fix: 'Widen the date range so the purchase and the claims sit in the same report.' },
+  { key: 'move', name: 'Stock came from another store', what: 'Another of your pharmacies bought the drug and transferred it to this one.', see: 'This store is short and the other store is over for the same NDC.', fix: 'Keep the transfer record with the invoices so the purchase can be shown.' },
+];
+
+const asks = [
+  { q: 'Which drugs am I short on this month?', by: 'Inventory report', how: 'Sort the report by balance. Short drugs come first.', rows: [['Apixaban 5 mg', '−60'], ['Lisinopril 10 mg', '−30'], ['Losartan 50 mg', '−10']] },
+  { q: 'Which payer would cost me the most?', by: 'PBM report', how: 'Short units are grouped by the payer they were billed to.', rows: [['Payer A', '$720'], ['Payer B', '$400'], ['Payer C', '$160']] },
+  { q: 'Who did we bill under this BIN?', by: 'BIN search', how: 'Type the BIN and get every claim billed under it.', rows: [['RX 0041 · Mar 14', '30 u'], ['RX 0043 · Mar 20', '60 u'], ['RX 0046 · Mar 28', '30 u']] },
+  { q: 'Which refills went out early?', by: 'Aberrant report', how: 'Refills that came sooner than the days supplied are listed for review.', rows: [['RX 0052', '9 days early'], ['RX 0067', '6 days early'], ['RX 0071', '5 days early']] },
+  { q: 'Where is the invoice for this drug?', by: 'Document vault', how: 'Invoices are stored with the period they belong to.', rows: [['Primary wholesaler', 'Oct 03'], ['Secondary wholesaler', 'Oct 17'], ['Signature log', 'Oct 18']] },
+  { q: 'How are my other stores doing?', by: 'Multi-location view', how: 'Each pharmacy’s open items appear on one screen.', rows: [['North', '0 open'], ['East', '2 open'], ['South', '1 open']] },
+];
+
+const moments = [
+  { tag: 'Every month', title: 'The routine check', steps: ['Export last month’s billed claims.', 'Add the month’s wholesaler invoices.', 'Read the inventory report.', 'Work through the short lines.'] },
+  { tag: 'When a letter arrives', title: 'The audit response', steps: ['Look up the claims the letter names.', 'Pull their invoices and signatures from the vault.', 'Go through the request with your specialist.', 'Send the response before the deadline.'] },
+  { tag: 'Any time, for owners', title: 'The check-in', steps: ['Open the multi-location view.', 'See which stores have open items.', 'Open the store that needs attention.', 'Leave the rest alone.'] },
+];
+
+const lanes = [
+  ['Export claims and invoices', 1, 0, 0],
+  ['Match every claim to a purchase', 0, 1, 0],
+  ['Flag shortages and unusual claims', 0, 1, 0],
+  ['Decide what each flag means', 1, 0, 1],
+  ['Keep invoices and signatures', 0, 1, 0],
+  ['Prepare the audit response', 1, 0, 1],
+  ['Send it to the payer', 1, 0, 0],
+] as const;
+
+const chores = [
+  ['Adding up purchases', 'Total each drug by hand from paper or PDF invoices.', 'Invoices are read and totalled per NDC.'],
+  ['Counting the secondary wholesaler', 'Easy to forget, and the usual reason a drug looks short.', 'Every wholesaler you upload is counted together.'],
+  ['Comparing to claims', 'Line the totals up against a billed export in a spreadsheet.', 'The inventory report does the comparison.'],
+  ['Finding one claim', 'Scroll or filter a long export for the right prescription.', 'Search by drug, date, payer or BIN.'],
+  ['Finding the paperwork', 'Look through folders for the invoice and the signature.', 'Both are in the document vault.'],
+  ['Answering the letter', 'Work out alone what the auditor is asking for.', 'A dedicated specialist works the audit with you.'],
+];
+
+const needs = [
+  { n: '1', title: 'A billed claims export', body: 'The claims report your pharmacy system already produces.', chips: pmsSystems },
+  { n: '2', title: 'Your wholesaler invoices', body: 'From every wholesaler you bought from in the period, primary and secondary.', chips: wholesalers.slice(0, 6) },
+  { n: '3', title: 'A date range', body: 'One month is enough for a first report. Use the same dates for both files.', chips: [] as string[] },
+];
+
+const fitYes = [
+  'You bill PBMs, Medicare or Medicaid.',
+  'You buy from more than one wholesaler.',
+  'You have had an audit, or expect one.',
+  'You want someone experienced beside you when a letter arrives.',
+  'You own more than one pharmacy and want one view of all of them.',
+];
+const fitNo = [
+  'You are looking for a pharmacy management system. BatchRx works beside the one you have.',
+  'You want software to order stock or fill prescriptions. BatchRx only checks what was bought and billed.',
+  'You do not bill third-party payers.',
+];
+
+const rest = testimonials.slice(1);
+
+const answers = [
+  ['Do I have to change my pharmacy system?', `No. BatchRx reads the exports your system already makes. It works with ${list(pmsSystems)}.`],
+  ['Which wholesalers can it read?', `${list(wholesalers)}. Primary and secondary wholesalers are counted together.`],
+  ['Where is my data kept?', 'On the Platform and Platform + Specialist plans it is stored securely in the cloud. The Desktop App runs on your own computer and keeps no data on the cloud. BatchRx is HIPAA compliant.'],
+  ['I already have an audit letter. Is it too late?', 'No. The two specialist plans include a dedicated specialist for desktop, onsite, CMS and investigative audits, who works the response with you.'],
+  ['Does it work for more than one pharmacy?', 'Yes. Owners see every location from one screen. Pricing is per pharmacy, per month.'],
+  ['Which payers does it cover?', `${list(payers)}.`],
+];
+
+const after = [
+  ['Create your account', 'Pick a plan and register your pharmacy.'],
+  ['Upload one month', 'Add a billed claims export and that month’s invoices.'],
+  ['Read your first report', 'See which drugs are matched, over and short.'],
+  ['Meet your specialist', 'On the specialist plans, a dedicated specialist joins you for every audit.'],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx — {THIS}</title>
+    <meta
+      name="description"
+      content={`BatchRx is audit software for pharmacies. It compares what you bought from wholesalers with what you billed, shows the difference, and pairs you with a specialist. From $${lowest} a month per pharmacy.`}
+    />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#0c0c0d" />
+  </head>
+  <body class="s7" data-spy={JSON.stringify(Object.fromEntries(nav.map((n) => [n.href, n.ids])))}>
+    <a href="#main" class="skip">Skip to content</a>
+
+    <!-- ================= NAV: section counter in the bar, progress line under it ================= -->
+    <Nav10 current={THIS} home={home} links={nav.map((n) => [n.name, n.href])}>
+      <a slot="extra" href="#top" class="s7-now" data-now aria-label="Current section">
+        <span data-now-n>01 / {total}</span><b data-now-t>{sections[0][1]}</b>
+      </a>
+      <div slot="below" class="s7-bar" aria-hidden="true"><i data-progress></i></div>
+    </Nav10>
+
+    <main id="main">
+      <!-- ================= 01 HERO ================= -->
+      <section class="panel hero s7-hero" id="top" data-sec aria-labelledby="hero-h">
+        <HeroField chips={[['Invoice matched', 56, 12], ['30 units short', 82, 92.5, 'warn']]} />
+        <div class="hero__head">
+          <h1 id="hero-h">
+            <span class="up"><span>Every claim you bill,</span></span>
+            <span class="up dim"><span>matched to a purchase.</span></span>
+          </h1>
+          <div class="hero__side">
+            <p>
+              BatchRx is audit software for pharmacies. It compares what you bought from your wholesalers with what
+              you billed, and shows you the difference before an auditor does.
+            </p>
+            <div class="hero__cta">
+              <a href={site.registerUrl} class="btn">Get started</a>
+              <a href="#tour" class="btn btn--ghost">See how it works</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__grid">
+          <div class="hero__art">
+            <svg viewBox="-800 -60 1400 560" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+              {heroTiles.map((t) => <polygon points={t.pts} fill={t.fill} />)}
+
+              <!-- what you bought -->
+              <polygon points={bought.top} fill="#9db2ff" />
+              <polygon points={bought.left} fill="#1f5bff" />
+              <polygon points={bought.right} fill="#0f45dc" />
+              <g transform={bought.mLeft} fill="#fff">
+                <text x="12" y="24" font-family="Geist Mono, monospace" font-size="9.5" letter-spacing="1.2">PURCHASED</text>
+                <text x="12" y="62" font-family="Google Sans Variable, sans-serif" font-size="34" letter-spacing="-1">300</text>
+                <text x="12" y="80" font-family="Geist Mono, monospace" font-size="9.5" letter-spacing="1.2">UNITS</text>
+              </g>
+              <g transform={floorA} font-family="Geist Mono, monospace" fill="rgba(255,255,255,.55)">
+                <text x="0" y="12" font-size="9.5" letter-spacing="1.2">WHOLESALER INVOICES</text>
+              </g>
+
+              <!-- what you billed, with the part no invoice covers -->
+              <polygon points={billed.left} fill="#3a3d43" />
+              <polygon points={billed.right} fill="#2b2d32" />
+              <polygon points={short.top} fill="#ffcf8f" />
+              <polygon points={short.left} fill="#ffb454" />
+              <polygon points={short.right} fill="#d98f30" />
+              <g transform={billed.mLeft} fill="#fff">
+                <text x="12" y="24" font-family="Geist Mono, monospace" font-size="9.5" letter-spacing="1.2">BILLED</text>
+                <text x="12" y="62" font-family="Google Sans Variable, sans-serif" font-size="34" letter-spacing="-1">330</text>
+                <text x="12" y="80" font-family="Geist Mono, monospace" font-size="9.5" letter-spacing="1.2">UNITS</text>
+              </g>
+              <g transform={floorB} font-family="Geist Mono, monospace" fill="rgba(255,255,255,.55)">
+                <text x="0" y="12" font-size="9.5" letter-spacing="1.2">BILLED CLAIMS</text>
+              </g>
+              <g font-family="Geist Mono, monospace">
+                <rect x="382" y="78" width="126" height="26" rx="5" fill="#ffb454" />
+                <text x="396" y="95" font-size="10" letter-spacing="1.2" fill="#0c0c0d">30 UNITS SHORT</text>
+                <path d="M438 104v40" stroke="#ffb454" stroke-width="1.5" />
+              </g>
+            </svg>
+
+            <div class="hero__card" data-rotator data-items={JSON.stringify(heroDrugs)}>
+              <div class="hero__card-top"><i class="sq"></i><span data-rot-title>{heroDrugs[0][0]}</span><span class="mono">Sample</span></div>
+              <p data-rot-body>{heroDrugs[0][1]}</p>
+              <div class="hero__bar"><i data-rot-bar></i></div>
+            </div>
+          </div>
+
+          <nav class="s7-ways" aria-label="Start where you are">
+            {
+              ways.map(([who, where, href], i) => (
+                <a href={href} class="s7-way">
+                  <small>{String(i + 1).padStart(2, '0')}</small>
+                  <b>{who}</b>
+                  <span>{where}</span>
+                </a>
+              ))
+            }
+          </nav>
+        </div>
+
+        <!-- Four facts about the product, as a mono line under the scene -->
+        <div class="s7-strip">
+          <span>Pharmacy audit software</span>
+          <span>From ${lowest} a month per pharmacy</span>
+          <span>HIPAA compliant</span>
+          <span>All 50 states</span>
+        </div>
+      </section>
+
+      <!-- ================= 02 IN PLAIN WORDS ================= -->
+      <section class="panel" id="what" data-sec aria-labelledby="what-h">
+        <div class="intro" data-rv>
+          <div class="s7-head"><span class="chip">{label('what')}</span><span class="mono">{count('what')}</span></div>
+          <h2 class="h2" id="what-h">BatchRx, <span class="dim">in plain words.</span></h2>
+          <p>
+            A PBM audit asks one thing: can you show that you bought the drugs you were paid for? BatchRx answers
+            that question every month, so the answer is ready when someone asks.
+          </p>
+        </div>
+        <dl class="s7-plain" data-rv-group>
+          {plain.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+        <p class="s7-note" data-rv><i class="sq"></i><span><b>What it is not:</b> a pharmacy system. BatchRx works from the exports your pharmacy system already makes, so nothing changes at the counter.</span></p>
+      </section>
+
+      <!-- ================= 03 THE IDEA ================= -->
+      <section class="panel panel--sand" id="idea" data-sec aria-labelledby="idea-h">
+        <div class="s7-two s7-two--stage" data-rv>
+          <div>
+            <div class="s7-head"><span class="chip">{label('idea')}</span><span class="mono">{count('idea')}</span></div>
+            <h2 class="h2" id="idea-h">Did you buy <span class="dim">what you billed?</span></h2>
+            <p class="s7-lede">
+              Each square is one unit of a drug you billed this month. Move the slider to change how many units your
+              invoices show. The squares that stay dark are the ones an auditor can ask about.
+            </p>
+            <div class="s7-slide">
+              <label for="idea-range">Units on your invoices <output data-idea-out for="idea-range">300</output></label>
+              <input id="idea-range" type="range" min="0" max="400" step="10" value="300" data-idea-range />
+              <div class="s7-slide__ends mono"><span>0</span><span>{BILLED} billed</span><span>400</span></div>
+            </div>
+          </div>
+          <div class="s7-waffle" data-idea data-state="short">
+            <div class="s7-waffle__top"><span class="mono">One drug · one month · sample</span><span class="mono">{BILLED} units billed</span></div>
+            <div class="s7-waffle__grid" aria-hidden="true">
+              {Array.from({ length: BILLED }, (_, i) => <i class:list={[{ on: i < 300 }]} />)}
+            </div>
+            <div class="s7-verdict" aria-live="polite">
+              <b data-idea-n>−30</b>
+              <div>
+                <strong data-idea-t>30 units short</strong>
+                <p data-idea-d>You billed more than your invoices show. A payer can take back what it paid for those units.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 04 PRODUCT TOUR ================= -->
+      <section class="panel" id="tour" data-sec aria-labelledby="tour-h">
+        <div class="intro" data-rv>
+          <div class="s7-head"><span class="chip">{label('tour')}</span><span class="mono">{count('tour')}</span></div>
+          <h2 class="h2" id="tour-h">The whole product, <span class="dim">in five screens.</span></h2>
+        </div>
+
+        <div class="s7-tour" data-tabs data-tour data-rv>
+          <div class="s7-tour__side">
+            <div class="s7-steps" role="tablist" aria-label="Product tour">
+              {
+                tour.map((t, i) => (
+                  <button type="button" role="tab" id={`tour-tab-${t.key}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`tour-${t.key}`} tabindex={i === 0 ? 0 : -1} data-tab={t.key}>
+                    <small>{i + 1}</small>
+                    <span><b>{t.title}</b><em>{t.body}</em></span>
+                    <i aria-hidden="true"></i>
+                  </button>
+                ))
+              }
+            </div>
+            <button type="button" class="s7-play" data-tour-play aria-pressed="true">Pause the tour</button>
+          </div>
+
+          <div class="s7-stage">
+            {/* 1 Upload */}
+            <div class="s7-win" role="tabpanel" id="tour-upload" aria-labelledby="tour-tab-upload" data-card="upload" tabindex="0">
+              <header><i class="sq"></i>New report<span class="mono">Sample data</span></header>
+              <div class="s7-files">
+                <div><span class="mono">Billed claims</span><b>billed-october.csv</b><small>13,016 claims · Oct 1 to 31</small><em>Read</em></div>
+                <div><span class="mono">Invoices</span><b>primary-wholesaler.csv</b><small>412 lines · Oct 1 to 31</small><em>Read</em></div>
+                <div><span class="mono">Invoices</span><b>secondary-wholesaler.csv</b><small>96 lines · Oct 1 to 31</small><em>Read</em></div>
+                <div class="is-empty"><span class="mono">Invoices</span><b>Add another wholesaler</b><small>Optional</small></div>
+              </div>
+              <footer><span>Period: October</span><span class="s7-go">Run report</span></footer>
+            </div>
+
+            {/* 2 Report */}
+            <div class="s7-win" role="tabpanel" id="tour-report" aria-labelledby="tour-tab-report" data-card="report" tabindex="0" hidden>
+              <header><i class="sq"></i>Inventory report · October<span class="mono">Sample data</span></header>
+              <table class="s7-table">
+                <thead><tr><th scope="col">Drug</th><th scope="col">Purchased</th><th scope="col">Billed</th><th scope="col">Balance</th><th scope="col">Result</th></tr></thead>
+                <tbody>
+                  {reportRows.map(([d, p, b, bal, s]) => <tr data-s={s}><th scope="row">{d}</th><td>{p}</td><td>{b}</td><td>{bal}</td><td><span class="s7-tag" data-s={s}>{status[s]}</span></td></tr>)}
+                </tbody>
+              </table>
+              <footer><span>5 of 1,284 drugs</span><span>2 short · 1 over · 2 matched</span></footer>
+            </div>
+
+            {/* 3 Drill down */}
+            <div class="s7-win" role="tabpanel" id="tour-drill" aria-labelledby="tour-tab-drill" data-card="drill" tabindex="0" hidden>
+              <header><i class="sq"></i>Lisinopril 10 mg · 30 units short<span class="mono">Sample data</span></header>
+              <div class="s7-drill">
+                <div>
+                  <span class="mono">Short units by payer</span>
+                  {[['Payer A', 18, 60], ['Payer B', 9, 30], ['Payer C', 3, 10]].map(([p, u, w]) => <div class="s7-meter"><span>{p}</span><i style={`--w:${w}%`}></i><b>{u} u</b></div>)}
+                </div>
+                <div>
+                  <span class="mono">Claims behind them</span>
+                  <ul>
+                    {[['RX 0041', 'Oct 04', '30 u'], ['RX 0058', 'Oct 11', '30 u'], ['RX 0073', 'Oct 19', '90 u'], ['RX 0090', 'Oct 27', '30 u']].map(([rx, d, u]) => <li><b>{rx}</b><span>{d}</span><span>{u}</span></li>)}
+                  </ul>
+                </div>
+              </div>
+              <footer><span>11 claims in October</span><span>Open in billed report</span></footer>
+            </div>
+
+            {/* 4 Fix */}
+            <div class="s7-win" role="tabpanel" id="tour-fix" aria-labelledby="tour-tab-fix" data-card="fix" tabindex="0" hidden>
+              <header><i class="sq"></i>Lisinopril 10 mg · resolve<span class="mono">Sample data</span></header>
+              <div class="s7-fix">
+                <div class="s7-fix__was"><span class="mono">Before</span><b>−30</b><small>300 purchased · 330 billed</small></div>
+                <div class="s7-fix__add"><span class="mono">Invoice added</span><b>secondary-wholesaler.csv</b><small>Oct 17 · 1 bottle of 30</small></div>
+                <div class="s7-fix__now"><span class="mono">After</span><b>0</b><small>330 purchased · 330 billed</small></div>
+              </div>
+              <footer><span>Invoice saved to the vault</span><span class="s7-tag" data-s="ok">Matched</span></footer>
+            </div>
+
+            {/* 5 Respond */}
+            <div class="s7-win" role="tabpanel" id="tour-respond" aria-labelledby="tour-tab-respond" data-card="respond" tabindex="0" hidden>
+              <header><i class="sq"></i>Desktop audit · 26 claims<span class="mono">Sample data</span></header>
+              <div class="s7-resp">
+                <ul>
+                  {['Claims found in the billed report', 'Invoices pulled from the vault', 'Signature logs pulled from the vault', 'Response reviewed with your specialist'].map((t) => <li><i class="sq"></i>{t}</li>)}
+                </ul>
+                <div><span class="mono">Documents</span><b>26 / 26</b><small>Ready to send</small></div>
+              </div>
+              <footer><span>Specialist assigned</span><span>Due in 9 days</span></footer>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 05 IN AND OUT ================= -->
+      <section class="panel" id="flow" data-sec aria-labelledby="flow-h">
+        <div class="intro" data-rv>
+          <div class="s7-head"><span class="chip">{label('flow')}</span><span class="mono">{count('flow')}</span></div>
+          <h2 class="h2" id="flow-h">Two kinds of file in. <span class="dim">Four reports and a vault out.</span></h2>
+        </div>
+
+        <div class="s7-flow" data-rv>
+          <div class="s7-flow__col">
+            <span class="mono">You upload</span>
+            {
+              inputs.map((x) => (
+                <div class="s7-box">
+                  <h3>{x.name}</h3>
+                  <p>{x.from}</p>
+                  <ul class="s7-chips">{x.chips.map((c) => <li>{c}</li>)}</ul>
+                </div>
+              ))
+            }
+          </div>
+          <div class="s7-flow__link" aria-hidden="true"></div>
+          <div class="s7-flow__core">
+            <span class="mono">BatchRx</span>
+            <i class="sq"></i>
+            <h3>Matches every claim to a purchase</h3>
+            <p>By NDC, for the dates you choose, across every wholesaler and every payer.</p>
+          </div>
+          <div class="s7-flow__link" aria-hidden="true"></div>
+          <div class="s7-flow__col">
+            <span class="mono">You get</span>
+            <ol class="s7-outs">
+              {outputs.map(([n, d]) => <li><b>{n}</b><span>{d}</span></li>)}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 06 READING A REPORT ================= -->
+      <section class="panel panel--sand" id="row" data-sec aria-labelledby="row-h">
+        <div class="intro" data-rv>
+          <div class="s7-head"><span class="chip">{label('row')}</span><span class="mono">{count('row')}</span></div>
+          <h2 class="h2" id="row-h">How to read <span class="dim">one line of the report.</span></h2>
+          <p>The inventory report has one line per drug. Choose a column to see what it tells you.</p>
+        </div>
+
+        <div class="s7-anat" data-tabs data-rv>
+          <div class="s7-anat__row" role="tablist" aria-label="Columns of the inventory report">
+            {
+              anatomy.map((a, i) => (
+                <button type="button" role="tab" id={`an-tab-${a.key}`} aria-selected={a.key === 'bal' ? 'true' : 'false'} aria-controls={`an-${a.key}`} tabindex={a.key === 'bal' ? 0 : -1} data-tab={a.key}>
+                  <small>{i + 1}</small>
+                  <span class="mono">{a.head}</span>
+                  <b>{a.val}</b>
+                </button>
+              ))
+            }
+          </div>
+          {
+            anatomy.map((a, i) => (
+              <div class="s7-anat__note" role="tabpanel" id={`an-${a.key}`} aria-labelledby={`an-tab-${a.key}`} data-card={a.key} hidden={a.key !== 'bal'} tabindex="0">
+                <small>{i + 1}</small>
+                <h3>{a.title}</h3>
+                <p>{a.body}</p>
+              </div>
+            ))
+          }
+          <p class="mono s7-anat__foot">Sample line · the NDC shown is not a real product</p>
+        </div>
+      </section>
+
+      <!-- ================= 07 THREE RESULTS ================= -->
+      <section class="panel" id="status" data-sec aria-labelledby="status-h">
+        <div class="intro" data-rv>
+          <div class="s7-head"><span class="chip">{label('status')}</span><span class="mono">{count('status')}</span></div>
+          <h2 class="h2" id="status-h">Every line ends <span class="dim">one of three ways.</span></h2>
+        </div>
+
+        <div class="s7-three" data-rv-group>
+          {
+            results.map((r) => (
+              <article class="s7-result" data-s={r.tone}>
+                <header><span class="s7-tag" data-s={r.tone}>{r.name}</span><b>{r.n}</b></header>
+                <dl>
+                  <div><dt>What it means</dt><dd>{r.means}</dd></div>
+                  <div><dt>What to do</dt><dd>{r.act}</dd></div>
+                </dl>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- ================= 08 WHY SHORT ================= -->
+      <section class="panel" id="causes" data-sec aria-labelledby="causes-h">
+        <div class="s7-pick" data-tabs data-rv>
+          <div>
+            <div class="s7-head"><span class="chip">{label('causes')}</span><span class="mono">{count('causes')}</span></div>
+            <h2 class="h2" id="causes-h">Short rarely means <span class="dim">the drug was never bought.</span></h2>
+            <p class="s7-lede">Most shortages are a records problem. These are the usual causes, and each one has a fix.</p>
+            <div class="tabs s7-list" role="tablist" aria-label="Causes of a shortage">
+              {
+                causes.map((c, i) => (
+                  <button type="button" role="tab" id={`cause-tab-${c.key}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`cause-${c.key}`} tabindex={i === 0 ? 0 : -1} data-tab={c.key}>{c.name}</button>
+                ))
+              }
+            </div>
+          </div>
+          <div class="s7-pick__stage">
+            {
+              causes.map((c, i) => (
+                <div class="s7-case" role="tabpanel" id={`cause-${c.key}`} aria-labelledby={`cause-tab-${c.key}`} data-card={c.key} hidden={i !== 0} tabindex="0">
+                  <h3><i class="sq"></i>{c.name}</h3>
+                  <dl>
+                    <div><dt>What happened</dt><dd>{c.what}</dd></div>
+                    <div><dt>What you see</dt><dd>{c.see}</dd></div>
+                    <div class="is-fix"><dt>The fix</dt><dd>{c.fix}</dd></div>
+                  </dl>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 09 QUESTIONS IT ANSWERS ================= -->
+      <section class="panel panel--card" id="ask" data-sec aria-labelledby="ask-h">
+        <div class="intro" data-rv>
+          <div class="s7-head"><span class="chip">{label('ask')}</span><span class="mono">{count('ask')}</span></div>
+          <h2 class="h2" id="ask-h">Pick a question. <span class="dim">See which screen answers it.</span></h2>
+        </div>
+
+        <div class="s7-ask" data-tabs data-rv>
+          <div class="s7-ask__qs" role="tablist" aria-label="Questions">
+            {
+              asks.map((a, i) => (
+                <button type="button" role="tab" id={`ask-tab-${i}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`ask-${i}`} tabindex={i === 0 ? 0 : -1} data-tab={`a${i}`}>{a.q}</button>
+              ))
+            }
+          </div>
+          {
+            asks.map((a, i) => (
+              <div class="s7-ask__a" role="tabpanel" id={`ask-${i}`} aria-labelledby={`ask-tab-${i}`} data-card={`a${i}`} hidden={i !== 0} tabindex="0">
+                <div>
+                  <span class="mono">Answered by</span>
+                  <h3>{a.by}</h3>
+                  <p>{a.how}</p>
+                </div>
+                <div class="s7-mini">
+                  <header><i class="sq"></i>{a.by}<span class="mono">Sample data</span></header>
+                  <ul>{a.rows.map(([k, v]) => <li><span>{k}</span><b>{v}</b></li>)}</ul>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- ================= 10 WHEN YOU USE IT ================= -->
+      <section class="panel" id="moments" data-sec aria-labelledby="moments-h">
+        <div class="intro" data-rv>
+          <div class="s7-head"><span class="chip">{label('moments')}</span><span class="mono">{count('moments')}</span></div>
+          <h2 class="h2" id="moments-h">Three times <span class="dim">you will open it.</span></h2>
+        </div>
+
+        <div class="s7-moments" data-rv-group>
+          {
+            moments.map((m) => (
+              <article>
+                <span class="chip chip--soft">{m.tag}</span>
+                <h3>{m.title}</h3>
+                <ol>{m.steps.map((s) => <li>{s}</li>)}</ol>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- ================= 11 WHO DOES WHAT ================= -->
+      <section class="panel panel--dark" id="lanes" data-sec aria-labelledby="lanes-h">
+        <div class="s7-two" data-rv>
+          <div>
+            <div class="s7-head"><span class="chip">{label('lanes')}</span><span class="mono">{count('lanes')}</span></div>
+            <h2 class="h2" id="lanes-h">Who does <span class="dim">which part.</span></h2>
+            <p class="s7-lede">
+              Your team supplies the files and makes the decisions. BatchRx does the matching and the filing. On the
+              specialist plans, an audit specialist works the response with you.
+            </p>
+            <p class="mono s7-key"><i class="s7-dot"></i> Does this step</p>
+          </div>
+          <table class="s7-lanes">
+            <thead>
+              <tr><th scope="col"><span class="s7-vh">Step</span></th><th scope="col">Your team</th><th scope="col">BatchRx</th><th scope="col">Specialist</th></tr>
+            </thead>
+            <tbody>
+              {
+                lanes.map(([step, a, b, c]) => (
+                  <tr>
+                    <th scope="row">{step}</th>
+                    {[a, b, c].map((on) => <td>{on ? <><i class="s7-dot"></i><span class="s7-vh">Yes</span></> : <span class="s7-vh">No</span>}</td>)}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 12 BEFORE AND AFTER ================= -->
+      <section class="panel" id="before" data-sec aria-labelledby="before-h">
+        <div class="s7-swap" data-swap data-mode="with" data-rv>
+          <div class="s7-swap__top">
+            <div>
+              <div class="s7-head"><span class="chip">{label('before')}</span><span class="mono">{count('before')}</span></div>
+              <h2 class="h2" id="before-h">The same six jobs, <span class="dim">done two ways.</span></h2>
+            </div>
+            <div class="s7-switch" role="group" aria-label="Show the work">
+              <button type="button" data-mode="without" aria-pressed="false">By hand</button>
+              <button type="button" data-mode="with" aria-pressed="true">With BatchRx</button>
+            </div>
+          </div>
+          <ol class="s7-jobs">
+            {
+              chores.map(([job, hand, br]) => (
+                <li>
+                  <b>{job}</b>
+                  <span data-for="without">{hand}</span>
+                  <span data-for="with">{br}</span>
+                  <i aria-hidden="true"></i>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= 13 WHAT YOU NEED ================= -->
+      <section class="panel panel--sand" id="need" data-sec aria-labelledby="need-h">
+        <div class="intro" data-rv>
+          <div class="s7-head"><span class="chip">{label('need')}</span><span class="mono">{count('need')}</span></div>
+          <h2 class="h2" id="need-h">Bring <span class="dim">three things.</span></h2>
+        </div>
+
+        <div class="s7-needs" data-rv-group>
+          {
+            needs.map((n) => (
+              <article>
+                <small>{n.n}</small>
+                <h3>{n.title}</h3>
+                <p>{n.body}</p>
+                {n.chips.length > 0 && <ul class="s7-chips">{n.chips.map((c) => <li>{c}</li>)}</ul>}
+              </article>
+            ))
+          }
+        </div>
+        <p class="s7-note" data-rv><i class="sq"></i><span>Nothing to install on the Platform plans, and no change to your pharmacy system. The Desktop App is installed on your own computer.</span></p>
+      </section>
+
+      <!-- ================= 14 IS IT A FIT ================= -->
+      <section class="panel" id="fit" data-sec aria-labelledby="fit-h">
+        <div class="intro" data-rv>
+          <div class="s7-head"><span class="chip">{label('fit')}</span><span class="mono">{count('fit')}</span></div>
+          <h2 class="h2" id="fit-h">Who it suits, <span class="dim">and who it doesn’t.</span></h2>
+        </div>
+
+        <div class="s7-fit" data-rv-group>
+          <div class="s7-fit__yes">
+            <h3>A good fit if</h3>
+            <ul>{fitYes.map((t) => <li>{t}</li>)}</ul>
+            <a href={site.registerUrl} class="btn">Get started</a>
+          </div>
+          <div class="s7-fit__no">
+            <h3>Probably not if</h3>
+            <ul>{fitNo.map((t) => <li>{t}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 15 TRACK RECORD ================= -->
+      <section class="panel panel--blue" id="proof" data-sec aria-labelledby="proof-h">
+        <div class="intro" data-rv>
+          <div class="s7-head"><span class="chip">{label('proof')}</span><span class="mono">{count('proof')}</span></div>
+          <h2 class="h2" id="proof-h">The record <span class="dim">so far.</span></h2>
+        </div>
+
+        <div class="s7-proof" data-rv>
+          <div class="s7-tape">
+            <div class="s7-tape__head"><span>BatchRx</span><span>To date</span></div>
+            <dl>
+              {stats.map((s) => <div><dt>{s.label}</dt><dd>{fmt(s)}</dd></div>)}
+            </dl>
+            <div class="s7-tape__foot">HIPAA compliant</div>
+          </div>
+          <figure class="story__quote s7-big">
+            <header><div>{testimonials[0].name}, <span>{testimonials[0].place}</span></div></header>
+            <blockquote>“{testimonials[0].quote}”</blockquote>
+            <div class="story__stats">
+              <div><b>12</b><small>Pharmacies</small></div>
+              <div><b>1</b><small>Screen</small></div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ================= 16 PHARMACIES ================= -->
+      <section class="panel" id="voices" data-sec aria-labelledby="voices-h">
+        <div class="intro" data-rv>
+          <div class="s7-head"><span class="chip">{label('voices')}</span><span class="mono">{count('voices')}</span></div>
+          <h2 class="h2" id="voices-h">From behind <span class="dim">the counter.</span></h2>
+        </div>
+
+        <div class="s7-voices" data-rv-group>
+          {
+            rest.map((t, i) => (
+              <figure>
+                <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+                <blockquote>“{t.quote}”</blockquote>
+                <figcaption><b>{t.name}</b><span>{t.place}</span></figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- ================= 17 PRICING ================= -->
+      <section class="panel" id="pricing" data-sec aria-labelledby="pricing-h">
+        <div class="intro" data-rv>
+          <div class="s7-head"><span class="chip">{label('pricing')}</span><span class="mono">{count('pricing')}</span></div>
+          <h2 class="h2" id="pricing-h">Three plans. <span class="dim">Each adds one thing.</span></h2>
+          <p>One monthly price per pharmacy. Every plan has all the reports.</p>
+        </div>
+
+        <div class="s7-ladder" data-rv-group>
+          {
+            plans.map((p, i) => (
+              <article class:list={[{ 'is-main': 'featured' in p && p.featured }]}>
+                <span class="mono">{i === 0 ? 'Starts with' : 'Adds'}</span>
+                <p class="s7-ladder__adds">{['The software', 'A specialist', 'Local storage'][i]}</p>
+                <h3>{p.name}</h3>
+                <p class="s7-ladder__price"><b>${p.price}</b><span>per pharmacy, per month</span></p>
+                <p>{p.line}</p>
+                <ul>{p.points.map((x) => <li>{x}</li>)}</ul>
+                <a href={site.registerUrl} class:list={['btn btn--block', { 'btn--ghost': !('featured' in p && p.featured) }]} aria-label={`Get started with ${p.name}`}>Get started</a>
+              </article>
+            ))
+          }
+        </div>
+        <p class="s7-ladder__foot">
+          <a href={`${base}/pricing`} class="more-link">Compare the plans in full <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d={ARROW}></path></svg></a>
+        </p>
+      </section>
+
+      <!-- ================= 18 COMMON QUESTIONS ================= -->
+      <section class="panel panel--card" id="answers" data-sec aria-labelledby="answers-h">
+        <div class="s7-pick s7-pick--qa" data-tabs data-rv>
+          <div>
+            <div class="s7-head"><span class="chip">{label('answers')}</span><span class="mono">{count('answers')}</span></div>
+            <h2 class="h2" id="answers-h">Asked before <span class="dim">most sign-ups.</span></h2>
+            <div class="tabs s7-list" role="tablist" aria-label="Common questions">
+              {
+                answers.map(([q], i) => (
+                  <button type="button" role="tab" id={`qa-tab-${i}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`qa-${i}`} tabindex={i === 0 ? 0 : -1} data-tab={`q${i}`}>{q}</button>
+                ))
+              }
+            </div>
+          </div>
+          <div class="s7-pick__stage">
+            {
+              answers.map(([q, a], i) => (
+                <div class="s7-case s7-case--qa" role="tabpanel" id={`qa-${i}`} aria-labelledby={`qa-tab-${i}`} data-card={`q${i}`} hidden={i !== 0} tabindex="0">
+                  <h3><i class="sq"></i>{q}</h3>
+                  <p>{a}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 19 AFTER YOU SIGN UP ================= -->
+      <section class="panel" id="next" data-sec aria-labelledby="next-h">
+        <div class="intro" data-rv>
+          <div class="s7-head"><span class="chip">{label('next')}</span><span class="mono">{count('next')}</span></div>
+          <h2 class="h2" id="next-h">What happens <span class="dim">after you click Get started.</span></h2>
+        </div>
+
+        <ol class="s7-track" data-rv-group>
+          {after.map(([t, d], i) => <li><small>{i + 1}</small><h3>{t}</h3><p>{d}</p></li>)}
+        </ol>
+      </section>
+
+      <!-- ================= 20 GET STARTED ================= -->
+      <section class="panel go s7-go-panel" id="start" data-sec aria-labelledby="go-h">
+        <div class="s7-head"><span class="chip">{label('start')}</span><span class="mono">{count('start')}</span></div>
+        <h2 class="h2" id="go-h">Find the shortage <span class="dim">first.</span></h2>
+        <div class="go__cta">
+          <a href={site.registerUrl} class="btn">Get started</a>
+          <a href={site.loginUrl} class="btn btn--ghost">Log in</a>
+        </div>
+        <p class="mono go__note">From ${lowest} a month per pharmacy · HIPAA compliant · All 50 states</p>
+        <div class="s7-go-art" aria-hidden="true">
+          <svg viewBox="-500 -150 1040 210" preserveAspectRatio="xMidYMid meet">
+            {
+              slabs.map((s) => (
+                <g>
+                  <polygon points={s.b.left} fill={s.left} />
+                  <polygon points={s.b.right} fill={s.right} />
+                  <polygon points={s.b.top} fill={s.top} />
+                </g>
+              ))
+            }
+          </svg>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================= FOOTER: every section listed above the base line ================= -->
+    <Foot10
+      current={THIS}
+      home={home}
+      blurb="BatchRx compares what your pharmacy bought with what it billed, and helps you answer the audit."
+      note="HIPAA compliant · all 50 states"
+      cols={[{ title: 'Account', links: [['Get started', site.registerUrl], ['Log in', site.loginUrl], ['Pricing', `${base}/pricing`]] }]}
+    >
+      <nav class="s7-index" aria-label="Sections on this page">
+        <div class="s7-index__top">
+          <h2>On this page</h2>
+          <a href="#top" class="s7-index__up">Back to top</a>
+        </div>
+        <ol>
+          {sections.map(([id, name], i) => <li><a href={`#${id}`}><small>{String(i + 1).padStart(2, '0')}</small>{name}</a></li>)}
+        </ol>
+      </nav>
+    </Foot10>
+
+    <!-- Phone-only shortcut bar -->
+    <div class="s7-dock on-dark" data-dock>
+      <a href="#pricing" class="btn btn--ghost btn--sm">Pricing</a>
+      <a href={site.registerUrl} class="btn btn--sm">Get started</a>
+    </div>
+
+    <script>
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* Progress line under the nav, phone shortcut bar */
+      const progress = document.querySelector<HTMLElement>('[data-progress]');
+      const dock = document.querySelector<HTMLElement>('[data-dock]');
+      const onScroll = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        if (progress) progress.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+        dock?.toggleAttribute('data-on', scrollY > innerHeight * 0.8 && scrollY < max - 500);
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', onScroll);
+      onScroll();
+
+      /* Section counter and lit header link */
+      const secs = [...document.querySelectorAll<HTMLElement>('[data-sec]')];
+      const nowN = document.querySelector('[data-now-n]');
+      const nowT = document.querySelector('[data-now-t]');
+      // Nav10 renders the links; each is lit while one of its sections (data-spy on <body>) is on screen.
+      const groups: Record<string, string[]> = JSON.parse(document.body.dataset.spy || '{}');
+      const spies = [...document.querySelectorAll<HTMLAnchorElement>('header nav[aria-label="Primary"] > a')];
+      let current = -1;
+      const spy = () => {
+        const line = innerHeight * 0.35;
+        let at = 0;
+        secs.forEach((s, i) => {
+          if (s.getBoundingClientRect().top <= line) at = i;
+        });
+        if (at === current) return;
+        current = at;
+        const sec = secs[at];
+        const name = sec.querySelector('.s7-head .chip')?.textContent ?? 'Overview';
+        if (nowN) nowN.textContent = `${String(at + 1).padStart(2, '0')} / ${secs.length}`;
+        if (nowT) nowT.textContent = name;
+        spies.forEach((a) => {
+          if ((groups[a.getAttribute('href') ?? ''] ?? []).includes(sec.id)) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      };
+      addEventListener('scroll', spy, { passive: true });
+      addEventListener('resize', spy);
+      spy();
+
+      /* Tabs: tour, report columns, causes, questions */
+      const pickers = new Map<HTMLElement, (key: string, focus?: boolean) => void>();
+      document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+        const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+        const select = (key: string, focus = false) => {
+          tabs.forEach((t) => {
+            const on = t.dataset.tab === key;
+            t.setAttribute('aria-selected', String(on));
+            t.tabIndex = on ? 0 : -1;
+            if (on && focus) t.focus();
+          });
+          root.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => (c.hidden = c.dataset.card !== key));
+        };
+        pickers.set(root, select);
+        tabs.forEach((t, i) => {
+          t.addEventListener('click', () => {
+            select(t.dataset.tab!);
+            root.dispatchEvent(new CustomEvent('s7:picked'));
+          });
+          t.addEventListener('keydown', (e) => {
+            const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+            if (!d) return;
+            e.preventDefault();
+            select(tabs[(i + d + tabs.length) % tabs.length].dataset.tab!, true);
+            root.dispatchEvent(new CustomEvent('s7:picked'));
+          });
+        });
+      });
+
+      /* Tour: plays through the five screens until the visitor takes over */
+      const tourEl = document.querySelector<HTMLElement>('[data-tour]');
+      const playBtn = document.querySelector<HTMLButtonElement>('[data-tour-play]');
+      if (tourEl && playBtn) {
+        const tabs = [...tourEl.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+        const select = pickers.get(tourEl)!;
+        let playing = !reduce;
+        const paint = () => {
+          tourEl.toggleAttribute('data-play', playing);
+          playBtn.setAttribute('aria-pressed', String(playing));
+          playBtn.textContent = playing ? 'Pause the tour' : 'Play the tour';
+        };
+        tourEl.addEventListener('animationend', (e) => {
+          if (!playing || !(e.target instanceof HTMLElement) || !e.target.closest('[data-tab]')) return;
+          const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+          select(tabs[(i + 1) % tabs.length].dataset.tab!);
+        });
+        tourEl.addEventListener('s7:picked', () => {
+          playing = false;
+          paint();
+        });
+        playBtn.addEventListener('click', () => {
+          playing = !playing;
+          paint();
+        });
+        // Only run while the tour is on screen.
+        new IntersectionObserver(([entry]) => tourEl.toggleAttribute('data-seen', entry.isIntersecting), { threshold: 0.35 }).observe(tourEl);
+        paint();
+      }
+
+      /* The idea: squares covered by invoices */
+      const range = document.querySelector<HTMLInputElement>('[data-idea-range]');
+      const idea = document.querySelector<HTMLElement>('[data-idea]');
+      if (range && idea) {
+        const cells = [...idea.querySelectorAll<HTMLElement>('.s7-waffle__grid i')];
+        const out = document.querySelector('[data-idea-out]')!;
+        const n = idea.querySelector('[data-idea-n]')!;
+        const t = idea.querySelector('[data-idea-t]')!;
+        const d = idea.querySelector('[data-idea-d]')!;
+        const billed = cells.length;
+        const paint = () => {
+          const bought = range.valueAsNumber;
+          const diff = bought - billed;
+          cells.forEach((c, i) => c.classList.toggle('on', i < bought));
+          out.textContent = String(bought);
+          idea.dataset.state = diff < 0 ? 'short' : diff === 0 ? 'ok' : 'over';
+          n.textContent = diff < 0 ? `−${-diff}` : diff === 0 ? '0' : `+${diff}`;
+          t.textContent = diff < 0 ? `${-diff} units short` : diff === 0 ? 'Matched' : `${diff} units over`;
+          d.textContent =
+            diff < 0
+              ? 'You billed more than your invoices show. A payer can take back what it paid for those units.'
+              : diff === 0
+                ? 'Your invoices cover every unit you billed. There is nothing for an auditor to question.'
+                : 'Your invoices cover every unit you billed. The extra units are stock on the shelf.';
+        };
+        range.addEventListener('input', paint);
+        paint();
+      }
+
+      /* Before and after switch */
+      document.querySelectorAll<HTMLElement>('[data-swap]').forEach((root) => {
+        const btns = [...root.querySelectorAll<HTMLButtonElement>('.s7-switch button')];
+        btns.forEach((b) =>
+          b.addEventListener('click', () => {
+            root.dataset.mode = b.dataset.mode;
+            btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          }),
+        );
+      });
+
+      /* Hero card rotator */
+      const rot = document.querySelector<HTMLElement>('[data-rotator]');
+      if (rot && !reduce) {
+        const items: string[][] = JSON.parse(rot.dataset.items || '[]');
+        const title = rot.querySelector('[data-rot-title]')!;
+        const body = rot.querySelector('[data-rot-body]')!;
+        const bar = rot.querySelector<HTMLElement>('[data-rot-bar]')!;
+        let k = 0;
+        const run = () => {
+          bar.classList.remove('run');
+          void bar.offsetWidth;
+          bar.classList.add('run');
+        };
+        bar.addEventListener('animationend', () => {
+          k = (k + 1) % items.length;
+          title.textContent = items[k][0];
+          body.textContent = items[k][1];
+          run();
+        });
+        run();
+      }
+    </script>
+  </body>
+</html>

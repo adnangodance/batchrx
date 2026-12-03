@@ -1,0 +1,310 @@
+@import './v10-1.css';
+
+/* BatchRx — Version 10 - 2 Codex. The same twenty sections as Version 10 - 1
+   (src/v10/Twenty.astro, styled by src/v10/v10-1.css above), read a second way. */
+
+/* 04 Numbers, on a blue card */
+.nums-panel {
+  background: var(--blue);
+}
+.nums-panel .chip {
+  color: #fff;
+}
+.nums > div {
+  border-left-color: rgba(255, 255, 255, 0.3);
+}
+.nums .mono:first-child {
+  color: rgba(255, 255, 255, 0.7);
+}
+.nums .mono:last-child {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* 05 Problem: three tints, the heading under its number */
+.cards--3 .card {
+  min-height: 0;
+  padding: clamp(24px, 2.6vw, 34px);
+}
+.cards--3 .card:nth-child(2) {
+  background: var(--sky);
+}
+.cards--3 .card:nth-child(3) {
+  color: rgba(255, 255, 255, 0.68);
+  background: var(--night);
+}
+.cards--3 .card:nth-child(3) h3 {
+  color: #fff;
+}
+.cards--3 .card:nth-child(3) .mono {
+  color: var(--ink);
+  background: #fff;
+}
+.cards--3 .card h3 {
+  margin-top: 0;
+  padding-top: clamp(48px, 6vw, 88px);
+  font-size: clamp(24px, 2.6vw, 34px);
+}
+
+/* 06 How it works: sand cards with large grey numerals */
+.steps li,
+.steps li:last-child {
+  color: var(--body);
+  background: var(--sand);
+  border-color: var(--sand);
+}
+.steps li:last-child h3 {
+  color: var(--ink);
+}
+.steps b,
+.steps li:last-child b {
+  display: block;
+  width: auto;
+  height: auto;
+  border: 0;
+  font: 400 clamp(64px, 7vw, 96px) / 0.9 var(--sans);
+  letter-spacing: -0.06em;
+  color: var(--sand-3);
+}
+.steps li:last-child b {
+  color: var(--blue);
+}
+.steps li:last-child .sq {
+  background: var(--blue);
+  box-shadow: 0 0 0 4px rgba(31, 91, 255, 0.18);
+}
+
+/* 08 Report, 12 Specialist, 15 Multi-store: a white sheet on a black stage */
+.split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+}
+.split--flip {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+.sheet-stage {
+  background: var(--night);
+}
+.sheet-stage--dots {
+  background: var(--night) radial-gradient(circle, rgba(255, 255, 255, 0.3) 1px, transparent 1.6px) 0 0 / 18px 18px;
+}
+.sheet {
+  color: var(--ink);
+  background: #fff;
+  box-shadow: none;
+}
+.sheet--sm {
+  max-width: 450px;
+}
+.sheet header {
+  border-bottom-color: var(--sand-2);
+  color: var(--ink);
+}
+.sheet header .mono,
+.sheet th {
+  color: var(--dim);
+}
+.sheet th {
+  background: var(--sand);
+}
+.sheet td {
+  border-top-color: var(--sand-2);
+}
+.sheet td:nth-child(2) {
+  color: var(--dim);
+}
+.sheet em,
+.sheet li:last-child b {
+  color: var(--green-ink);
+  background: rgba(61, 220, 151, 0.2);
+}
+.sheet em:is(.bad, .wait) {
+  color: var(--amber-ink);
+  background: rgba(255, 180, 84, 0.24);
+}
+.sheet li {
+  color: var(--body);
+}
+.sheet li + li {
+  border-top-color: var(--sand-2);
+}
+.sheet li b {
+  color: var(--ink);
+}
+.pull {
+  padding: 2px 0 2px 20px;
+  background: none;
+  border-left: 2px solid var(--blue);
+  border-radius: 0;
+  font-size: 21px;
+}
+
+/* 09 With and without: sand against blue */
+.vs__col--on {
+  color: #fff;
+  background: var(--blue);
+}
+.vs__col--on li {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.vs__col--on h3::after {
+  color: var(--blue);
+  background: #fff;
+}
+.vs li svg {
+  color: var(--blue);
+  background: #fff;
+}
+.vs h3 {
+  padding-bottom: 28px;
+}
+.vs li {
+  min-height: 64px;
+  align-items: center;
+}
+.vs li i {
+  margin-top: 0;
+}
+
+/* 11 Timeline: five white cards on the sand band, the first one marked */
+.tl {
+  gap: var(--gut);
+}
+.tl li,
+.tl li:last-child {
+  padding: 20px;
+  background: var(--paper);
+  border: 1px solid var(--sand-2);
+  border-top: 3px solid var(--sand-3);
+  border-radius: var(--r-md);
+}
+.tl li:first-child {
+  border-top-color: var(--blue);
+}
+.tl li::before {
+  content: none;
+}
+.tl h3 {
+  margin: 28px 0 10px;
+}
+
+/* 14 Testimonials: two by two, the first on white */
+.quote,
+.quote--on {
+  grid-column: span 6;
+  min-height: 0;
+}
+.quote blockquote,
+.quote--on blockquote {
+  max-width: none;
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.quote--on {
+  color: var(--ink);
+  background: #fff;
+}
+.quote--on header,
+.quote--on header b {
+  color: var(--ink);
+}
+.quote--on header i {
+  color: #fff;
+  background: var(--blue);
+}
+
+/* 16 Security: bordered cards on paper */
+.cards--night .card {
+  color: var(--body);
+  background: var(--paper);
+  border: 1px solid var(--sand-2);
+}
+.cards--night .card h3 {
+  color: var(--ink);
+}
+.cards--night .card .mono {
+  color: var(--blue);
+}
+
+/* 17 Coverage: a figure beside three plain lists */
+.cov {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+.cov__big b {
+  font-size: clamp(110px, 15vw, 220px);
+}
+.cov__lists {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+}
+.cov__lists h3 {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--sand-3);
+}
+.cov__lists ul {
+  display: block;
+  margin-top: 8px;
+}
+.cov__lists li {
+  padding: 7px 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: 15px;
+}
+
+/* 18 Pricing: the featured plan in blue */
+.plan--on {
+  color: rgba(255, 255, 255, 0.86);
+  background: var(--blue);
+}
+.plan--on h3::after {
+  color: var(--blue);
+  background: #fff;
+}
+.plan--on .plan__price .mono {
+  color: rgba(255, 255, 255, 0.8);
+}
+.plan--on .ticks svg {
+  color: var(--blue);
+  background: #fff;
+}
+.plan--on .btn {
+  color: var(--ink);
+  background: #fff;
+  border-color: #fff;
+}
+.plan--on .btn:hover {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+@media (max-width: 1000px) {
+  .split,
+  .split--flip,
+  .cov {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tl li,
+  .tl li:last-child {
+    padding: 20px;
+    border: 1px solid var(--sand-2);
+    border-top: 3px solid var(--sand-3);
+  }
+  .tl li:first-child {
+    border-top-color: var(--blue);
+  }
+  .quote,
+  .quote--on {
+    grid-column: span 12;
+  }
+}
+@media (max-width: 720px) {
+  .cov__lists,
+  .tl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

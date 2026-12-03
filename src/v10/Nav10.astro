@@ -1,0 +1,314 @@
+---
+/**
+ * The Version 10 nav for every Version 10 - N page: a floating dark bar that sits over the
+ * black hero, with the page's own links, the "Versions" menu, the "Version 10" menu and a
+ * mobile sheet. Styles are scoped, so nothing here collides with a page's own classes.
+ *
+ *   <Nav10 current="Version 10 - 1" home={`${base}/version-10-1`} links={[['Platform', '#platform'], ...]} />
+ *
+ * Slots: "extra" renders inside the bar, before Log in (a section counter, say);
+ *        "below" renders under the bar (a progress line, say).
+ * It also adds the `js` class to <html> and runs the rise-in for [data-rv] / [data-rv-group].
+ */
+import { site } from '../site';
+import { v10Variants, versions, LOGO } from './variants';
+
+interface Props {
+  current: string;
+  home: string;
+  links?: [label: string, href: string][];
+}
+const { current, home, links = [] } = Astro.props;
+---
+
+<script is:inline>
+  document.documentElement.classList.add('js');
+</script>
+<header class="nav">
+  <div class="wrap">
+    <div class="bar">
+      <a href={home} class="brand" aria-label="BatchRx home">
+        <svg viewBox="0 0 27.7279 27.7279" width="22" height="22" aria-hidden="true"><path d={LOGO} fill="currentColor"></path></svg>
+        batchrx
+      </a>
+      <nav class="links" aria-label="Primary">
+        {links.map(([t, href]) => <a href={href}>{t}</a>)}
+        <div class="drop">
+          <button type="button" aria-haspopup="true">Versions</button>
+          <div class="menu">
+            {versions.map(([t, href]) => <a href={href}>{t}</a>)}
+          </div>
+        </div>
+        <div class="drop">
+          <button type="button" aria-haspopup="true">Version 10</button>
+          <div class="menu menu--wide">
+            {v10Variants.map(([t, href]) => <a href={href} aria-current={t === current ? 'page' : undefined}>{t}</a>)}
+          </div>
+        </div>
+      </nav>
+      <div class="end">
+        <slot name="extra" />
+        <a href={site.loginUrl} class="login">Log in</a>
+        <a href={site.registerUrl} class="cta">Get started</a>
+        <button class="toggle" type="button" aria-expanded="false" aria-controls="nav10-sheet" data-nav10-toggle>
+          <span class="vh">Menu</span><i aria-hidden="true"></i><i aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+    <slot name="below" />
+    <nav class="sheet" id="nav10-sheet" aria-label="Mobile" hidden data-nav10-sheet>
+      {links.map(([t, href]) => <a href={href}>{t}</a>)}
+      <a href={site.loginUrl}>Log in</a>
+      <hr />
+      {v10Variants.map(([t, href]) => <a class="is-sub" href={href} aria-current={t === current ? 'page' : undefined}>{t}</a>)}
+      <hr />
+      {versions.map(([t, href]) => <a class="is-sub" href={href}>{t}</a>)}
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Mobile menu
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav10-toggle]');
+  const sheet = document.querySelector<HTMLElement>('[data-nav10-sheet]');
+  const setMenu = (open: boolean) => {
+    if (!toggle || !sheet) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    sheet.hidden = !open;
+  };
+  toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+  sheet?.addEventListener('click', (e) => (e.target as HTMLElement).closest('a') && setMenu(false));
+  addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
+
+  // Rise-in on first view; groups stagger their children.
+  const seen = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        seen.unobserve(e.target);
+      }),
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.06 },
+  );
+  document.querySelectorAll<HTMLElement>('[data-rv-group]').forEach((g) =>
+    [...g.children].forEach((c, i) => {
+      c.setAttribute('data-rv', '');
+      (c as HTMLElement).style.setProperty('--d', `${Math.min(i, 8) * 80}ms`);
+    }),
+  );
+  document.querySelectorAll('[data-rv]').forEach((el) => seen.observe(el));
+</script>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 12px;
+    z-index: 60;
+    height: 0;
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  .wrap {
+    width: 100%;
+    max-width: calc(var(--wrap, 1240px) + var(--pad, 24px) * 2);
+    margin-inline: auto;
+    padding-inline: var(--pad, 24px);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: 56px;
+    padding: 0 10px 0 18px;
+    color: #fff;
+    background: rgba(20, 21, 23, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: #fff;
+  }
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    font-size: 14px;
+  }
+  .links > a,
+  .drop > button {
+    padding: 8px 11px;
+    border-radius: 6px;
+    font: inherit;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.82);
+    transition:
+      color 0.2s,
+      background 0.2s;
+  }
+  .links > a:hover,
+  .drop:hover > button,
+  .drop:focus-within > button {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .drop {
+    position: relative;
+  }
+  .menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 180px;
+    max-height: calc(100vh - 110px);
+    overflow: auto;
+    margin-top: 10px;
+    padding: 6px;
+    background: #17181a;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition:
+      opacity 0.18s,
+      transform 0.18s,
+      visibility 0.18s;
+  }
+  .menu--wide {
+    width: 220px;
+  }
+  .drop::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 -12px;
+  }
+  .drop:hover .menu,
+  .drop:focus-within .menu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .menu a {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .menu a:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+  .menu a[aria-current],
+  .sheet a[aria-current] {
+    color: #3ddc97;
+  }
+  .end {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .login {
+    padding: 8px 12px;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .login:hover {
+    color: #fff;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: #fff;
+    background: #1f5bff;
+    transition: background 0.2s;
+  }
+  .cta:hover {
+    background: #0f45dc;
+  }
+  .toggle {
+    display: none;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    align-content: center;
+    gap: 6px;
+  }
+  .toggle i {
+    display: block;
+    width: 18px;
+    height: 1.5px;
+    background: #fff;
+    transition: transform 0.2s;
+  }
+  .toggle[aria-expanded='true'] i:first-of-type {
+    transform: translateY(3.75px) rotate(45deg);
+  }
+  .toggle[aria-expanded='true'] i:last-of-type {
+    transform: translateY(-3.75px) rotate(-45deg);
+  }
+  .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sheet {
+    margin-top: 8px;
+    padding: 10px;
+    background: #17181a;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    color: #fff;
+    max-height: calc(100vh - 100px);
+    overflow: auto;
+  }
+  .sheet a {
+    display: block;
+    padding: 11px 10px;
+    border-radius: 6px;
+  }
+  .sheet a.is-sub {
+    padding-block: 7px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .sheet hr {
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    margin: 8px 0;
+  }
+  @media (max-width: 1100px) {
+    .links,
+    .login {
+      display: none;
+    }
+    .toggle {
+      display: grid;
+    }
+  }
+  @media (min-width: 1101px) {
+    .sheet {
+      display: none;
+    }
+  }
+</style>

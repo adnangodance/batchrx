@@ -259,13 +259,14 @@ svg {
 .nav__links {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   margin-left: auto;
   font-size: 14px;
 }
 .nav__links > a,
 .nav__drop > button {
-  padding: 8px 12px;
+  padding: 8px 11px;
+  white-space: nowrap;
   border-radius: 6px;
   color: rgba(255, 255, 255, 0.82);
   transition:
@@ -298,6 +299,9 @@ svg {
     opacity 0.18s,
     transform 0.18s,
     visibility 0.18s;
+}
+.nav__menu--wide {
+  width: 220px;
 }
 .nav__menu::before {
   content: '';
@@ -1793,7 +1797,7 @@ svg {
 }
 .foot__grid {
   display: grid;
-  grid-template-columns: 1.3fr repeat(3, minmax(0, 0.8fr)) minmax(0, 1.4fr);
+  grid-template-columns: 1.3fr repeat(3, minmax(0, 0.8fr)) minmax(0, 1fr) minmax(0, 1.3fr);
   gap: 40px 24px;
 }
 .foot .brand {
@@ -1843,7 +1847,7 @@ svg {
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1060px) {
+@media (max-width: 1100px) {
   .nav__links,
   .nav__login {
     display: none;
@@ -1855,7 +1859,7 @@ svg {
     display: none;
   }
 }
-@media (min-width: 1061px) {
+@media (min-width: 1101px) {
   .sheet {
     display: none;
   }

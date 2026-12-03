@@ -13,6 +13,7 @@
  */
 import '../v10/v10.css';
 import { site, plans, stats, payers, pmsSystems, wholesalers, testimonials } from '../site';
+import { v10Variants } from '../v10/variants';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const year = new Date().getFullYear();
@@ -222,6 +223,12 @@ const startPlan = Math.max(0, plans.findIndex((p) => 'featured' in p && p.featur
                 {versions.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
               </div>
             </div>
+            <div class="nav__drop">
+              <button type="button" aria-haspopup="true">Version 10</button>
+              <div class="nav__menu nav__menu--wide">
+                {v10Variants.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+              </div>
+            </div>
           </nav>
           <div class="nav__end">
             <a href={site.loginUrl} class="nav__login">Log in</a>
@@ -235,7 +242,9 @@ const startPlan = Math.max(0, plans.findIndex((p) => 'featured' in p && p.featur
           {nav.map(([t, href]) => <a href={href}>{t}</a>)}
           <a href={site.loginUrl}>Log in</a>
           <hr />
-          {versions.map(([t, href]) => <a class="is-sub" href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+          {v10Variants.map(([t, href]) => <a class="is-sub" href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+          <hr />
+          {versions.filter(([t]) => t !== THIS).map(([t, href]) => <a class="is-sub" href={href}>{t}</a>)}
         </nav>
       </div>
     </header>
@@ -680,6 +689,12 @@ const startPlan = Math.max(0, plans.findIndex((p) => 'featured' in p && p.featur
               <ul>
                 <li><a href={site.loginUrl}>Log in</a></li>
                 <li><a href={site.registerUrl}>Get started</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>Version 10</h2>
+              <ul>
+                {v10Variants.map(([t, href]) => <li><a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a></li>)}
               </ul>
             </div>
             <div>
