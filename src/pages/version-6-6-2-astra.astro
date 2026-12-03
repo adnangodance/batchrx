@@ -1,0 +1,244 @@
+---
+import '../v9/v9.css';
+import '../v6/v6-6-2-astra.css';
+import AstraScene from '../v6/AstraScene.astro';
+import { payers, plans, pmsSystems, site, stats, testimonials, wholesalers } from '../site';
+import { v6Variants } from '../v6/variants';
+
+const name = 'Version 6 - 6.2 Astra';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const url = `${base}/version-6-6-2-astra`;
+const nav = [['The platform', '#trace'], ['Audit support', '#specialist'], ['Customers', '#pharmacies'], ['Pricing', '#pricing']];
+const records = [
+  { name: 'Invoice', title: 'Wholesaler invoice', code: 'INV 0317', color: 'mint', detail: 'The supplier’s invoice records what arrived, when it arrived and how many units the pharmacy purchased.', rows: [['Received', 'March 17'], ['Item', 'Sample NDC A'], ['Purchased', '100 units']] },
+  { name: 'Claim', title: 'Billed prescription', code: 'RX 0042', color: 'violet', detail: 'The billed record identifies the fill, quantity and payer. The NDC connects this entry to purchases for the same item.', rows: [['Filled', 'March 18'], ['Item', 'Sample NDC A'], ['Billed', '30 units']] },
+  { name: 'Pickup', title: 'Pickup record', code: 'LOG 0319', color: 'pink', detail: 'The pickup log adds the final piece of evidence for this fill. Use the prescription reference to find its supporting record.', rows: [['Collected', 'March 19'], ['Prescription', 'RX 0042'], ['Document', 'Signature log']] },
+];
+const claims = [
+  ['0041','Mar 14','Demo A','001101','30'], ['0042','Mar 18','Demo B','002202','30'], ['0043','Mar 20','Demo A','001101','60'],
+  ['0044','Mar 22','Demo C','003303','30'], ['0045','Mar 24','Demo B','002202','90'], ['0046','Mar 28','Demo C','003303','30'],
+];
+const balance = [['Dec', -20], ['Jan', 0], ['Feb', -10], ['Mar', 30]] as const;
+const formats = [
+  ['Desktop', 'Work from the requested claim list. Gather the invoices, billed records and pickup logs for the review period.'],
+  ['Onsite', 'Identify the files the visiting auditor has requested and make them easy for the pharmacy team to retrieve.'],
+  ['CMS', 'Work with your specialist to map the request to the pharmacy records that support each item.'],
+  ['Investigative', 'Bring the specific claims, correspondence and source records together for a focused review with your specialist.'],
+];
+const checks = ['Identify the payer and review period', 'Match the requested prescription references', 'Collect the listed invoices and pickup logs'];
+const stores = [['North', 'March closed', '0'], ['East', 'Invoice pending', '2'], ['West', 'March closed', '0'], ['South', 'In review', '1']];
+const directory = [{ label: 'Pharmacy systems', records: pmsSystems }, { label: 'Wholesalers', records: wholesalers }, { label: 'Payers', records: payers }];
+const questions = [
+  ['What should I gather for my first report?', 'Start with your billed export and purchase records from the same period. Include both primary and secondary wholesalers so the inventory comparison reflects all the purchases you have on file.'],
+  ['Can I look up just one prescription?', 'Yes. The billed report and BIN search let you narrow the records by drug, date, payer or BIN and inspect the claim you need.'],
+  ['Which plans include a specialist?', 'Platform + Specialist and Desktop App include a dedicated specialist for desktop, onsite, CMS and investigative audits.'],
+  ['Can I oversee several pharmacies?', 'Yes. The multi-location view brings pharmacy reports and open items together. Pricing is monthly per pharmacy.'],
+];
+const formatStat = (stat: typeof stats[number]) => `${stat.prefix ?? ''}${stat.value.toLocaleString('en-US')}${stat.suffix}`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>BatchRx — {name}</title>
+    <meta name="description" content="Trace purchases, billed claims and pickup records with BatchRx pharmacy audit software and specialist support."/>
+    <meta name="robots" content="noindex"/><meta name="theme-color" content="#ffffff"/>
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}/><link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`}/>
+  </head>
+  <body class="astra">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav a-nav">
+      <div class="nav__in">
+        <a href={url} class="brand" aria-label="BatchRx home"><span class="a-mark" aria-hidden="true"><i/><i/><i/><i/></span>batchrx</a>
+        <nav class="a-primary" aria-label="Primary">{nav.map(([label,href])=><a href={href}>{label}</a>)}
+          <details class="a-dropdown"><summary>Version 6</summary><div>{v6Variants.map(([label,href])=><a aria-current={label === name ? 'page' : undefined} href={href}>{label}</a>)}</div></details>
+        </nav>
+        <div class="nav__right"><a class="nav__login" href={site.loginUrl}>Log in</a><a class="btn btn--sm" href={site.registerUrl}>Get started</a>
+          <details class="a-dropdown a-mobile"><summary>Menu</summary><div>{nav.map(([label,href])=><a href={href}>{label}</a>)}<a href={site.loginUrl}>Log in</a><strong>Version 6</strong>{v6Variants.map(([label,href])=><a aria-current={label === name ? 'page' : undefined} href={href}>{label}</a>)}</div></details>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="a-main">
+      <section class="a-full a-hero" aria-labelledby="hero-title">
+        <div class="a-hero-copy"><p class="a-tag"><i/>Pharmacy audit software</p>
+          <h1 id="hero-title">Every claim has a paper trail.</h1>
+          <p class="a-lead">Trace a prescription from the wholesaler invoice to the billed claim. See where the quantities agree and which records need a closer look.</p>
+          <div class="a-actions"><a class="btn" href={site.registerUrl}>Get started</a><a class="a-link" href="#trace">Follow a claim <span aria-hidden="true">↓</span></a></div>
+        </div>
+        <figure class="a-machine"><div class="a-machine-top"><span class="a-tag"><i/>Inventory reconciliation</span><span class="a-cross" aria-hidden="true">+</span></div><AstraScene scene="reader"/><figcaption><span>Invoice → billed claim</span><span>Illustrative record</span></figcaption></figure>
+      </section>
+
+      <section id="trace" class="a-full a-trace" aria-labelledby="trace-title" data-tabs>
+        <div class="a-copy"><h2 id="trace-title">One fill, from invoice to pickup.</h2><p>Follow a single March prescription through the three records your team may need to produce.</p>
+          <div class="a-tabs" role="tablist" aria-label="Claim records">{records.map((r,i)=><button type="button" role="tab" id={`record-tab-${i}`} aria-controls={`record-${i}`} aria-selected={i===0} tabindex={i===0?0:-1}>{r.name}</button>)}</div>
+        </div>
+        <div class="a-records">{records.map((r,i)=><div class={`a-record a-${r.color}`} role="tabpanel" id={`record-${i}`} aria-labelledby={`record-tab-${i}`} hidden={i!==0} tabindex="0"><div class="a-record-top"><span class="a-type">Illustrative record</span><span class="a-type">{r.code}</span></div><h3>{r.title}</h3><dl class="a-dl">{r.rows.map(([k,v])=><div><dt>{k}</dt><dd>{v}</dd></div>)}</dl><p>{r.detail}</p><div class="a-barcode" aria-hidden="true"/></div>)}</div>
+      </section>
+
+      <section id="period" class="a-full a-period" aria-labelledby="period-title"><div class="a-copy"><h2 id="period-title">Give both exports the same dates.</h2><p>A March purchase file belongs beside the March billed file. Set the reporting window first so both sides of the comparison answer the same question.</p></div>
+        <figure class="a-period-fig"><figcaption class="a-caption">Illustrative reporting window</figcaption><div class="a-months"><span>February</span><b>March</b><span>April</span></div><div class="a-period-lines">{['Purchase file','Billed file'].map(l=><div><b>{l}</b><span>01</span><i/><span>31</span></div>)}</div></figure>
+      </section>
+
+      <section id="sources" class="a-full a-sources" aria-labelledby="sources-title"><header class="a-wide-head"><h2 id="sources-title">The second supplier can change the whole picture.</h2><p>Count the secondary invoice in this March example to see how a shortage changes when all purchases are present.</p></header>
+        <div class="a-source-grid"><div class="a-source-block"><span class="a-type">Primary wholesaler</span><b>200 <small>units</small></b><span>Invoice 0305</span></div><div class="a-source-block a-secondary"><span class="a-type">Secondary wholesaler</span><b>100 <small>units</small></b><label><input id="secondary-source" type="checkbox" checked/> Include invoice 0317</label></div><div class="a-source-result" aria-live="polite"><span class="a-type">Purchased less 270 billed</span><strong id="source-total">+30</strong><span id="source-desc">units above billed quantity</span></div></div>
+      </section>
+
+      <section class="a-half a-invoices" aria-labelledby="invoices-title"><div class="a-copy"><h2 id="invoices-title">Read a delivery by its line items.</h2><p>Keep the item, pack size and purchase date together. They explain how the wholesaler arrived at the unit total.</p></div>
+        <figure class="a-receipt-wrap"><div class="a-receipt"><span class="a-type">Illustrative invoice</span><h3>Delivery 0317</h3><dl class="a-dl"><div><dt>Item</dt><dd>Sample NDC A</dd></div><div><dt>Packs received</dt><dd>1 × 100</dd></div><div><dt>Units received</dt><dd>100</dd></div></dl><div class="a-barcode" aria-hidden="true"/></div></figure>
+      </section>
+      <section class="a-half a-dispense" aria-labelledby="dispense-title"><div class="a-copy"><h2 id="dispense-title">See where the billed units went.</h2><p>The billed report keeps each fill visible. A monthly total can take you back to the individual prescriptions behind it.</p></div>
+        <figure class="a-tally"><figcaption class="a-caption">March billed file · illustrative</figcaption><dl class="a-dl"><div><dt>March 14–18</dt><dd>60 units</dd></div><div><dt>March 20–22</dt><dd>90 units</dd></div><div><dt>March 24–28</dt><dd>120 units</dd></div></dl><div class="a-tally-total"><b>270</b><span>units billed<br/>across 6 fills</span></div></figure>
+      </section>
+
+      <section id="units" class="a-full a-math" aria-labelledby="units-title"><div class="a-copy"><h2 id="units-title">Try the inventory math.</h2><p>Change the pack count, pack size or billed quantity. A negative result means the billed units exceed the purchases entered here.</p></div>
+        <div class="a-math-board"><span class="a-caption">Illustrative unit comparison</span><div class="a-math-fields">{[['packs','Packs',3],['size','Units per pack',100],['billed','Billed units',270]].map(([id,title,value],i)=><label for={`math-${id}`}><span>{title}</span><input type="number" id={`math-${id}`} min={i===1?1:0} max="999999" step="1" value={value}/></label>)}</div><div class="a-math-result"><span>Purchased − billed</span><output id="math-answer" for="math-packs math-size math-billed" aria-live="polite">+30 units</output></div></div>
+      </section>
+
+      <section class="a-half a-balance" aria-labelledby="balance-title"><div class="a-copy"><h2 id="balance-title">Read a balance over time.</h2><p>Compare the purchased and billed totals month by month. An earlier shortage can point you to the next file to check.</p></div>
+        <figure class="a-balance-chart"><figcaption class="a-caption">Unit balance · illustrative</figcaption><div class="a-bars">{balance.map(([month,value])=><div><span>{value>0?'+':''}{value}</span><i style={`--bar:${Math.abs(value)*1.45}px;--fill:${value<0?'var(--a-pink)':'var(--green)'}`} class:list={[value<0&&'is-negative',value===0&&'is-zero']}/><b>{month}</b></div>)}</div></figure>
+      </section>
+      <section class="a-half a-payer" aria-labelledby="payer-title"><div class="a-copy"><h2 id="payer-title">Know which payer to open first.</h2><p>The PBM report groups shortage exposure by payer so your team can decide where to start its review.</p></div>
+        <figure class="a-rank"><figcaption class="a-caption">Illustrative exposure by payer</figcaption>{[['Demo A',720,90],['Demo B',400,50],['Demo C',160,20]].map(([payer,total,width])=><div><span>{payer}</span><i style={`--w:${width}%`}/><b>${total}</b></div>)}</figure>
+      </section>
+
+      <section id="lookup" class="a-full a-lookup" aria-labelledby="lookup-title"><header class="a-wide-head"><h2 id="lookup-title">Find the claim behind a BIN.</h2><p>Search this sample billed file by BIN, fill date, payer or prescription number. Each result keeps the quantity next to the claim.</p></header>
+        <div class="a-searchbar"><label for="claim-search">Search sample claims</label><div class="a-search-field"><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" fill="none"/><path d="m12 12 6 6" stroke="currentColor"/></svg><input id="claim-search" type="search" placeholder="Try 002202 or RX 0042" autocomplete="off"/></div><output id="claim-count" for="claim-search" aria-live="polite">6 claims</output></div>
+        <div class="a-table-scroll" tabindex="0" role="region" aria-label="Sample billed claims"><table class="a-table"><thead><tr>{['Prescription','Fill date','Payer','BIN','Units'].map(h=><th scope="col">{h}</th>)}</tr></thead><tbody>{claims.map(([rx,date,payer,bin,units])=><tr data-claim><th scope="row">RX {rx}</th><td>{date}</td><td>{payer}</td><td>{bin}</td><td>{units}</td></tr>)}</tbody></table></div><p id="claim-empty" hidden>No matching claims. Try a different BIN, date or prescription number.</p>
+      </section>
+
+      <section class="a-half a-interval" aria-labelledby="interval-title"><div class="a-copy"><h2 id="interval-title">Look closer at a refill interval.</h2><p>An early refill flag gives the pharmacist a specific timeline to review alongside the underlying claims.</p></div><figure class="a-dates"><figcaption class="a-caption">Illustrative refill history</figcaption><div><span><b>02</b>April fill</span><i/><span><b>18</b>Next fill</span></div><p>16 days between billed fills</p></figure></section>
+      <section class="a-half a-quantity" aria-labelledby="quantity-title"><div class="a-copy"><h2 id="quantity-title">Spot the fill that changed size.</h2><p>A quantity spike is a reason to inspect the record. The surrounding fills give that change context.</p></div><figure class="a-quantity-chart"><figcaption class="a-caption">Illustrative billed quantities</figcaption><div>{[30,30,30,90].map((n,i)=><div><b>{n}</b><i style={`--height:${n*.85}px`}/><span>Fill {i+1}</span></div>)}</div></figure></section>
+
+      <section id="vault" class="a-full a-vault" aria-labelledby="vault-title"><figure class="a-file-fig"><AstraScene scene="files"/></figure><div class="a-copy"><h2 id="vault-title">Keep the evidence with the work.</h2><p>The document vault gives the pharmacy one place for invoices and signature logs. When a payer asks for a record, start with the file you already collected.</p><ul class="a-simple-list"><li>Wholesaler invoices</li><li>Signed pickup logs</li><li>Records for audit response packets</li></ul></div></section>
+
+      <section class="a-full a-pickup" aria-labelledby="pickup-title"><div class="a-copy"><h2 id="pickup-title">Connect a pickup to the right fill.</h2><p>A prescription reference ties the signature record to the billed claim. Check that reference before including the log in a response.</p></div><figure class="a-stubs"><div><span class="a-type">Billed claim</span><b>RX 0042</b><small>Filled March 18</small></div><span class="a-binding" aria-hidden="true">↔</span><div><span class="a-type">Signature log</span><b>RX 0042</b><small>Pickup March 19</small></div><figcaption>Illustrative record match</figcaption></figure></section>
+
+      <section id="request" class="a-half a-request" aria-labelledby="request-title"><div class="a-copy"><h2 id="request-title">Read the request before pulling files.</h2><p>Work through this sample checklist to turn the payer’s letter into a concrete records request.</p></div><fieldset class="a-checks"><legend>Sample request checklist</legend>{checks.map((c)=><label><input type="checkbox" data-request-check/>{c}</label>)}<output id="check-total" aria-live="polite">0 of 3 checked</output></fieldset></section>
+      <section class="a-half a-packet" aria-labelledby="packet-title"><div class="a-copy"><h2 id="packet-title">Build a packet a reviewer can follow.</h2><p>Place each supporting record behind its claim reference. The contents page shows what the packet includes.</p></div><figure class="a-contents"><figcaption class="a-caption">Illustrative packet · RX 0042</figcaption><ol>{[['Billed claim','01'],['Wholesaler invoice','02'],['Pickup log','03']].map(([k,v])=><li><span>{k}</span><i/><b>{v}</b></li>)}</ol></figure></section>
+
+      <section id="specialist" class="a-full a-specialist" aria-labelledby="specialist-title"><div class="a-copy"><h2 id="specialist-title">Hand your specialist the whole case.</h2><p>Bring the audit letter, the claims it names and the records you have located. Your dedicated specialist can help review the scope and assemble a response.</p></div><article class="a-brief"><header><span class="a-tag"><i/>Audit handoff</span><span class="a-type">Sample brief</span></header><h3>March desktop request</h3><dl class="a-dl"><div><dt>In scope</dt><dd>One billed fill</dd></div><div><dt>Located</dt><dd>Invoice and claim</dd></div><div><dt>Still needed</dt><dd>Signed pickup record</dd></div></dl></article></section>
+
+      <section class="a-full a-formats" aria-labelledby="formats-title"><header class="a-wide-head"><h2 id="formats-title">What kind of audit landed?</h2><p>Open the audit type to see how a pharmacy and its specialist can start preparing.</p></header><div class="a-format-list">{formats.map(([title,desc],i)=><details open={i===0}><summary>{title}<span aria-hidden="true"/></summary><p>{desc}</p></details>)}</div></section>
+
+      <section class="a-full a-followup" aria-labelledby="followup-title"><div class="a-copy"><h2 id="followup-title">Pick up where a follow-up left off.</h2><p>When a payer comes back with a narrower question, follow the original claim reference to the specific supporting document.</p></div><figure class="a-exchange"><figcaption class="a-caption">Illustrative follow-up</figcaption><div><span>Original request</span><b>Records for RX 0042</b></div><div><span>Follow-up item</span><b>Pickup on March 19</b></div><div><span>Record to retrieve</span><b>Signature log 0319</b></div></figure></section>
+
+      <section id="locations" class="a-full a-locations" aria-labelledby="locations-title"><header class="a-wide-head"><h2 id="locations-title">Keep the open work in sight across stores.</h2><p>See which pharmacy has finished its reconciliation and where a missing invoice still needs someone’s attention.</p></header><div class="a-storegrid">{stores.map(([store,status,open],i)=><article><div class={`a-shop a-shop-${i}`} aria-hidden="true"><i/><b/><span/></div><h3>{store}</h3><p>{status}</p><div class="a-shop-foot"><span>Open items</span><b>{open}</b></div></article>)}</div><p class="a-example">Illustrative locations and records</p></section>
+
+      <section id="pharmacies" class="a-full a-network" aria-labelledby="network-title"><div class="a-network-label"><span class="a-tag"><i/>Customer story</span><h2 id="network-title">NY State Pharmacy Group</h2><div class="a-twelve" aria-hidden="true">{Array.from({length:12},()=><i/>)}</div></div><figure><blockquote>“{testimonials[0].quote}”</blockquote><figcaption>{testimonials[0].name} <span>/</span> {testimonials[0].place}</figcaption></figure></section>
+
+      <section id="connections" class="a-full a-connections" aria-labelledby="connections-title" data-tabs><div class="a-copy"><h2 id="connections-title">Find the names already on your files.</h2><p>Browse the pharmacy systems, wholesalers and payers that BatchRx works with.</p><div class="a-tabs" role="tablist" aria-label="Supported systems">{directory.map((d,i)=><button type="button" role="tab" id={`dir-tab-${i}`} aria-controls={`dir-${i}`} aria-selected={i===0} tabindex={i===0?0:-1}>{d.label}</button>)}</div></div><div class="a-directory">{directory.map((d,i)=><div id={`dir-${i}`} role="tabpanel" aria-labelledby={`dir-tab-${i}`} hidden={i!==0} tabindex="0"><div class="a-directory-head"><span>{d.label}</span><b>{String(d.records.length).padStart(2,'0')} listed</b></div><ul>{d.records.map(n=><li>{n}</li>)}</ul></div>)}</div></section>
+
+      <section class="a-full a-scale" aria-labelledby="scale-title"><h2 id="scale-title">The work behind BatchRx.</h2><div>{stats.map(s=><article><b>{formatStat(s)}</b><p>{s.label}</p></article>)}</div></section>
+
+      <section class="a-full a-voices" aria-labelledby="voices-title"><div class="a-copy"><h2 id="voices-title">At the independent pharmacy counter.</h2></div><div class="a-voices-grid">{[testimonials[1],testimonials[2]].map(t=><figure><blockquote>“{t.quote}”</blockquote><figcaption><b>{t.name}</b> {t.place}</figcaption></figure>)}</div></section>
+
+      <section id="desktop" class="a-full a-desktop" aria-labelledby="desktop-title"><div class="a-copy"><h2 id="desktop-title">Choose where the records live.</h2><p>The Platform plans store data in the cloud. For pharmacies that need local storage, the Desktop App runs on the pharmacy’s own computer and keeps data off the cloud.</p><a class="a-link" href="#pricing">See the plans <span aria-hidden="true">↓</span></a></div><figure class="a-desktop-art"><AstraScene scene="desk"/><figcaption class="a-caption">Desktop App · local storage</figcaption></figure></section>
+
+      <section class="a-full a-own" aria-labelledby="own-title"><h2 id="own-title">Who will work the next audit?</h2><div><article><span class="a-type">Platform</span><h3>Your pharmacy team</h3><p>Use the reports, BIN search and vault to investigate discrepancies and prepare the records in-house.</p></article><article><span class="a-type">Specialist plans</span><h3>Your team + a specialist</h3><p>Use the same platform and bring a dedicated audit specialist into the review and response.</p></article></div></section>
+
+      <section id="pricing" class="a-full a-prices" aria-labelledby="prices-title"><header class="a-wide-head"><h2 id="prices-title">One monthly price per pharmacy.</h2><p>Choose the tools, audit support and storage model that fit your team.</p></header><div class="a-planwall">{plans.map(p=><article><h3>{p.name}</h3><p class="a-price"><b>${p.price}</b><span>/ month</span></p><p>{p.line}</p><ul>{p.points.map(item=><li>{item}</li>)}</ul><a class="btn" href={site.registerUrl} aria-label={`Get started with ${p.name}`}>Get started</a></article>)}</div></section>
+
+      <section class="a-full a-budget" aria-labelledby="budget-title"><div class="a-copy"><h2 id="budget-title">Price it for your locations.</h2><p>See the monthly total when every pharmacy in your group uses the same plan.</p></div><div class="a-budget-calc"><label for="budget-plan">Plan<select id="budget-plan">{plans.map(p=><option value={p.price} selected={p.id==='specialist'}>{p.name}</option>)}</select></label><label for="budget-stores">Locations<input id="budget-stores" type="number" min="1" max="9999" step="1" value="3"/></label><div><span>Monthly total</span><output id="budget-total" for="budget-plan budget-stores" aria-live="polite">${(plans.find(p=>p.id==='specialist')!.price*3).toLocaleString('en-US')}</output></div></div></section>
+
+      <section id="questions" class="a-full a-faq" aria-labelledby="faq-title"><div class="a-copy"><h2 id="faq-title">Before your first report.</h2></div><div class="a-faq-items">{questions.map(([q,a])=><details><summary>{q}<span aria-hidden="true"/></summary><p>{a}</p></details>)}</div></section>
+
+      <section id="start" class="a-full a-close" aria-labelledby="close-title"><div class="a-copy"><h2 id="close-title">Bring one month into focus.</h2><p>Start with the records already on your counter. Bring your purchases, billed claims and audit evidence together in BatchRx.</p><div class="a-actions"><a class="btn" href={site.registerUrl}>Get started</a><a class="a-link" href={site.loginUrl}>Log in <span aria-hidden="true">↗</span></a></div></div><figure><AstraScene scene="close"/></figure></section>
+    </main>
+    <footer class="foot a-foot"><div class="foot__cols"><div><h2>Product</h2><a href="#trace">Claim records</a><a href="#lookup">BIN search</a><a href="#vault">Document vault</a></div><div><h2>Pharmacies</h2><a href="#specialist">Audit support</a><a href="#locations">Multi-location view</a><a href="#connections">Supported systems</a></div><div><h2>Account</h2><a href="#pricing">Pricing</a><a href={site.registerUrl}>Get started</a><a href={site.loginUrl}>Log in</a></div><div><h2>Version 6</h2>{v6Variants.map(([label,href])=><a href={href} aria-current={label===name?'page':undefined}>{label}</a>)}</div></div><svg class="foot__word" viewBox="0 0 1000 232" role="img" aria-label="batchrx"><text x="-6" y="196" font-size="262" textLength="1010" lengthAdjust="spacingAndGlyphs">batchrx</text></svg><div class="foot__end"><span>Pharmacy audit software</span><span>© {new Date().getFullYear()} BatchRx</span></div></footer>
+  </body>
+</html>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(root => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const activate = (selected: HTMLButtonElement) => {
+      for (const tab of tabs) {
+        const active = tab === selected;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
+        if (panel) panel.hidden = !active;
+      }
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(tab));
+      tab.addEventListener('keydown', event => {
+        const destinations: Record<string, number> = { ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1 };
+        const destination = destinations[event.key];
+        if (destination === undefined) return;
+        event.preventDefault();
+        activate(tabs[destination]);
+        tabs[destination].focus();
+      });
+    });
+  });
+
+  const source = document.querySelector<HTMLInputElement>('#secondary-source')!;
+  function updateSource() {
+    document.getElementById('source-total')!.textContent = source.checked ? '+30' : '−70';
+    document.getElementById('source-desc')!.textContent = source.checked ? 'units above billed quantity' : 'units short of billed quantity';
+    document.querySelector('.a-source-result')!.classList.toggle('a-short', !source.checked);
+  }
+  source.addEventListener('change', updateSource);
+  updateSource();
+
+  const mathFields = Array.from(document.querySelectorAll<HTMLInputElement>('.a-math-fields input'));
+  function updateMath() {
+    const output = document.getElementById('math-answer')!;
+    if (mathFields.some(input => !input.value || !input.validity.valid)) {
+      output.textContent = 'Enter valid whole numbers';
+      return;
+    }
+    const [count, size, billed] = mathFields.map(input => input.valueAsNumber);
+    const delta = count * size - billed;
+    output.textContent = `${delta > 0 ? '+' : ''}${delta.toLocaleString('en-US')} ${Math.abs(delta)===1?'unit':'units'}`;
+  }
+  mathFields.forEach(input => input.addEventListener('input', updateMath));
+  updateMath();
+
+  const search = document.querySelector<HTMLInputElement>('#claim-search')!;
+  const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('[data-claim]'));
+  function filterClaims() {
+    const query = search.value.trim().toLowerCase();
+    let matches = 0;
+    for (const row of rows) {
+      const searchable = Array.from(row.cells, cell => cell.textContent?.trim()).join(' ').toLowerCase();
+      row.hidden = !searchable.includes(query);
+      if (!row.hidden) matches++;
+    }
+    document.getElementById('claim-count')!.textContent = `${matches} ${matches === 1 ? 'claim' : 'claims'}`;
+    document.getElementById('claim-empty')!.hidden = matches !== 0;
+  }
+  search.addEventListener('input', filterClaims);
+  filterClaims();
+
+  const checks = Array.from(document.querySelectorAll<HTMLInputElement>('[data-request-check]'));
+  function updateChecks() {
+    document.getElementById('check-total')!.textContent = `${checks.filter(check => check.checked).length} of ${checks.length} checked`;
+  }
+  checks.forEach(check => check.addEventListener('change', updateChecks));
+  updateChecks();
+
+  const plan = document.querySelector<HTMLSelectElement>('#budget-plan')!;
+  const locations = document.querySelector<HTMLInputElement>('#budget-stores')!;
+  function updateBudget() {
+    const total = document.getElementById('budget-total')!;
+    total.textContent = locations.value && locations.validity.valid
+      ? `$${(Number(plan.value) * locations.valueAsNumber).toLocaleString('en-US')}`
+      : 'Enter 1–9,999 locations';
+  }
+  plan.addEventListener('change', updateBudget);
+  locations.addEventListener('input', updateBudget);
+  updateBudget();
+
+  document.querySelectorAll<HTMLDetailsElement>('.a-dropdown').forEach(menu => {
+    const summary = menu.querySelector('summary')!;
+    menu.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menu.open) { menu.open = false; summary.focus(); }
+    });
+    menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
+    document.addEventListener('click', event => {
+      if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    });
+  });
+</script>

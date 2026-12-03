@@ -1,0 +1,1255 @@
+/* ==========================================================================
+   BatchRx — Version 6 - 9.
+   Fifteen radically different, high-craft interactive sections built strictly
+   in the Version 6 aesthetic (src/v9/v9.css): dotted sage field, white panels,
+   notched .gap dividers, #000 ink, #14e56f BatchRx green, sage/mint/lime/sky
+   surfaces, Inter Variable regular jumbo type, and Geist Mono technical labels.
+   ========================================================================== */
+
+[hidden] {
+  display: none !important;
+}
+
+.sblock {
+  scroll-margin-top: 76px;
+}
+
+.sblock[data-hidden-preview='true'] {
+  display: none;
+}
+
+/* Scroll progress hairline under sticky nav */
+.nav-prog {
+  position: fixed;
+  top: 63px;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: var(--green);
+  z-index: 65;
+  pointer-events: none;
+}
+
+/* ---------- Shared Editorial Primitives ---------- */
+.v9-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: clamp(24px, 3.2vw, 42px);
+}
+
+.v9-head__copy {
+  max-width: 62ch;
+}
+
+.v9-head__copy .h2 {
+  margin-top: 18px;
+}
+
+.v9-head__copy p {
+  margin-top: 14px;
+  font-size: 16.5px;
+  line-height: 1.46;
+  color: var(--body);
+  max-width: 54ch;
+}
+
+.v9-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v9-pill {
+  padding: 9px 14px;
+  font: 400 12px/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--sage);
+  border: 1px solid var(--sage-3);
+  color: #000;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.v9-pill:hover {
+  background: var(--lime);
+}
+
+.v9-pill[aria-selected='true'],
+.v9-pill[aria-pressed='true'] {
+  background: #000;
+  border-color: #000;
+  color: var(--green);
+}
+
+/* ---------- 01. HERO — Intent Router + Live "Drag to Reconcile" Split Curtain ---------- */
+.hero9 {
+  display: grid;
+  grid-template-columns: 1.02fr 0.98fr;
+  gap: clamp(20px, 3vw, 40px);
+  align-items: stretch;
+}
+
+.hero9__left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+}
+
+.hero9__h1 {
+  margin-top: 16px;
+  font-size: clamp(44px, 5.2vw, 78px);
+  line-height: 0.98;
+  letter-spacing: -0.038em;
+  max-width: 12.5ch;
+}
+
+.hero9__intent {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hero9__sub {
+  margin-top: 16px;
+  font-size: 17.5px;
+  line-height: 1.46;
+  color: var(--body);
+  max-width: 46ch;
+  min-height: 3em;
+}
+
+.hero9__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.hero9__proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--sage-2);
+  font: 400 12px/1.3 var(--mono);
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.hero9__proof b {
+  color: #000;
+  font-weight: 500;
+}
+
+/* Interactive Drag-to-Reconcile Split Curtain */
+.curtain-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.curtain {
+  position: relative;
+  min-height: 440px;
+  flex: 1;
+  border: 1px solid #000;
+  overflow: hidden;
+  user-select: none;
+  background: #fff;
+}
+
+.curtain__layer {
+  position: absolute;
+  inset: 0;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.curtain__before {
+  background: #111;
+  color: #fff;
+}
+
+.curtain__after {
+  background: var(--sage) radial-gradient(#bfe6c3 1px, transparent 1.2px) 0 0 / 5px 5px;
+  color: #000;
+  clip-path: inset(0 0 0 var(--cut, 52%));
+}
+
+.curtain__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--cut, 52%);
+  width: 3px;
+  background: var(--green);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.curtain__knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  background: var(--green);
+  color: #000;
+  border: 2px solid #000;
+  display: grid;
+  place-items: center;
+  font: 600 13px/1 var(--mono);
+}
+
+.curtain__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 8;
+  margin: 0;
+}
+
+.curtain__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(128, 128, 128, 0.4);
+  font: 400 11.5px/1.2 var(--mono);
+  text-transform: uppercase;
+}
+
+.curtain__rows {
+  display: grid;
+  gap: 8px;
+}
+
+.curtain__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  font-size: 13.5px;
+}
+
+.curtain__before .curtain__row {
+  background: #1c1c1c;
+  border-left: 3px solid #ff5a4f;
+}
+
+.curtain__after .curtain__row {
+  background: #fff;
+  border-left: 3px solid var(--green);
+}
+
+.curtain__total {
+  margin-top: auto;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.curtain__before .curtain__total {
+  background: #241010;
+  color: #ff8e86;
+}
+
+.curtain__after .curtain__total {
+  background: #000;
+  color: var(--green);
+}
+
+.curtain__total b {
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.curtain__hint {
+  display: flex;
+  justify-content: space-between;
+  font: 400 11.5px/1.2 var(--mono);
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+/* ---------- 02. PBM EXTRAPOLATION SIMULATOR (200-Claim Dot Field) ---------- */
+.extrap {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: var(--gut);
+}
+
+.extrap__ctrl {
+  padding: 24px;
+  background: var(--sage);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.extrap__stat {
+  padding: 20px;
+  background: #000;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.extrap__stat b {
+  font-size: clamp(40px, 4.8vw, 66px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--green);
+}
+
+.extrap__stat.is-danger b {
+  color: #ff6b61;
+}
+
+.extrap__stage {
+  padding: 22px;
+  background: #0b0b0b;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.extrap__dots {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 5px;
+}
+
+.extrap__dot {
+  aspect-ratio: 1 / 1;
+  background: #232323;
+  transition: background 0.16s;
+}
+
+.extrap__dot.is-safe {
+  background: var(--green);
+}
+
+.extrap__dot.is-hit {
+  background: #ff5a4f;
+}
+
+/* ---------- 03. AUDIT NOTICE X-RAY (Interactive Redacted Letter) ---------- */
+.xray {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: var(--gut);
+}
+
+.xray__doc {
+  padding: 28px;
+  background: var(--sage);
+  border: 1px solid #000;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.xray__doc-top {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #000;
+  text-transform: uppercase;
+  font-size: 11.5px;
+}
+
+.xray__hot {
+  display: inline;
+  padding: 2px 6px;
+  background: #fff;
+  border: 1px solid #000;
+  cursor: pointer;
+  font: inherit;
+  transition: background 0.14s, color 0.14s;
+}
+
+.xray__hot:hover {
+  background: var(--lime);
+}
+
+.xray__hot[aria-selected='true'] {
+  background: var(--green);
+  color: #000;
+  font-weight: 500;
+}
+
+.xray__rail {
+  padding: 26px;
+  background: #000;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.xray__rail h3 {
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.xray__rail p {
+  font-size: 15.5px;
+  line-height: 1.48;
+  color: #cfcfcf;
+}
+
+.xray__answer {
+  margin-top: auto;
+  padding: 16px;
+  background: #122619;
+  border-left: 3px solid var(--green);
+}
+
+/* ---------- 04. RECEIPT-TO-DISPENSE WATERFALL ---------- */
+.wf-svg {
+  width: 100%;
+  height: auto;
+  background: var(--sage);
+  border: 1px solid var(--sage-2);
+  margin-top: 16px;
+}
+
+/* ---------- 05. DUAL-CLOCK DAY-IN-THE-LIFE STORYBOARD ---------- */
+.dclock {
+  display: grid;
+  gap: 10px;
+}
+
+.dclock__row {
+  display: grid;
+  grid-template-columns: 110px 1fr 1fr;
+  gap: var(--gut);
+  align-items: stretch;
+}
+
+.dclock__time {
+  padding: 18px 14px;
+  background: #000;
+  color: var(--green);
+  font: 500 14px/1.2 var(--mono);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dclock__counter {
+  padding: 18px 20px;
+  background: var(--sage);
+}
+
+.dclock__auto {
+  padding: 18px 20px;
+  background: var(--lime);
+  border-left: 3px solid #000;
+}
+
+.dclock__counter b,
+.dclock__auto b {
+  display: block;
+  font-size: 17px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+.dclock__counter p,
+.dclock__auto p {
+  margin-top: 4px;
+  font-size: 14.5px;
+  color: var(--body);
+}
+
+/* ---------- 06. PACK-SIZE & UNIT CONVERSION SANDBOX ---------- */
+.pack-box {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.pack-side {
+  padding: 22px;
+  background: var(--sage);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pack-side--out {
+  background: var(--lime);
+  border: 1px solid #000;
+}
+
+.pack-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pack-b {
+  padding: 8px 10px;
+  background: #000;
+  color: var(--green);
+  font: 400 12px/1 var(--mono);
+}
+
+.pack-side--out .pack-b {
+  background: #fff;
+  color: #000;
+  border: 1px solid #000;
+}
+
+.pack-eq {
+  display: grid;
+  place-items: center;
+  font: 500 28px/1 var(--mono);
+  padding: 0 8px;
+}
+
+/* ---------- 07. FAX-TO-FILED SPECIALIST DESK SIMULATOR ---------- */
+.desk {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: var(--gut);
+}
+
+.desk__inbox {
+  display: grid;
+  gap: 8px;
+}
+
+.desk__msg {
+  padding: 16px 18px;
+  background: var(--sage);
+  border: 1px solid transparent;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: all 0.14s;
+}
+
+.desk__msg:hover {
+  background: var(--lime);
+}
+
+.desk__msg[aria-selected='true'] {
+  background: #000;
+  color: #fff;
+}
+
+.desk__msg[aria-selected='true'] .mono {
+  color: var(--green);
+}
+
+.desk__view {
+  padding: 24px;
+  background: var(--sage) radial-gradient(#bfe6c3 1px, transparent 1.2px) 0 0 / 5px 5px;
+  border: 1px solid var(--sage-2);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.desk__reply {
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.desk__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.desk__file {
+  padding: 6px 10px;
+  background: var(--lime);
+  font: 400 11.5px/1.2 var(--mono);
+}
+
+/* ---------- 08. MULTI-STORE COMMAND BOARD ---------- */
+.net {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: var(--gut);
+}
+
+.net__rail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.net__btn {
+  padding: 14px 16px;
+  background: var(--sage);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  transition: background 0.14s;
+}
+
+.net__btn[aria-selected='true'] {
+  background: #000;
+  color: #fff;
+}
+
+.net__btn[aria-selected='true'] span {
+  color: var(--green);
+}
+
+.net__board {
+  padding: 24px;
+  background: var(--sage);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+.net__kpi {
+  padding: 18px;
+  background: #fff;
+}
+
+.net__kpi b {
+  display: block;
+  margin-top: 8px;
+  font-size: 34px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.net__wide {
+  grid-column: 1 / -1;
+  padding: 18px;
+  background: #000;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ---------- 09. 5-SECOND AUDIT VULNERABILITY DIAGNOSTIC ---------- */
+.diag {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: var(--gut);
+}
+
+.diag__qs {
+  display: grid;
+  gap: 8px;
+}
+
+.diag__q {
+  padding: 16px 18px;
+  background: var(--sage);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.diag__q strong {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.diag__toggle {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+
+.diag__toggle button {
+  padding: 7px 14px;
+  font: 400 12px/1 var(--mono);
+  text-transform: uppercase;
+  background: #fff;
+  border: 1px solid var(--sage-3);
+  cursor: pointer;
+}
+
+.diag__toggle button[aria-pressed='true'] {
+  background: #000;
+  border-color: #000;
+  color: var(--green);
+}
+
+.diag__score {
+  padding: 26px;
+  background: #000;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.diag__num {
+  font-size: 72px;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  color: var(--green);
+}
+
+/* ---------- 10. INTERACTIVE ZERO-CLOUD DATA-FLOW SWITCH ---------- */
+.vflow {
+  margin-top: 18px;
+  padding: 26px;
+  background: var(--sage) radial-gradient(#bfe6c3 1px, transparent 1.2px) 0 0 / 5px 5px;
+  border: 1px solid var(--sage-2);
+}
+
+.vflow__nodes {
+  display: grid;
+  grid-template-columns: 1fr auto 1.35fr auto 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.vflow__node {
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #000;
+}
+
+.vflow__node--boundary {
+  background: #000;
+  color: #fff;
+  border: 2px solid var(--green);
+}
+
+.vflow__arr {
+  font: 400 22px/1 var(--mono);
+  text-align: center;
+}
+
+/* ---------- 11. 2D AUDIT TRIGGER RISK QUADRANT ---------- */
+.quad-wrap {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: var(--gut);
+}
+
+.quad {
+  position: relative;
+  height: 360px;
+  background:
+    linear-gradient(to right, transparent 49.8%, var(--sage-3) 49.8%, var(--sage-3) 50.2%, transparent 50.2%),
+    linear-gradient(to bottom, transparent 49.8%, var(--sage-3) 49.8%, var(--sage-3) 50.2%, transparent 50.2%),
+    var(--sage);
+  border: 1px solid #000;
+}
+
+.quad__ax {
+  position: absolute;
+  font: 400 10.5px/1 var(--mono);
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.quad__pt {
+  position: absolute;
+  transform: translate(-50%, 50%);
+  padding: 7px 10px;
+  background: #fff;
+  border: 1px solid #000;
+  font: 500 11.5px/1.1 var(--mono);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s, background 0.14s;
+}
+
+.quad__pt:hover {
+  background: var(--lime);
+}
+
+.quad__pt[aria-selected='true'] {
+  background: #000;
+  color: var(--green);
+  z-index: 3;
+}
+
+.quad__detail {
+  padding: 24px;
+  background: var(--lime);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- 12. PROPORTIONAL COST SCALE (1 Recoupment vs. 1 Year BatchRx) ---------- */
+.scale-bars {
+  display: grid;
+  gap: 16px;
+}
+
+.scale-row {
+  padding: 18px 20px;
+  background: var(--sage);
+}
+
+.scale-row__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.scale-row__top b {
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.scale-track {
+  height: 28px;
+  background: #fff;
+}
+
+.scale-fill {
+  height: 100%;
+  background: #000;
+}
+
+.scale-fill--green {
+  background: var(--green);
+}
+
+/* ---------- 13. ASYMMETRIC PROOF BENTO MOSAIC ---------- */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--gut);
+}
+
+.bento__card {
+  padding: 22px;
+  background: var(--sage);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bento__c7 { grid-column: span 7; }
+.bento__c5 { grid-column: span 5; }
+.bento__c4 { grid-column: span 4; }
+.bento__c8 { grid-column: span 8; }
+
+.bento__card--dark {
+  background: #000;
+  color: #fff;
+}
+
+.bento__card--green {
+  background: var(--green);
+  color: #000;
+}
+
+.bento__big {
+  font-size: clamp(46px, 5.4vw, 76px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.bento__quote {
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- 14. LIVE MULTI-LOCATION PRICING ---------- */
+.pr9__ctrl {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: var(--sage);
+}
+
+.pr9__ctrl input[type='range'] {
+  width: 170px;
+  accent-color: #000;
+  cursor: pointer;
+}
+
+.pr9__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gut);
+}
+
+.pr9__card {
+  padding: 20px;
+  background: var(--sage);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pr9__card--on {
+  background: var(--green);
+}
+
+.pr9__price {
+  font-size: clamp(46px, 5vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.pr9__ticks {
+  list-style: none;
+  margin: 4px 0 12px;
+  padding: 12px 0 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.16);
+  display: grid;
+  gap: 8px;
+  font-size: 14.5px;
+}
+
+.pr9__ticks li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+/* ---------- 15. MONUMENTAL CLOSING — 28-COLUMN ISOMETRIC WAVE ---------- */
+.close9 {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.close9__h2 {
+  margin-top: 18px;
+  font-size: clamp(36px, 4.4vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.032em;
+  max-width: 17ch;
+}
+
+.close9__form {
+  margin-top: 24px;
+  display: flex;
+  gap: 8px;
+  width: min(500px, 100%);
+}
+
+.close9__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #000;
+  font-size: 15px;
+}
+
+.close9__wave {
+  width: 100%;
+  margin-top: 30px;
+  background: var(--sage) radial-gradient(#bfe6c3 1px, transparent 1.2px) 0 0 / 5px 5px;
+  padding: 14px;
+}
+
+.close9__wave svg {
+  width: 100%;
+  max-height: 220px;
+}
+
+/* ---------- Subtle Slide-Over Section Guide Drawer ---------- */
+.guide-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #000;
+  color: #fff;
+  border: 1px solid #262626;
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+
+.guide-fab:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000;
+}
+
+.guide-fab__dot {
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+}
+
+.guide-fab:hover .guide-fab__dot {
+  background: #000;
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(2px);
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  width: min(560px, 100vw);
+  background: #080808;
+  color: #fff;
+  border-left: 1px solid #242424;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.45);
+}
+
+.drawer__head {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid #222;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.drawer__head .mono {
+  color: var(--green);
+}
+
+.drawer__head h2 {
+  margin-top: 6px;
+  font-size: 21px;
+}
+
+.drawer__close {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #333;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.drawer__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sbtn {
+  padding: 8px 11px;
+  font: 400 11.5px/1.2 var(--mono);
+  text-transform: uppercase;
+  border: 1px solid #383838;
+  background: #121212;
+  color: #fff;
+  cursor: pointer;
+}
+
+.sbtn:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.sbtn--green,
+.sbtn[aria-pressed='true'] {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000;
+}
+
+.drawer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #222;
+}
+
+.drawer__item {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #1e1e1e;
+}
+
+.drawer__pick {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border: 1px solid #484848;
+  color: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.drawer__item[data-kept='true'] .drawer__pick {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000;
+}
+
+.drawer__item-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.drawer__item-top a {
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.drawer__item-top a:hover {
+  color: var(--green);
+}
+
+.drawer__tag {
+  font: 400 10px/1.2 var(--mono);
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1px solid #333;
+  color: #9e9e9e;
+}
+
+.drawer__item[data-kept='true'] .drawer__tag {
+  border-color: rgba(20, 229, 111, 0.45);
+  color: var(--green);
+}
+
+.drawer__does {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: #bdbdbd;
+}
+
+.drawer__foot {
+  padding: 14px 22px;
+  border-top: 1px solid #222;
+  background: #000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.drawer__foot b {
+  color: var(--green);
+}
+
+.agy-toast {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 110;
+  padding: 10px 16px;
+  background: #000;
+  color: var(--green);
+  border: 1px solid var(--green);
+  font: 400 12.5px/1.3 var(--mono);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1040px) {
+  .hero9,
+  .extrap,
+  .xray,
+  .pack-box,
+  .desk,
+  .net,
+  .diag,
+  .vflow__nodes,
+  .quad-wrap,
+  .pr9__grid {
+    grid-template-columns: 1fr;
+  }
+  .dclock__row {
+    grid-template-columns: 1fr;
+  }
+  .net__board {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bento__c7,
+  .bento__c5,
+  .bento__c4,
+  .bento__c8 {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 720px) {
+  .v9-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .extrap__dots {
+    grid-template-columns: repeat(10, 1fr);
+  }
+  .net__board {
+    grid-template-columns: 1fr;
+  }
+  .close9__form {
+    flex-direction: column;
+  }
+}

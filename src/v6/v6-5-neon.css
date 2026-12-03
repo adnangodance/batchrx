@@ -1,0 +1,1633 @@
+/* ==========================================================================
+   BatchRx — Version 6 - 5 Neon.
+   Built strictly on Version 6's base stylesheet (src/v9/v9.css):
+   dotted sage field, crisp white panels, notched .gap dividers, #000 ink,
+   #14e56f BatchRx green, sage/mint/lime/sky tones, Inter Variable regular
+   jumbo headings, Geist Mono labels, and square architectural geometry.
+   Houses 30 completely distinct, production-grade landing page sections
+   plus an unobtrusive slide-over section guide for shortlisting 8–10.
+   ========================================================================== */
+
+[hidden] {
+  display: none !important;
+}
+
+.sblock {
+  scroll-margin-top: 76px;
+}
+
+.sblock[data-hidden-preview='true'] {
+  display: none;
+}
+
+/* ---------- Shared Section Typography & Layout Helpers ---------- */
+.nx-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: clamp(24px, 3vw, 40px);
+}
+
+.nx-head__copy {
+  max-width: 60ch;
+}
+
+.nx-head__copy .h2 {
+  margin-top: 20px;
+}
+
+.nx-head__copy p {
+  margin-top: 14px;
+  font-size: 16.5px;
+  line-height: 1.46;
+  color: var(--body);
+  max-width: 52ch;
+}
+
+.nx-split {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: var(--gut);
+  align-items: stretch;
+}
+
+.nx-split--even {
+  grid-template-columns: 1fr 1fr;
+}
+
+.nx-split--flip > :first-child {
+  order: 2;
+}
+
+.nx-box {
+  padding: clamp(18px, 2.2vw, 28px);
+  background: var(--sage);
+}
+
+.nx-box--dark {
+  background: #000;
+  color: #fff;
+}
+
+.nx-box--green {
+  background: var(--green);
+  color: #000;
+}
+
+.nx-box--lime {
+  background: var(--lime);
+}
+
+.nx-box--dots {
+  background: var(--sage) radial-gradient(#bfe6c3 1px, transparent 1.2px) 0 0 / 5px 5px;
+}
+
+.nx-list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+.nx-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 0 8px;
+  border-bottom: 1px solid var(--sage-2);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.nx-list li:last-child {
+  border-bottom: 0;
+}
+
+.nx-list svg {
+  flex: none;
+  color: #0b8f43;
+  transform: translateY(1px);
+}
+
+/* Interactive pill buttons (square Version 6 grammar) */
+.nx-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nx-pill {
+  padding: 8px 13px;
+  font: 400 12.5px/1.2 var(--mono);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--sage);
+  border: 1px solid var(--sage-3);
+  color: #000;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.nx-pill:hover {
+  background: var(--lime);
+}
+
+.nx-pill[aria-selected='true'],
+.nx-pill[aria-pressed='true'] {
+  background: #000;
+  border-color: #000;
+  color: var(--green);
+}
+
+/* ---------- 01. Hero: 3-Tier Isometric Pharmacy Stack ---------- */
+.nhero {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: clamp(20px, 3vw, 40px);
+  align-items: stretch;
+}
+
+.nhero__left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.nhero__h1 {
+  margin-top: 18px;
+  font-size: clamp(44px, 5.4vw, 82px);
+  line-height: 0.98;
+  letter-spacing: -0.038em;
+  max-width: 12ch;
+}
+
+.nhero__sub {
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 1.44;
+  color: var(--body);
+  max-width: 44ch;
+}
+
+.nhero__form {
+  display: flex;
+  gap: 8px;
+  max-width: 480px;
+  margin-top: 22px;
+}
+
+.nhero__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #000;
+  background: #fff;
+  font-size: 15px;
+}
+
+.nhero__msg {
+  margin-top: 10px;
+  font: 400 12.5px/1.4 var(--mono);
+  color: #0a7a3a;
+}
+
+.nhero__chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--sage-2);
+}
+
+.nhero__chip {
+  padding: 10px 12px;
+  background: var(--sage);
+}
+
+.nhero__chip b {
+  display: block;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.nhero__chip span {
+  display: block;
+  margin-top: 3px;
+  font: 400 10.5px/1.2 var(--mono);
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.nhero__stage {
+  position: relative;
+  min-height: 440px;
+  background: var(--sage) radial-gradient(#bfe6c3 1px, transparent 1.2px) 0 0 / 5px 5px;
+  border: 1px solid var(--sage-2);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.nhero__stage svg {
+  width: 100%;
+  height: auto;
+  flex: 1;
+}
+
+.nhero__telemetry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #000;
+  color: #fff;
+  font: 400 11.5px/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.nhero__telemetry b {
+  color: var(--green);
+  font-weight: 400;
+}
+
+/* ---------- 02. Live Audit Pulse Strip ---------- */
+.pulse {
+  padding: 0;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+}
+
+.pulse__track {
+  display: flex;
+  width: max-content;
+  animation: nxPulse 42s linear infinite;
+}
+
+.pulse:hover .pulse__track {
+  animation-play-state: paused;
+}
+
+.pulse__group {
+  display: flex;
+  align-items: center;
+}
+
+.pulse__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 28px;
+  border-right: 1px solid #222;
+  font: 400 12.5px/1 var(--mono);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.pulse__item i {
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  flex: none;
+}
+
+.pulse__item em {
+  font-style: normal;
+  color: var(--green);
+}
+
+@keyframes nxPulse {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- 03. 14-Day Audit Clock Simulator ---------- */
+.clock__bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--sage);
+  margin-bottom: var(--gut);
+}
+
+.clock__bar input[type='range'] {
+  flex: 1;
+  accent-color: #000;
+  cursor: pointer;
+}
+
+.clock__day {
+  font: 500 22px/1 var(--mono);
+  min-width: 84px;
+}
+
+.clock__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gut);
+}
+
+.clock__card {
+  padding: 22px;
+  background: var(--sage);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.clock__card--on {
+  background: #000;
+  color: #fff;
+}
+
+.clock__card--on p {
+  color: #cfcfcf;
+}
+
+.clock__meter {
+  height: 10px;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.clock__card--on .clock__meter {
+  background: #222;
+}
+
+.clock__meter i {
+  display: block;
+  height: 100%;
+  background: #000;
+  transition: width 0.2s;
+}
+
+.clock__card--on .clock__meter i {
+  background: var(--green);
+}
+
+/* ---------- 04. Anatomy of a Recoupment ---------- */
+.anat__bar {
+  display: flex;
+  height: 54px;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+
+.anat__seg {
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 13px/1 var(--mono);
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.anat__seg:hover {
+  transform: translateY(-2px);
+}
+
+.anat__seg[aria-selected='true'] {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+.anat__detail {
+  display: grid;
+  grid-template-columns: 220px 1fr 1fr;
+  gap: 20px;
+  padding: 22px;
+  background: var(--sage);
+  align-items: start;
+}
+
+.anat__pct {
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ---------- 05. Dual-Wholesaler Invoice Merger ---------- */
+.merger-svg {
+  width: 100%;
+  height: auto;
+  background: var(--sage);
+  border: 1px solid var(--sage-2);
+}
+
+/* ---------- 06. NDC-11 Dissector ---------- */
+.ndc__code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.ndc__part {
+  padding: 16px 22px;
+  background: var(--sage);
+  border: 1px solid var(--sage-3);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+
+.ndc__part b {
+  display: block;
+  font: 500 clamp(28px, 3.6vw, 48px)/1 var(--mono);
+  letter-spacing: 0.04em;
+}
+
+.ndc__part span {
+  display: block;
+  margin-top: 6px;
+  font: 400 11px/1.2 var(--mono);
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.ndc__part[aria-selected='true'] {
+  background: #000;
+  border-color: #000;
+  color: var(--green);
+}
+
+.ndc__part[aria-selected='true'] span {
+  color: #b8b8b8;
+}
+
+.ndc__dash {
+  font: 400 32px/1 var(--mono);
+  color: var(--sage-3);
+}
+
+.ndc__panel {
+  padding: 20px 22px;
+  background: var(--lime);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* ---------- 07. BIN / PCN / Group Router ---------- */
+.bin__card {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 240px 1fr 1fr;
+  gap: var(--gut);
+}
+
+.bin__id {
+  padding: 22px;
+  background: #000;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bin__id b {
+  font: 500 34px/1 var(--mono);
+  color: var(--green);
+}
+
+/* ---------- 08. 12-Month Reconciliation Calendar ---------- */
+.cal12 {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.cal12__m {
+  padding: 14px;
+  background: var(--sage);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 112px;
+}
+
+.cal12__m--closed {
+  background: var(--lime);
+}
+
+.cal12__m--now {
+  background: var(--green);
+}
+
+.cal12__m header {
+  display: flex;
+  justify-content: space-between;
+  font: 500 12px/1 var(--mono);
+  text-transform: uppercase;
+}
+
+.cal12__m b {
+  margin-top: auto;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.cal12__m small {
+  font: 400 11px/1.2 var(--mono);
+  color: rgba(0, 0, 0, 0.65);
+}
+
+/* ---------- 09. Claim-to-Invoice Chain of Custody Trace ---------- */
+.trace__chain {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.trace__node {
+  padding: 16px;
+  background: var(--sage);
+  border-top: 2px solid #000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trace__node--verdict {
+  background: var(--green);
+}
+
+.trace__node strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.trace__node code {
+  font: 400 12px/1.4 var(--mono);
+  color: var(--body);
+}
+
+/* ---------- 10. Secondary Wholesaler Blindspot ---------- */
+.blind__bars {
+  display: grid;
+  gap: 16px;
+}
+
+.blind__row {
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid var(--sage-2);
+}
+
+.blind__track {
+  display: flex;
+  height: 18px;
+  margin-top: 10px;
+  background: var(--sage);
+}
+
+.blind__p {
+  background: #000;
+}
+
+.blind__s {
+  background: var(--green);
+}
+
+.blind__gap {
+  background: repeating-linear-gradient(45deg, #000, #000 3px, #fff 3px, #fff 6px);
+}
+
+/* ---------- 11. Aberrant Refill Radar ---------- */
+.radar__plot {
+  padding: 24px;
+  background: #000;
+  color: #fff;
+}
+
+.radar__axis {
+  position: relative;
+  height: 68px;
+  border-bottom: 1px solid #333;
+  margin: 18px 0 12px;
+}
+
+.radar__dot {
+  position: absolute;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: #777;
+  transform: translateX(-50%);
+}
+
+.radar__dot--flag {
+  background: var(--green);
+  width: 16px;
+  height: 16px;
+  bottom: -8px;
+  box-shadow: 0 0 0 5px rgba(20, 229, 111, 0.22);
+}
+
+.radar__lbl {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  font: 400 11px/1.2 var(--mono);
+  white-space: nowrap;
+  color: #b5b5b5;
+}
+
+.radar__lbl--flag {
+  color: var(--green);
+}
+
+/* ---------- 12. OnSite Audit Floor-Walk Blueprint ---------- */
+.floor {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--gut);
+}
+
+.floor__zone {
+  padding: 20px;
+  background: var(--sage);
+  border: 1px dashed var(--sage-3);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.floor__zone:hover {
+  background: var(--lime);
+  border-style: solid;
+  border-color: #000;
+}
+
+.floor__zone header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.floor__zone h3 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- 13. Interactive Audit Packet Assembler ---------- */
+.asm {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: var(--gut);
+}
+
+.asm__checks {
+  display: grid;
+  gap: 8px;
+}
+
+.asm__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  background: var(--sage);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.14s;
+}
+
+.asm__item[aria-pressed='true'] {
+  background: var(--lime);
+  border-color: #000;
+}
+
+.asm__box {
+  width: 20px;
+  height: 20px;
+  border: 1px solid #000;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: transparent;
+}
+
+.asm__item[aria-pressed='true'] .asm__box {
+  background: #000;
+  color: var(--green);
+}
+
+.asm__sheet {
+  padding: 22px;
+  background: #000;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.asm__pct {
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--green);
+}
+
+/* ---------- 14. CMS & Medicare Part B ---------- */
+.cms__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gut);
+}
+
+.cms__item {
+  padding: 18px;
+  background: var(--sage);
+  border-top: 2px solid #000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cms__item h3 {
+  font-size: 20px;
+  letter-spacing: -0.015em;
+}
+
+.cms__item p {
+  font-size: 14.5px;
+  line-height: 1.44;
+  color: var(--body);
+}
+
+/* ---------- 15. Investigative Audit Shield (Dark Statement Panel) ---------- */
+.inv-panel {
+  background: #000;
+  color: #fff;
+}
+
+.inv-panel .h2 {
+  color: #fff;
+}
+
+.inv-panel p {
+  color: #cfcfcf;
+}
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gut);
+  margin-top: 28px;
+}
+
+.inv-card {
+  padding: 20px;
+  background: #111;
+  border: 1px solid #262626;
+}
+
+.inv-card b {
+  display: block;
+  font: 400 11.5px/1 var(--mono);
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 12px;
+}
+
+.inv-card h3 {
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+
+.inv-card p {
+  font-size: 14.5px;
+  line-height: 1.44;
+  color: #b5b5b5;
+}
+
+/* ---------- 16. First 7 Days Onboarding Sprint ---------- */
+.sprint {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gut);
+}
+
+.sprint__step {
+  padding: 20px;
+  background: var(--sage);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sprint__step:last-child {
+  background: var(--green);
+}
+
+.sprint__day {
+  font: 500 13px/1 var(--mono);
+  text-transform: uppercase;
+}
+
+.sprint__step h3 {
+  margin-top: 14px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.sprint__step p {
+  font-size: 14.5px;
+  line-height: 1.44;
+  color: var(--body);
+}
+
+/* ---------- 17. Specialist SLA Credentials Card ---------- */
+.sla {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gut);
+}
+
+.sla__tile {
+  padding: 22px;
+  background: var(--sage);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sla__tile--hi {
+  background: #000;
+  color: #fff;
+}
+
+.sla__tile b {
+  font-size: 40px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.sla__tile--hi b {
+  color: var(--green);
+}
+
+/* ---------- 18. Multi-Store Risk Heatmap ---------- */
+.hmap {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.hmap th {
+  text-align: left;
+  padding: 12px 14px;
+  background: var(--sage);
+  font: 400 11.5px/1.2 var(--mono);
+  text-transform: uppercase;
+  border-bottom: 1px solid #000;
+}
+
+.hmap td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--sage-2);
+}
+
+.hmap__cell {
+  display: inline-block;
+  padding: 4px 9px;
+  font: 400 12px/1.2 var(--mono);
+  text-transform: uppercase;
+  background: var(--mint);
+}
+
+.hmap__cell--warn {
+  background: var(--sky);
+}
+
+.hmap__cell--hot {
+  background: #000;
+  color: var(--green);
+}
+
+/* ---------- 19. 3-Way Decision Matrix ---------- */
+.matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.matrix th,
+.matrix td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--sage-2);
+}
+
+.matrix th {
+  font-size: 18px;
+  font-weight: 500;
+  border-bottom: 2px solid #000;
+}
+
+.matrix .is-win {
+  background: var(--lime);
+  font-weight: 500;
+}
+
+.matrix th.is-win {
+  background: var(--green);
+}
+
+/* ---------- 20. Interactive Multi-Store ROI Ledger ---------- */
+.roi {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: var(--gut);
+}
+
+.roi__stepper {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.roi__step-btn {
+  width: 44px;
+  height: 44px;
+  background: #000;
+  color: #fff;
+  font-size: 22px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.roi__step-btn:hover {
+  background: var(--green);
+  color: #000;
+}
+
+.roi__num {
+  font-size: 46px;
+  line-height: 1;
+  min-width: 72px;
+  text-align: center;
+  letter-spacing: -0.04em;
+}
+
+.roi__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gut);
+}
+
+.roi__metric {
+  padding: 20px;
+  background: var(--sage);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.roi__metric--hi {
+  background: #000;
+  color: #fff;
+}
+
+.roi__metric b {
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.roi__metric--hi b {
+  color: var(--green);
+}
+
+/* ---------- 21. Zero-Cloud Desktop App Architecture ---------- */
+.arch__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gut);
+}
+
+.arch__card {
+  padding: 22px;
+  background: var(--sage);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.arch__card--local {
+  background: var(--lime);
+  border: 1px solid #000;
+}
+
+.arch__diagram {
+  padding: 16px;
+  background: #fff;
+  border: 1px dashed var(--sage-3);
+  font: 400 12.5px/1.6 var(--mono);
+}
+
+/* ---------- 22. HIPAA & Data Custody ---------- */
+.custody {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gut);
+}
+
+/* ---------- 23. PMS Export Compatibility Guide ---------- */
+.pms-out {
+  margin-top: 16px;
+  padding: 22px;
+  background: var(--sage);
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 20px;
+}
+
+/* ---------- 24. Wholesaler Directory ---------- */
+.whs-cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gut);
+}
+
+.whs-col {
+  padding: 20px;
+  background: var(--sage);
+}
+
+.whs-col h3 {
+  font-size: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #000;
+  margin-bottom: 12px;
+}
+
+.whs-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.whs-tags span {
+  padding: 6px 10px;
+  background: #fff;
+  font-size: 14px;
+}
+
+/* ---------- 25. Case Study Spotlight ---------- */
+.case {
+  display: grid;
+  grid-template-columns: 1.4fr 0.6fr;
+  gap: var(--gut);
+}
+
+.case__story {
+  padding: 26px;
+  background: var(--sage);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.case__story blockquote {
+  font-size: clamp(24px, 2.6vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.case__phases {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sage-3);
+}
+
+.case__stats {
+  display: grid;
+  gap: var(--gut);
+}
+
+.case__stat {
+  padding: 20px;
+  background: #000;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.case__stat b {
+  font-size: 40px;
+  font-weight: 400;
+  color: var(--green);
+  line-height: 1;
+}
+
+/* ---------- 26. Filterable Voices ---------- */
+.vgrid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--gut);
+}
+
+.vcard {
+  padding: 22px;
+  background: var(--sage);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vcard blockquote {
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.vcard footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  font: 400 12px/1.2 var(--mono);
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+/* ---------- 27. Audit Myth vs Reality ---------- */
+.myths {
+  display: grid;
+  gap: 10px;
+}
+
+.myth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gut);
+}
+
+.myth__m {
+  padding: 18px 20px;
+  background: var(--sage);
+}
+
+.myth__r {
+  padding: 18px 20px;
+  background: var(--lime);
+}
+
+/* ---------- 28. Interactive Plan Configurator ---------- */
+.cfg {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: var(--gut);
+}
+
+.cfg__toggles {
+  padding: 24px;
+  background: var(--sage);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cfg__opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--sage-3);
+  cursor: pointer;
+  text-align: left;
+}
+
+.cfg__opt[aria-pressed='true'] {
+  border-color: #000;
+  background: var(--lime);
+}
+
+.cfg__sw {
+  padding: 5px 10px;
+  font: 500 11.5px/1 var(--mono);
+  text-transform: uppercase;
+  background: var(--sage-2);
+}
+
+.cfg__opt[aria-pressed='true'] .cfg__sw {
+  background: #000;
+  color: var(--green);
+}
+
+.cfg__rec {
+  padding: 26px;
+  background: var(--green);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cfg__price {
+  font-size: clamp(54px, 6vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ---------- 29. Tabbed Pre-Demo Quick Answers ---------- */
+.qpanel {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gut);
+}
+
+.qcard {
+  padding: 20px;
+  background: var(--sage);
+}
+
+.qcard h3 {
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+
+.qcard p {
+  font-size: 15px;
+  line-height: 1.46;
+  color: var(--body);
+}
+
+/* ---------- 30. Closing Isometric Shield & Direct Booking ---------- */
+.nclose {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nclose .h2 {
+  margin-top: 18px;
+  max-width: 18ch;
+}
+
+.nclose__form {
+  margin-top: 24px;
+  display: flex;
+  gap: 8px;
+  width: min(500px, 100%);
+}
+
+.nclose__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #000;
+  font-size: 15px;
+}
+
+.nclose__art {
+  width: 100%;
+  margin-top: 32px;
+  background: var(--sage) radial-gradient(#bfe6c3 1px, transparent 1.2px) 0 0 / 5px 5px;
+  padding: 16px;
+}
+
+.nclose__art svg {
+  width: 100%;
+  max-height: 220px;
+}
+
+/* ---------- Unobtrusive Floating Trigger & Slide-Over Guide Drawer ---------- */
+.guide-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #000;
+  color: #fff;
+  border: 1px solid #262626;
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+
+.guide-fab:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000;
+}
+
+.guide-fab__dot {
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+}
+
+.guide-fab:hover .guide-fab__dot {
+  background: #000;
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(2px);
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  width: min(580px, 100vw);
+  background: #080808;
+  color: #fff;
+  border-left: 1px solid #242424;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.45);
+}
+
+.drawer__head {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid #222;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.drawer__head .mono {
+  color: var(--green);
+}
+
+.drawer__head h2 {
+  margin-top: 6px;
+  font-size: 21px;
+}
+
+.drawer__close {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #333;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.drawer__vgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.drawer__vcard {
+  padding: 9px 11px;
+  background: #121212;
+  border: 1px solid #242424;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.drawer__vcard--on {
+  border-color: var(--green);
+  background: #0a1b10;
+}
+
+.drawer__vcard strong {
+  font-size: 13.5px;
+}
+
+.drawer__vcard span {
+  font: 400 10px/1.2 var(--mono);
+  text-transform: uppercase;
+  color: #8c8c8c;
+}
+
+.drawer__vcard--on span {
+  color: var(--green);
+}
+
+.drawer__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sbtn {
+  padding: 8px 11px;
+  font: 400 11.5px/1.2 var(--mono);
+  text-transform: uppercase;
+  border: 1px solid #383838;
+  background: #121212;
+  color: #fff;
+  cursor: pointer;
+}
+
+.sbtn:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.sbtn--green,
+.sbtn[aria-pressed='true'] {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000;
+}
+
+.drawer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #222;
+}
+
+.drawer__item {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #1e1e1e;
+}
+
+.drawer__pick {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border: 1px solid #484848;
+  color: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.drawer__item[data-kept='true'] .drawer__pick {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000;
+}
+
+.drawer__item-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.drawer__item-top a {
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.drawer__item-top a:hover {
+  color: var(--green);
+}
+
+.drawer__tag {
+  font: 400 10px/1.2 var(--mono);
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1px solid #333;
+  color: #9e9e9e;
+}
+
+.drawer__item[data-kept='true'] .drawer__tag {
+  border-color: rgba(20, 229, 111, 0.45);
+  color: var(--green);
+}
+
+.drawer__does {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: #bdbdbd;
+}
+
+.drawer__foot {
+  padding: 14px 22px;
+  border-top: 1px solid #222;
+  background: #000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.drawer__foot b {
+  color: var(--green);
+}
+
+.agy-toast {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 110;
+  padding: 10px 16px;
+  background: #000;
+  color: var(--green);
+  border: 1px solid var(--green);
+  font: 400 12.5px/1.3 var(--mono);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1040px) {
+  .nhero,
+  .nx-split,
+  .nx-split--even,
+  .clock__grid,
+  .anat__detail,
+  .ndc__panel,
+  .bin__card,
+  .trace__chain,
+  .asm,
+  .inv-grid,
+  .sprint,
+  .sla,
+  .roi,
+  .arch__grid,
+  .custody,
+  .pms-out,
+  .whs-cols,
+  .case,
+  .cfg,
+  .qpanel {
+    grid-template-columns: 1fr;
+  }
+  .nx-split--flip > :first-child {
+    order: 0;
+  }
+  .cms__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cal12 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .case__phases {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .nx-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .nhero__chips,
+  .floor,
+  .cms__grid,
+  .roi__grid,
+  .vgrid,
+  .myth,
+  .drawer__vgrid {
+    grid-template-columns: 1fr;
+  }
+  .cal12 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .nhero__form,
+  .nclose__form {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse__track {
+    animation: none;
+  }
+}

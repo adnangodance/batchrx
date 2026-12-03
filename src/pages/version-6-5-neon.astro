@@ -1,0 +1,1689 @@
+---
+/**
+ * BatchRx — Version 6 - 5 Neon.
+ * Thirty completely distinct, original landing page sections built strictly in
+ * the Version 6 aesthetic (src/v9/v9.css: white panels on a dotted sage field,
+ * notched .gap dividers, #000 ink, #14e56f BatchRx green, Geist Mono chips,
+ * square flat buttons, and compile-time isometric SVGs).
+ *
+ * Flows cleanly like a real production landing page without numbered divider
+ * banners; an unobtrusive bottom-right "Section guide" drawer lets reviewers
+ * inspect all 30 sections, compare Version 6 variants, preview 8–10 section
+ * presets live, and copy their shortlist.
+ */
+import '../v9/v9.css';
+import '../v6/v6-5-neon.css';
+import { site, plans, stats, payers, pmsSystems, wholesalers, testimonials } from '../site';
+import { v6Variants } from '../v6/variants';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const year = new Date().getFullYear();
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://adnangodance.github.io');
+const THIS = 'Version 6 - 5 Neon';
+
+const LOGO =
+  'M18.39 4.53 15.7 1.84a2.6 2.6 0 0 0-3.68 0L9.34 4.53a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM10.89 12.03 8.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM25.89 12.03 23.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM18.39 19.53l-2.69-2.69a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67Z';
+const TICK = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 6.4 2.6 2.5L10 3.4"/></svg>';
+const GAP = '<div class="gap" aria-hidden="true"><i></i><i></i><i></i></div>';
+
+/* ---------- Compile-time Isometric SVG Helpers ---------- */
+const C = 0.866;
+const iso = (U: number) => {
+  const P = (x: number, y: number, z = 0) => [+((x - y) * C * U).toFixed(1), +((x + y) * 0.5 * U - z * U).toFixed(1)];
+  const poly = (pts: number[][]) => pts.map((p) => p.join(',')).join(' ');
+  const box = (x0: number, y0: number, x1: number, y1: number, z0: number, z1: number) => ({
+    top: poly([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)]),
+    left: poly([P(x0, y1, z1), P(x1, y1, z1), P(x1, y1, z0), P(x0, y1, z0)]),
+    right: poly([P(x1, y1, z1), P(x1, y0, z1), P(x1, y0, z0), P(x1, y1, z0)]),
+    mTop: `matrix(${C} .5 ${-C} .5 ${P(x0, y0, z1)})`,
+    mLeft: `matrix(${C} .5 0 1 ${P(x0, y1, z1)})`,
+  });
+  return { P, poly, box };
+};
+
+/* 01 Hero: 3-tier isometric pharmacy data stack */
+const HS = iso(34);
+const tier1 = HS.box(-3, -3, 3, 3, 0, 0.9);
+const tier2 = HS.box(-2.6, -2.6, 2.6, 2.6, 1.8, 2.7);
+const tier3 = HS.box(-2.1, -2.1, 2.1, 2.1, 3.6, 4.4);
+
+/* 30 Closing: 19 staggered isometric shield monoliths */
+const CS = iso(24);
+const shieldBars = Array.from({ length: 19 }, (_, k) => {
+  const d = Math.abs(k - 9);
+  const h = 4.2 - d * 0.34;
+  const x0 = (k - 9) * 1.15;
+  const y0 = -(k - 9) * 1.15;
+  const core = d <= 2;
+  return {
+    b: CS.box(x0, y0, x0 + 0.62, y0 + 2.1, 0, Math.max(0.7, h)),
+    top: core ? '#7cf7b1' : '#e6f2e2',
+    left: core ? '#14e56f' : '#000',
+    right: core ? '#0eb858' : '#c9d8c2',
+  };
+});
+
+/* ---------- Navigation Versions ---------- */
+const versions = [
+  ['Version 1', `${base}/`],
+  ['Version 1B', `${base}/version-1b`],
+  ['Version 2', `${base}/version-2`],
+  ['Version 3', `${base}/version-3`],
+  ['Version 4', `${base}/version-4`],
+  ['Version 5', `${base}/version-5`],
+  ['Version 6', `${base}/version-6`],
+  ['Version 7', `${base}/version-7`],
+  ['Version 8', `${base}/version-8`],
+  ['Version 9', `${base}/version-9`],
+  ['Version 10', `${base}/version-10`],
+  ['Version 11', `${base}/version-11`],
+  ['Version 12', `${base}/version-12`],
+  ['Version 13', `${base}/version-13`],
+  ['Version 14', `${base}/version-14`],
+];
+
+const fmt = (s: (typeof stats)[number]) =>
+  `${'prefix' in s ? (s.prefix ?? '') : ''}${s.value.toLocaleString('en-US')}${s.suffix ?? ''}`;
+
+/* ---------- Data for All 30 Distinct Sections ---------- */
+const pulseEvents = [
+  ['NDC 00093-5057', 'Matched · Kinray + TopRx'],
+  ['Desktop Packet #418', '24 / 24 Rx verified'],
+  ['CVS Caremark BIN 004336', '$0 unverified shortage'],
+  ['Early Refill Scan', 'Flagged 6 days early'],
+  ['CMS Part B Binder', 'Signatures indexed'],
+  ['Desktop App Sync', 'Zero cloud · Local DB'],
+  ['AmerisourceBergen Feed', '1,840 units reconciled'],
+];
+
+const clockStages = [
+  { day: 1, noPct: 5, noTitle: 'Audit letter lands on fax', noText: 'Staff is busy filling scripts; notice sits in the back-office tray for days.', yesPct: 35, yesTitle: 'Specialist reviews notice same day', yesText: 'Scope, BINs, and date window mapped within 4 hours; vault invoices already matched.' },
+  { day: 4, noPct: 18, noTitle: 'Chasing secondary wholesalers', noText: 'Calling account reps for missing 18-month-old PDFs and pack-size invoices.', yesPct: 72, yesTitle: 'Invoices & signatures compiled', yesText: 'All primary + secondary wholesaler purchase proof and signature logs pulled in minutes.' },
+  { day: 8, noPct: 42, noTitle: 'Manual spreadsheet scramble', noText: 'Owner stays past closing matching billed units against PDF invoices line by line.', yesPct: 95, yesTitle: 'Specialist QA complete', yesText: 'Dedicated specialist checks every Rx against PBM rules and drafts the cover memo.' },
+  { day: 11, noPct: 68, noTitle: 'Pack-size discrepancy discovered late', noText: 'A 90-count vs. 30-count NDC swap looks like a $4,200 shortage with 3 days left.', yesPct: 100, yesTitle: 'Submitted 3 days ahead of deadline', yesText: 'Clean, indexed response packet delivered early with zero panic at the counter.' },
+  { day: 14, noPct: 84, noTitle: 'Last-hour upload, gaps remain', noText: 'Missing two secondary invoices; PBM issues a recoupment notice 30 days later.', yesPct: 100, yesTitle: 'Audit closed — claims defended', yesText: 'Every billed unit backed by invoice proof; pharmacy keeps what it earned.' },
+];
+
+const recoupSegments = [
+  { id: 'sec', pct: 46, amt: '$11,408', bg: '#000', fg: '#14e56f', label: 'Missing secondary wholesaler invoice', why: 'Pharmacies often source 15–25% of volume from secondary or short-line wholesalers. When those invoices are omitted from an audit pull, PBMs treat legitimate dispenses as shortages.', fix: 'BatchRx unifies all 15+ primary and secondary wholesalers into one monthly NDC ledger automatically.' },
+  { id: 'pack', pct: 24, amt: '$5,952', bg: '#14e56f', fg: '#000', label: 'Pack-size & NDC-11 mismatch', why: 'Buying 500-count bottles while billing 30-day fills—or 10-digit vs 11-digit zero-padding differences—triggers false invoice shortages in PBM automated scripts.', fix: 'BatchRx normalizes NDC-11 formats and unit conversions before you ever submit an audit schedule.' },
+  { id: 'sig', pct: 18, amt: '$4,464', bg: '#b6f5c3', fg: '#000', label: 'Missing delivery signature log', why: 'Even when medication was purchased and dispensed properly, a missing or illegible patient signature log gives the PBM grounds for 100% claim clawback.', fix: 'Signature logs stay indexed alongside every claim in the BatchRx Document Vault all year.' },
+  { id: 'refill', pct: 12, amt: '$2,976', bg: '#cfe4fb', fg: '#000', label: 'Undocumented early refill or outlier', why: 'Unexplained early fills, dose changes without prescriber notes, or unusual days-supply spikes stand out immediately during desk reviews.', fix: 'Aberrant claim reports flag early refills and quantity outliers monthly so pharmacists document them while fresh.' },
+];
+
+const ndcParts = [
+  { id: 'labeler', code: '00093', name: '5-Digit Labeler', trap: '4-digit legacy labeler codes on wholesaler invoices must be left-padded with a leading zero (0093 → 00093) or automated PBM scripts reject the match.', fix: 'BatchRx standardizes every wholesaler invoice to canonical 5-4-2 NDC-11 format automatically.' },
+  { id: 'product', code: '5057', name: '4-Digit Product', trap: 'Generic manufacturer switches mid-quarter split one drug across multiple product codes, making a single NDC look short if not reconciled together.', fix: 'Group and compare by exact NDC or therapeutic equivalent so manufacturer switches stay transparent.' },
+  { id: 'pkg', code: '90', name: '2-Digit Package', trap: 'Billing from a 100-count bottle vs. a 90-count bottle changes the package suffix—creating phantom shortages when spreadsheets match raw strings.', fix: 'Package-size conversion and unit-level accounting ensure every tablet purchased backs every tablet billed.' },
+];
+
+const binProfiles = [
+  { bin: '004336', pbm: payers[0], lookback: '12–24 months', focus: 'Strict invoice-to-billing NDC-11 reconciliation across high-cost brands and anticoagulants.', trap: 'Secondary wholesaler transfers without pedigree/invoice matching trigger immediate extrapolated shortages.' },
+  { bin: '003858', pbm: payers[1], lookback: '12–18 months', focus: 'Desktop documentation requests combining hard-copy scripts, refill dates, and signature proof.', trap: 'Tight response windows where incomplete first submissions rarely receive extensions.' },
+  { bin: '610279', pbm: payers[2], lookback: '18–24 months', focus: 'Aberrant quantity patterns, GLP-1/specialty fills, and continuous purchase sufficiency.', trap: 'Automated outlier triggers escalate desktop notices into onsite or investigative reviews.' },
+  { bin: '012833', pbm: payers[3], lookback: '12 months', focus: 'Days-supply verification, DAW codes, and signature log alignment.', trap: 'Missing prescriber notes on dose increases or early-refill overrides.' },
+  { bin: '015581', pbm: payers[4], lookback: '12 months', focus: 'Purchase-to-dispense reconciliation and controlled-substance dispensing balance.', trap: 'Unmatched short-line wholesaler invoices omitted from primary purchase summaries.' },
+];
+
+const calMonths = [
+  ['Jan', 'Closed', '100%'], ['Feb', 'Closed', '100%'], ['Mar', 'Closed', '100%'], ['Apr', 'Closed', '100%'],
+  ['May', 'Closed', '100%'], ['Jun', 'Closed', '100%'], ['Jul', 'Closed', '100%'], ['Aug', 'Closed', '100%'],
+  ['Sep', 'Closed', '100%'], ['Oct', 'Closed', '100%'], ['Nov', 'Closed', '100%'], ['Dec', 'Active', 'Live'],
+];
+
+const traces = [
+  {
+    id: 'rx1',
+    label: 'Rx #88412 · Apixaban 5 mg',
+    nodes: [
+      ['PMS Claim', 'Billed 60 tabs · Oct 11', 'BIN 004336 · CVS Caremark'],
+      ['Wholesaler Match', 'Kinray Inv #KR-90412', '120 tabs purchased Oct 04'],
+      ['NDC-11 Proof', '00003-0894-21 exact', 'Unit balance: +60 surplus'],
+      ['Signature Log', 'Signed Oct 11 · 2:14 PM', 'Indexed in Document Vault'],
+      ['Audit Verdict', 'Defended · $0 Risk', 'Ready for PBM export'],
+    ],
+  },
+  {
+    id: 'rx2',
+    label: 'Rx #88419 · Semaglutide 1 mg',
+    nodes: [
+      ['PMS Claim', 'Billed 2 pens · Oct 14', 'BIN 610279 · OptumRx'],
+      ['Wholesaler Match', 'TopRx Inv #TR-44821', '4 pens purchased Oct 09'],
+      ['NDC-11 Proof', '00169-4132-12 exact', 'Secondary source merged'],
+      ['Signature Log', 'Delivery proof attached', 'Prescriber Rx hard copy'],
+      ['Audit Verdict', 'Defended · $0 Risk', 'Specialist verified'],
+    ],
+  },
+  {
+    id: 'rx3',
+    label: 'Rx #88425 · Atorvastatin 20 mg',
+    nodes: [
+      ['PMS Claim', 'Billed 90 tabs · Oct 18', 'BIN 003858 · Express Scripts'],
+      ['Wholesaler Match', 'McKesson #MK-77210', '500-ct bottle normalized'],
+      ['NDC-11 Proof', '00071-0156-23 matched', 'Pack-size reconciled'],
+      ['Signature Log', 'Counter pickup signed', 'Linked by Rx + date'],
+      ['Audit Verdict', 'Defended · $0 Risk', 'Zero discrepancy'],
+    ],
+  },
+];
+
+const floorZones = [
+  ['Zone A · Front Counter', 'Will-Call & Signature Logs', 'Auditors spot-check signed pickup logs and delivery receipts against billed dates. BatchRx keeps signature logs indexed by Rx number so retrieval takes seconds.'],
+  ['Zone B · Dispensing Bench', 'Original Hard-Copy Scripts', 'Verify prescriber signatures, DAW codes, and verbal-order documentation before the visit rather than pulling file boxes in front of the auditor.'],
+  ['Zone C · Controlled Safe', 'C-II Perpetual & Biennial Counts', 'Controlled-substance balances are reconciled against wholesaler invoices continuously so counts match dispensing history without surprises.'],
+  ['Zone D · Back Office', 'Primary & Secondary Invoices', 'Complete purchase summaries from every wholesaler—primary and secondary—assembled into one clean schedule ahead of walk-through day.'],
+];
+
+const assemblerDocs = [
+  { id: 'inv', title: 'Wholesaler Purchase Summary (Primary + Secondary)', sub: 'Merged NDC-11 totals across Kinray, McKesson & TopRx' },
+  { id: 'sig', title: 'Patient Pickup & Delivery Signature Logs', sub: '26 / 26 audited Rx signatures verified by fill date' },
+  { id: 'rx', title: 'Original Prescription Hard Copies', sub: 'Indexed PDFs matched to BIN and Rx number' },
+  { id: 'clm', title: 'Billed Claim Detail & Reversal History', sub: 'Clean PMS export confirming net paid quantities' },
+  { id: 'memo', title: 'Specialist Audit Response Cover Memo', sub: 'Line-by-line summary reviewed by your BatchRx specialist' },
+];
+
+const cmsItems = [
+  ['Part B Supplies', 'Diabetic testing & DME', 'Verify physician orders, refill-request logs, and proof-of-delivery requirements line by line.'],
+  ['Part D Claims', 'Plan-level documentation', 'Reconcile Medicare Part D dispensing against wholesaler invoices and DAW/days-supply rules.'],
+  ['Retention', '10-year audit readiness', 'Keep supporting invoices, logs, and packets structured for extended Medicare lookback windows.'],
+  ['Specialist Review', 'Requirement by requirement', 'Work directly with a BatchRx specialist experienced in CMS desk and onsite review standards.'],
+];
+
+const sprintSteps = [
+  ['Day 1', 'Export your files', 'Share standard exports from your PMS and wholesalers—no risky server integrations required.'],
+  ['Day 2', 'Baseline reconciliation', 'BatchRx maps every NDC, merges secondary wholesalers, and computes exposure by PBM.'],
+  ['Day 4', 'Specialist walkthrough', 'Review your first report 1-on-1 with your specialist to close quick-win gaps immediately.'],
+  ['Day 7', 'Audit-ready workflow', 'Monthly reconciliation cadence and Document Vault live—your pharmacy is protected year-round.'],
+];
+
+const heatmapStores = [
+  ['Brooklyn Main', '99.4%', 'Synced', '100%', 'None'],
+  ['Queens Blvd', '97.8%', '1 Missing', '100%', 'Desktop'],
+  ['Manhattan West', '100%', 'Synced', '100%', 'None'],
+  ['Bronx Care', '95.2%', '2 Review', '98%', 'OnSite'],
+  ['Astoria Health', '99.1%', 'Synced', '100%', 'None'],
+  ['Staten Island', '98.9%', 'Synced', '100%', 'None'],
+];
+
+const pmsProfiles = [
+  { name: pmsSystems[0], time: '~3 min / mo', format: 'Standard Billed Claims CSV / TXT', notes: 'Full Rx, NDC-11, BIN, PCN, quantity, and paid amount fields parsed automatically.' },
+  { name: pmsSystems[1], time: '~2 min / mo', format: 'PioneerRx Dispensing Export', notes: 'Seamless claim-level ingestion with automatic reversal netting and BIN grouping.' },
+  { name: pmsSystems[2], time: '~3 min / mo', format: 'Datascan Claim History Report', notes: 'Supports single-store and multi-location enterprise exports without reformatting.' },
+  { name: pmsSystems[3], time: '~3 min / mo', format: 'DigitalRx Billed Summary', notes: 'Maps drug descriptions, NDCs, and payer BINs directly into inventory reconciliation.' },
+  { name: pmsSystems[4], time: '~2 min / mo', format: 'BestRx Audit & Claims Export', notes: 'Fast upload workflow with automatic date-range deduplication.' },
+  { name: pmsSystems[5], time: '~3 min / mo', format: 'Liberty Pharmacy Claim Export', notes: 'Handles primary/secondary payer splits and aberrant fill detection out of the box.' },
+];
+
+const mythPairs = [
+  ['“We always buy what we dispense, so an audit won’t hurt us.”', 'PBMs do not audit intent—they audit paper proof. One omitted secondary wholesaler invoice turns legitimate dispensing into a recoupment.'],
+  ['“We’ll pull invoices when an audit letter shows up.”', 'Once the 14-day clock starts, chasing 18-month-old PDFs from four wholesalers while running the counter guarantees missed proof.'],
+  ['“Software alone is enough to answer a PBM.”', 'Reports find shortages, but a dedicated specialist knows how to structure packets, challenge pack-size errors, and handle PBM follow-ups.'],
+  ['“Audit platforms require putting patient data in the cloud.”', 'With BatchRx Desktop App ($450/mo), everything runs on your own pharmacy computer with zero data stored in the cloud.'],
+];
+
+const objectionTabs = [
+  {
+    id: 'onboard',
+    label: 'Onboarding',
+    items: [
+      ['How long does setup take?', 'Most independent pharmacies complete their first baseline reconciliation within their first week using standard exports from their existing PMS and wholesalers.'],
+      ['Do we need to switch pharmacy software?', `Never. BatchRx works alongside ${pmsSystems.join(', ')} and all major primary and secondary wholesalers.`],
+    ],
+  },
+  {
+    id: 'audits',
+    label: 'Audits & Specialists',
+    items: [
+      ['Are there extra fees when we get audited?', 'No surprise per-audit billing on Platform + Specialist ($350/mo) or Desktop App ($450/mo)—your dedicated specialist covers Desktop, OnSite, CMS, and Investigative audits.'],
+      ['Do we talk to the same person?', 'Yes. You work one-on-one with a dedicated specialist who knows your pharmacy, your wholesalers, and your audit timeline.'],
+    ],
+  },
+  {
+    id: 'security',
+    label: 'Data & Security',
+    items: [
+      ['Is BatchRx HIPAA compliant?', 'Yes—HIPAA-compliant handling end to end, whether you run on our encrypted cloud platform or locally.'],
+      ['How does the zero-cloud Desktop App work?', 'BatchRx installs directly on your pharmacy computer so zero patient, claim, or invoice records ever sit in the cloud.'],
+    ],
+  },
+  {
+    id: 'billing',
+    label: 'Billing & Multi-Store',
+    items: [
+      ['Are there long-term contracts or setup fees?', 'No setup fees and no lock-in. Plans are billed monthly per pharmacy ($250, $350, or $450) and you can cancel anytime.'],
+      ['Can I oversee multiple locations?', 'Yes. Multi-store owners view reconciliation health, shortages, and open audits across every store from a single screen.'],
+    ],
+  },
+];
+
+const voiceItems = [
+  { ...testimonials[0], cat: 'multi', tag: 'Multi-Store · 12 Locations' },
+  { ...testimonials[1], cat: 'independent', tag: 'Independent · Brooklyn' },
+  { ...testimonials[2], cat: 'urban', tag: 'High-Volume · Queens' },
+  { ...testimonials[3], cat: 'independent', tag: 'Independent · Manhattan' },
+];
+
+/* ---------- Slide-Over Drawer Catalog (all 30 sections) ---------- */
+const catalog = [
+  { id: 'hero', name: 'Hero — 3-Tier Isometric Stack', role: 'Core', pick: true, does: 'Split hero with jumbo headline, quick-start email bar, 4 proof chips, and a 3-tier isometric pharmacy stack SVG.' },
+  { id: 'pulse', name: 'Live Audit Pulse Strip', role: 'Proof', pick: false, does: 'Full-width pure-black horizontal ribbon showing real-time illustrative audit defense events.' },
+  { id: 'clock', name: '14-Day Audit Clock Simulator', role: 'Problem', pick: true, does: 'Interactive Day 1–14 scrubber contrasting manual scramble against calm BatchRx response.' },
+  { id: 'anatomy', name: 'Anatomy of a PBM Recoupment', role: 'Problem', pick: false, does: 'Clickable 4-segment cost breakdown showing why a $24,800 clawback happens and how BatchRx blocks it.' },
+  { id: 'merger', name: 'Dual-Wholesaler Invoice Merger', role: 'Product', pick: true, does: 'Custom SVG schematic merging 4 wholesalers through an NDC-11 normalizer into one ledger.' },
+  { id: 'ndc11', name: 'NDC-11 Dissector', role: 'Product', pick: false, does: 'Interactive 5-4-2 NDC segment inspector explaining labeler padding and pack-size traps.' },
+  { id: 'bin-router', name: 'BIN / PCN / Group Router', role: 'Product', pick: false, does: 'Clickable PBM selector revealing lookback windows and audit traps per major payer.' },
+  { id: 'calendar', name: '12-Month Reconciliation Rhythm', role: 'Process', pick: false, does: '12-month visual grid proving audit-readiness happens month by month all year.' },
+  { id: 'trace', name: 'Claim-to-Invoice Chain Trace', role: 'Product', pick: true, does: 'Interactive 5-node proof chain from billed PMS claim to matched wholesaler invoice and signature.' },
+  { id: 'secondary', name: 'Secondary Wholesaler Blindspot', role: 'Problem', pick: false, does: 'Visual split-purchase bar chart exposing phantom shortages from unmerged secondary suppliers.' },
+  { id: 'radar', name: 'Aberrant Refill Pattern Radar', role: 'Product', pick: false, does: 'Dark timeline plot flagging early refills and spikes before PBM algorithms do.' },
+  { id: 'onsite', name: 'OnSite Audit Floor-Walk Map', role: 'Audits', pick: false, does: '4-zone physical pharmacy readiness blueprint (counter, bench, C-II safe, back office).' },
+  { id: 'assembler', name: 'Interactive Packet Assembler', role: 'Product', pick: true, does: 'Clickable checklist builder updating a live % Audit-Ready packet cover sheet.' },
+  { id: 'cms', name: 'CMS & Medicare Part B Checklist', role: 'Audits', pick: false, does: '4-column Medicare Part B & Part D compliance coverage panel.' },
+  { id: 'investigative', name: 'Investigative Audit Shield', role: 'Audits', pick: false, does: 'High-contrast dark panel focused on high-stakes investigative defense.' },
+  { id: 'onboarding', name: 'First 7 Days Onboarding Sprint', role: 'Process', pick: true, does: '4-milestone launch timeline from Day 1 export to Day 7 audit-ready vault.' },
+  { id: 'specialist-sla', name: 'Dedicated Specialist SLA Strip', role: 'Differentiator', pick: true, does: 'Credentials strip highlighting <4h intake review, 1:1 specialist, and $0 per-audit surprise fees.' },
+  { id: 'heatmap', name: 'Multi-Store Risk Heatmap', role: 'Scale', pick: false, does: '6-store executive matrix tracking NDC match %, secondary sync, signatures, and open audits.' },
+  { id: 'three-way', name: '3-Way Decision Matrix', role: 'Conversion', pick: true, does: 'DIY Spreadsheets vs. Hourly Consultants vs. BatchRx flat monthly protection.' },
+  { id: 'roi-ledger', name: 'Multi-Store Time & ROI Ledger', role: 'Conversion', pick: false, does: 'Interactive 1–15 location stepper estimating reclaimed staff hours and monthly plan total.' },
+  { id: 'desktop-arch', name: 'Zero-Cloud Desktop Architecture', role: 'Security', pick: false, does: 'Side-by-side Cloud Workspace vs. Local Desktop App (0 bytes off-site) diagram.' },
+  { id: 'custody', name: 'HIPAA & Data Custody Sheet', role: 'Security', pick: false, does: 'Bilateral control panel detailing what BatchRx processes vs. what remains strictly yours.' },
+  { id: 'pms-guide', name: 'PMS Export Compatibility Guide', role: 'Integrations', pick: false, does: 'Interactive selector across all 6 PMS platforms showing export format and time.' },
+  { id: 'wholesalers', name: 'Wholesaler Directory (15+)', role: 'Integrations', pick: false, does: 'Categorized architectural wall of National Primaries, Regional, and Secondary wholesalers.' },
+  { id: 'case-study', name: 'Case Study — 12-Store Network', role: 'Proof', pick: true, does: 'Editorial case study featuring David’s 12-pharmacy NY network + 3 headline metrics.' },
+  { id: 'voices-filter', name: 'Filterable Pharmacy Voices', role: 'Proof', pick: false, does: 'Interactive testimonial filter by pharmacy type (All, Multi-Store, Independent, High-Volume).' },
+  { id: 'myths', name: 'Audit Myth vs. Reality', role: 'Conversion', pick: false, does: '4 sharp two-column myth-busters reframing why pharmacies lose recoupments.' },
+  { id: 'configurator', name: 'Interactive Plan Configurator', role: 'Pricing', pick: true, does: 'Two simple switches (Specialist + Zero-Cloud) dynamically recommending the exact plan.' },
+  { id: 'objections', name: 'Tabbed Pre-Demo Quick Answers', role: 'FAQ', pick: false, does: '4-tab objection resolver replacing a long vertical FAQ list.' },
+  { id: 'closing', name: 'Closing — Isometric Shield CTA', role: 'Core', pick: true, does: 'Centered closing CTA with email intake form over a staggered isometric green/black shield.' },
+];
+
+const presets = {
+  balanced10: { label: 'Best 10 — Balanced', ids: ['hero', 'clock', 'merger', 'trace', 'assembler', 'specialist-sla', 'three-way', 'case-study', 'configurator', 'closing'] },
+  sharp8: { label: 'Sharp 8 — Conversion', ids: ['hero', 'anatomy', 'trace', 'specialist-sla', 'three-way', 'voices-filter', 'configurator', 'closing'] },
+  product10: { label: 'Deep Product 10', ids: ['hero', 'merger', 'ndc11', 'bin-router', 'trace', 'assembler', 'onboarding', 'desktop-arch', 'configurator', 'closing'] },
+  all30: { label: 'All 30', ids: catalog.map((c) => c.id) },
+};
+
+const versionCompare = [
+  ['Version 6', `${base}/version-6`, 'Original · 7 sections'],
+  ['Version 6 - 1', `${base}/version-6-1`, '20 sections · Inline notes'],
+  ['Version 6 - 2 Codex', `${base}/version-6-2`, '20 sections · Codex cut'],
+  ['Version 6 - 3 Agy', `${base}/version-6-3-agy`, '20 sections · Clean page'],
+  ['Version 6 - 4 Fable', `${base}/version-6-4-fable`, '30 sections · Fable cut'],
+  ['Version 6 - 5 Neon', `${base}/version-6-5-neon`, 'Active · 30 new sections'],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx — Protect every claim before the PBM writes first</title>
+    <meta
+      name="description"
+      content={`Wholesaler-to-PBM NDC reconciliation, audit packet defense, and a dedicated pharmacy audit specialist. From $${plans[0].price}/month, HIPAA compliant, all 50 states.`}
+    />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#ffffff" />
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+
+    <!-- ================= NAV ================= -->
+    <header class="nav" data-nav>
+      <div class="nav__in">
+        <a href={`${base}/version-6-5-neon`} class="brand" aria-label="BatchRx home">
+          <svg viewBox="0 0 27.7279 27.7279" width="20" height="20" aria-hidden="true"><path d={LOGO} fill="currentColor"></path></svg>
+          batchrx
+        </a>
+        <nav class="nav__links" aria-label="Primary">
+          <a href="#merger">Platform</a>
+          <a href="#assembler">Audits</a>
+          <a href="#case-study">Customers</a>
+          <a href="#configurator">Pricing</a>
+          <div class="nav__drop">
+            <button type="button" aria-haspopup="true">Versions</button>
+            <div class="nav__menu nav__menu--sm">
+              {versions.map(([t, href]) => <a href={href}><b>{t}</b></a>)}
+            </div>
+          </div>
+          <div class="nav__drop">
+            <button type="button" aria-haspopup="true">Version 6</button>
+            <div class="nav__menu nav__menu--sm">
+              {v6Variants.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}><b>{t}</b></a>)}
+            </div>
+          </div>
+        </nav>
+        <div class="nav__right">
+          <a href={site.loginUrl} class="nav__login">Log in</a>
+          <a href={site.registerUrl} class="btn btn--sm">Get started</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- 01. HERO — 3-Tier Isometric Pharmacy Stack -->
+      <div class="sblock" id="hero" data-sec="hero" data-kept="true">
+        <section class="panel" aria-label="Hero">
+          <div class="nhero">
+            <div class="nhero__left">
+              <div>
+                <span class="chip">Pharmacy audit defense</span>
+                <h1 class="nhero__h1">Protect every claim before the PBM writes first.</h1>
+                <p class="nhero__sub">
+                  BatchRx merges your primary and secondary wholesaler invoices, flags NDC shortages monthly, and pairs
+                  your pharmacy with a dedicated specialist on every audit.
+                </p>
+                <form class="nhero__form" data-lead-form>
+                  <label class="skip" for="hero-em">Pharmacy email</label>
+                  <input id="hero-em" type="email" required placeholder="Enter your pharmacy email" />
+                  <button type="submit" class="btn">Start now</button>
+                </form>
+                <p class="nhero__msg" data-lead-msg hidden role="status"></p>
+              </div>
+              <div class="nhero__chips">
+                {stats.map((s) => (
+                  <div class="nhero__chip">
+                    <b>{fmt(s)}</b>
+                    <span>{s.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div class="nhero__stage">
+              <svg viewBox="-260 -210 520 340" aria-hidden="true">
+                <!-- Tier 1: Wholesaler Purchases -->
+                <polygon points={tier1.left} fill="#c9d8c2" />
+                <polygon points={tier1.right} fill="#dfe9d9" />
+                <polygon points={tier1.top} fill="#eff5ec" stroke="#000" stroke-width="0.7" />
+                <g transform={tier1.mTop} font-family="Geist Mono, monospace" fill="#3d443b" font-size="8">
+                  <text x="14" y="24" letter-spacing="0.8">01 · WHOLESALERS</text>
+                  <text x="14" y="40" font-size="7.2">KINRAY · MCKESSON · 15+</text>
+                </g>
+
+                <!-- Tier 2: NDC-11 Reconciliation Engine -->
+                <polygon points={tier2.left} fill="#141414" />
+                <polygon points={tier2.right} fill="#262626" />
+                <polygon points={tier2.top} fill="#000" stroke="#14e56f" stroke-width="1" />
+                <g transform={tier2.mTop} font-family="Geist Mono, monospace" fill="#14e56f" font-size="8">
+                  <text x="14" y="24" letter-spacing="0.8">02 · NDC-11 CORE</text>
+                  <text x="14" y="40" fill="#fff" font-size="7.2">BOUGHT VS BILLED</text>
+                </g>
+
+                <!-- Tier 3: Specialist Audit Shield -->
+                <polygon points={tier3.left} fill="#0fc45d" />
+                <polygon points={tier3.right} fill="#7df2a8" />
+                <polygon points={tier3.top} fill="#14e56f" stroke="#000" stroke-width="0.9" />
+                <g transform={tier3.mTop} font-family="Geist Mono, monospace" fill="#000" font-size="8">
+                  <text x="14" y="24" letter-spacing="0.8">03 · AUDIT SHIELD</text>
+                  <text x="14" y="44" font-size="11.5" font-weight="600">100% COVERED</text>
+                </g>
+              </svg>
+              <div class="nhero__telemetry">
+                <span>Continuous NDC Monitor · Sample</span>
+                <b>0 Unreconciled Gaps</b>
+              </div>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 02. LIVE AUDIT PULSE STRIP -->
+      <div class="sblock" id="pulse" data-sec="pulse" data-kept="false">
+        <section class="panel pulse" aria-label="Illustrative live reconciliation events">
+          <div class="pulse__track">
+            {[0, 1].map((copy) => (
+              <div class="pulse__group" aria-hidden={copy === 1 ? 'true' : undefined}>
+                {pulseEvents.map(([a, b]) => (
+                  <span class="pulse__item"><i></i><span>{a}</span><em>{b}</em></span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 03. 14-DAY AUDIT CLOCK SIMULATOR -->
+      <div class="sblock" id="clock" data-sec="clock" data-kept="true">
+        <section class="panel" aria-labelledby="clock-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">The 14-day audit clock</span>
+              <h2 class="h2" id="clock-h">Scrub through a real two-week PBM deadline</h2>
+              <p>Drag the timeline from Day 1 to Day 14 to see how an unassisted pharmacy falls behind while a BatchRx store submits early.</p>
+            </div>
+          </div>
+          <div data-clock>
+            <div class="clock__bar">
+              <span class="mono">Deadline progress</span>
+              <input type="range" min="0" max="4" step="1" value="2" aria-label="Audit timeline stage" data-clock-range />
+              <span class="clock__day" data-clock-day>Day 8</span>
+            </div>
+            <div class="clock__grid">
+              <div class="clock__card">
+                <span class="mono">Without BatchRx</span>
+                <h3 style="font-size:23px;letter-spacing:-0.02em" data-clock-no-t>{clockStages[2].noTitle}</h3>
+                <p style="color:var(--body)" data-clock-no-p>{clockStages[2].noText}</p>
+                <div class="clock__meter"><i data-clock-no-bar style={`width:${clockStages[2].noPct}%`}></i></div>
+                <span class="mono" data-clock-no-pct>{clockStages[2].noPct}% packet complete</span>
+              </div>
+              <div class="clock__card clock__card--on">
+                <span class="mono" style="color:var(--green)">With BatchRx</span>
+                <h3 style="font-size:23px;letter-spacing:-0.02em" data-clock-yes-t>{clockStages[2].yesTitle}</h3>
+                <p data-clock-yes-p>{clockStages[2].yesText}</p>
+                <div class="clock__meter"><i data-clock-yes-bar style={`width:${clockStages[2].yesPct}%`}></i></div>
+                <span class="mono" style="color:var(--green)" data-clock-yes-pct>{clockStages[2].yesPct}% packet complete</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 04. ANATOMY OF A PBM RECOUPMENT -->
+      <div class="sblock" id="anatomy" data-sec="anatomy" data-kept="false">
+        <section class="panel" aria-labelledby="anat-h" data-anatomy>
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Where recoupments come from</span>
+              <h2 class="h2" id="anat-h">Inside a $24,800 PBM clawback</h2>
+              <p>Click any segment of this illustrative audit breakdown to see what triggers the chargeback and how BatchRx closes it before submission.</p>
+            </div>
+          </div>
+          <div class="anat__bar" role="tablist" aria-label="Recoupment causes">
+            {recoupSegments.map((s, i) => (
+              <button
+                type="button"
+                class="anat__seg"
+                role="tab"
+                aria-selected={i === 0 ? 'true' : 'false'}
+                style={`width:${s.pct}%;background:${s.bg};color:${s.fg}`}
+                data-anat-tab={s.id}
+              >
+                {s.pct}%
+              </button>
+            ))}
+          </div>
+          {recoupSegments.map((s, i) => (
+            <div class="anat__detail" role="tabpanel" data-anat-pane={s.id} hidden={i !== 0}>
+              <div>
+                <div class="anat__pct">{s.pct}%</div>
+                <span class="mono">{s.amt} illustrative share</span>
+              </div>
+              <div>
+                <span class="mono">Root cause</span>
+                <h3 style="font-size:22px;margin:8px 0">{s.label}</h3>
+                <p style="font-size:15px;color:var(--body)">{s.why}</p>
+              </div>
+              <div>
+                <span class="mono" style="color:#0a7a3a">How BatchRx prevents it</span>
+                <p style="font-size:15.5px;margin-top:8px">{s.fix}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 05. DUAL-WHOLESALER INVOICE MERGER -->
+      <div class="sblock" id="merger" data-sec="merger" data-kept="true">
+        <section class="panel" aria-labelledby="merge-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Unified purchase ledger</span>
+              <h2 class="h2" id="merge-h">Every primary and secondary wholesaler merged into one proof line</h2>
+              <p>No more missing credit for secondary orders. BatchRx normalizes invoices across every distributor you buy from before comparing against billed claims.</p>
+            </div>
+          </div>
+          <svg class="merger-svg" viewBox="0 0 1120 260" role="img" aria-label="Four wholesalers merging into one reconciled NDC-11 purchase ledger">
+            {[
+              ['Kinray', '820 units', 34],
+              ['McKesson', '340 units', 94],
+              ['TopRx', '180 units', 154],
+              ['KeySource', '80 units', 214],
+            ].map(([w, u, y]) => (
+              <g>
+                <rect x="24" y={(y as number) - 20} width="220" height="40" fill="#fff" stroke="#000" stroke-width="1" />
+                <text x="38" y={(y as number) + 4} font-family="Inter Variable, sans-serif" font-size="14" fill="#000">{w}</text>
+                <text x="230" y={(y as number) + 4} text-anchor="end" font-family="Geist Mono, monospace" font-size="11.5" fill="#6b7767">{u}</text>
+                <path d={`M244 ${y} C330 ${y}, 350 130, 430 130`} fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="4 3" />
+              </g>
+            ))}
+            <rect x="430" y="74" width="240" height="112" fill="#000" />
+            <text x="452" y="106" font-family="Geist Mono, monospace" font-size="11" fill="#14e56f" letter-spacing="1.2">NDC-11 NORMALIZER</text>
+            <text x="452" y="136" font-family="Inter Variable, sans-serif" font-size="20" fill="#fff">BatchRx Engine</text>
+            <text x="452" y="162" font-family="Geist Mono, monospace" font-size="11" fill="#a8a8a8">Pack-size &amp; lot unified</text>
+            <path d="M670 130 L770 130" stroke="#000" stroke-width="2" />
+            <polygon points="766,124 778,130 766,136" fill="#000" />
+            <rect x="780" y="64" width="314" height="132" fill="#14e56f" stroke="#000" stroke-width="1.2" />
+            <text x="802" y="96" font-family="Geist Mono, monospace" font-size="11" fill="#003d1a" letter-spacing="1.2">RECONCILED LEDGER · SAMPLE</text>
+            <text x="802" y="134" font-family="Inter Variable, sans-serif" font-size="30" fill="#000">1,420 = 1,420</text>
+            <text x="802" y="164" font-family="Geist Mono, monospace" font-size="12" fill="#000">PURCHASED == BILLED · 0 GAP</text>
+          </svg>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 06. NDC-11 DISSECTOR -->
+      <div class="sblock" id="ndc11" data-sec="ndc11" data-kept="false">
+        <section class="panel" aria-labelledby="ndc-h" data-ndc>
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">NDC-11 precision</span>
+              <h2 class="h2" id="ndc-h">Inspect the three digits that trip up spreadsheets</h2>
+              <p>Click any segment of an 11-digit National Drug Code to see how formatting and package differences cause false audit shortages.</p>
+            </div>
+          </div>
+          <div class="ndc__code" role="tablist" aria-label="NDC-11 segments">
+            {ndcParts.map((p, i) => (
+              <>
+                <button type="button" class="ndc__part" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-ndc-tab={p.id}>
+                  <b>{p.code}</b>
+                  <span>{p.name}</span>
+                </button>
+                {i < 2 && <span class="ndc__dash" aria-hidden="true">—</span>}
+              </>
+            ))}
+          </div>
+          {ndcParts.map((p, i) => (
+            <div class="ndc__panel" role="tabpanel" data-ndc-pane={p.id} hidden={i !== 0}>
+              <div>
+                <span class="mono">Why PBMs flag it</span>
+                <p style="margin-top:8px;font-size:15.5px">{p.trap}</p>
+              </div>
+              <div>
+                <span class="mono" style="color:#0a7a3a">BatchRx normalization</span>
+                <p style="margin-top:8px;font-size:15.5px">{p.fix}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 07. INTERACTIVE BIN / PCN / GROUP ROUTER -->
+      <div class="sblock" id="bin-router" data-sec="bin-router" data-kept="false">
+        <section class="panel" aria-labelledby="bin-h" data-bin>
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">PBM intelligence</span>
+              <h2 class="h2" id="bin-h">Know each payer’s audit playbook before they write</h2>
+              <p>Select a major PBM BIN to see typical lookback windows, priority audit areas, and the traps BatchRx monitors continuously.</p>
+            </div>
+          </div>
+          <div class="nx-pills" role="tablist" aria-label="PBM BIN selector">
+            {binProfiles.map((b, i) => (
+              <button type="button" class="nx-pill" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-bin-tab={b.bin}>
+                {b.bin} · {b.pbm}
+              </button>
+            ))}
+          </div>
+          {binProfiles.map((b, i) => (
+            <div class="bin__card" role="tabpanel" data-bin-pane={b.bin} hidden={i !== 0}>
+              <div class="bin__id">
+                <span class="mono" style="color:#a8a8a8">Payer BIN</span>
+                <b>{b.bin}</b>
+                <span class="mono" style="color:#fff">{b.pbm} · {b.lookback}</span>
+              </div>
+              <div class="nx-box">
+                <span class="mono">Typical audit focus</span>
+                <p style="margin-top:10px;font-size:16px">{b.focus}</p>
+              </div>
+              <div class="nx-box nx-box--lime">
+                <span class="mono">Common recoupment trap</span>
+                <p style="margin-top:10px;font-size:16px">{b.trap}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 08. 12-MONTH RECONCILIATION CALENDAR -->
+      <div class="sblock" id="calendar" data-sec="calendar" data-kept="false">
+        <section class="panel" aria-labelledby="cal-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Continuous readiness</span>
+              <h2 class="h2" id="cal-h">Close every month in 15 minutes—stay ready for a 12-month lookback</h2>
+              <p>When a payer audits an entire calendar year, your pharmacy already has twelve verified monthly snapshots waiting in the vault.</p>
+            </div>
+          </div>
+          <div class="cal12">
+            {calMonths.map(([m, st, pct]) => (
+              <div class:list={['cal12__m', { 'cal12__m--closed': st === 'Closed', 'cal12__m--now': st === 'Active' }]}>
+                <header><span>{m}</span><span>{st}</span></header>
+                <b>{pct}</b>
+                <small>{st === 'Closed' ? 'Invoices matched' : 'Monitoring live'}</small>
+              </div>
+            ))}
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 09. INTERACTIVE CLAIM-TO-INVOICE CHAIN TRACE -->
+      <div class="sblock" id="trace" data-sec="trace" data-kept="true">
+        <section class="panel" aria-labelledby="trace-h" data-trace>
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Chain of custody</span>
+              <h2 class="h2" id="trace-h">Trace any billed claim back to its exact wholesaler invoice</h2>
+              <p>Choose a sample prescription to inspect the full five-point proof trail auditors ask for—assembled automatically.</p>
+            </div>
+          </div>
+          <div class="nx-pills" role="tablist" aria-label="Sample prescriptions">
+            {traces.map((tr, i) => (
+              <button type="button" class="nx-pill" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-trace-tab={tr.id}>
+                {tr.label}
+              </button>
+            ))}
+          </div>
+          {traces.map((tr, i) => (
+            <div class="trace__chain" role="tabpanel" data-trace-pane={tr.id} hidden={i !== 0}>
+              {tr.nodes.map(([k, v, sub], idx) => (
+                <div class:list={['trace__node', { 'trace__node--verdict': idx === 4 }]}>
+                  <span class="mono">{k}</span>
+                  <strong>{v}</strong>
+                  <code>{sub}</code>
+                </div>
+              ))}
+            </div>
+          ))}
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 10. SECONDARY WHOLESALER BLINDSPOT -->
+      <div class="sblock" id="secondary" data-sec="secondary" data-kept="false">
+        <section class="panel" aria-labelledby="secw-h">
+          <div class="nx-split">
+            <div class="nx-head__copy">
+              <span class="chip">Secondary suppliers</span>
+              <h2 class="h2" id="secw-h">The 20% secondary purchase that causes 50% of shortages</h2>
+              <p>Independent pharmacies rely on secondary and short-line wholesalers to protect margin and stay in stock. Pulling only your primary wholesaler report leaves a phantom gap on every audit.</p>
+              <a href={site.registerUrl} class="btn" style="margin-top:24px">Unify your wholesalers</a>
+            </div>
+            <div class="nx-box nx-box--dots">
+              <div class="blind__bars">
+                <div class="blind__row">
+                  <div style="display:flex;justify-content:space-between;font-size:14.5px"><b>Primary report only (typical audit pull)</b><span class="mono">−20% phantom shortage</span></div>
+                  <div class="blind__track"><div class="blind__p" style="width:80%"></div><div class="blind__gap" style="width:20%"></div></div>
+                </div>
+                <div class="blind__row">
+                  <div style="display:flex;justify-content:space-between;font-size:14.5px"><b>BatchRx merged ledger (Primary + Secondary)</b><span class="mono" style="color:#0a7a3a">100% documented</span></div>
+                  <div class="blind__track"><div class="blind__p" style="width:80%"></div><div class="blind__s" style="width:20%"></div></div>
+                </div>
+              </div>
+              <p class="mono" style="margin-top:16px;color:var(--mute)">Black = Primary wholesaler · Green = Secondary wholesaler · Striped = Unclaimed exposure</p>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 11. ABERRANT REFILL PATTERN RADAR -->
+      <div class="sblock" id="radar" data-sec="radar" data-kept="false">
+        <section class="panel" aria-labelledby="rad-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Outlier detection</span>
+              <h2 class="h2" id="rad-h">Spot aberrant refill timing before PBM algorithms trigger a review</h2>
+              <p>BatchRx scans billed claims for early refills, unexpected quantity leaps, and prescriber clusters—giving pharmacists time to add clinical notes early.</p>
+            </div>
+          </div>
+          <div class="radar__plot">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
+              <span class="mono" style="color:var(--green)">Sample claim series · Atorvastatin 20 mg (30-day supply)</span>
+              <span class="mono" style="color:#9e9e9e">Flagged 6 days early on Fill #3</span>
+            </div>
+            <div class="radar__axis" aria-hidden="true">
+              <span class="radar__lbl" style="left:8%">Day 0 · Fill 1</span><i class="radar__dot" style="left:8%"></i>
+              <span class="radar__lbl" style="left:34%">Day 30 · Fill 2</span><i class="radar__dot" style="left:34%"></i>
+              <span class="radar__lbl radar__lbl--flag" style="left:54%">Day 54 · Early (−6d)</span><i class="radar__dot radar__dot--flag" style="left:54%"></i>
+              <span class="radar__lbl" style="left:86%">Day 88 · Fill 4</span><i class="radar__dot" style="left:86%"></i>
+            </div>
+            <p style="font-size:14px;color:#b8b8b8">Illustrative example. BatchRx surfaces outlier intervals so your pharmacist can confirm dose-change documentation before an audit request.</p>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 12. ONSITE AUDIT FLOOR-WALK BLUEPRINT -->
+      <div class="sblock" id="onsite" data-sec="onsite" data-kept="false">
+        <section class="panel" aria-labelledby="floor-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">OnSite audit prep</span>
+              <h2 class="h2" id="floor-h">Every corner of the pharmacy ready before the auditor walks in</h2>
+              <p>OnSite audits test both your records and your composure. Your specialist walks your team through all four inspection zones in advance.</p>
+            </div>
+          </div>
+          <div class="floor">
+            {floorZones.map(([z, title, desc]) => (
+              <article class="floor__zone">
+                <header><span class="mono">{z}</span><i class="sq" aria-hidden="true"></i></header>
+                <h3>{title}</h3>
+                <p style="font-size:15px;color:var(--body)">{desc}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 13. INTERACTIVE AUDIT PACKET ASSEMBLER -->
+      <div class="sblock" id="assembler" data-sec="assembler" data-kept="true">
+        <section class="panel" aria-labelledby="asm-h" data-asm>
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Response packet builder</span>
+              <h2 class="h2" id="asm-h">Assemble a complete audit response instead of hunting for files</h2>
+              <p>Toggle the documents below to see how BatchRx packages every required attachment into one clean, specialist-reviewed submission.</p>
+            </div>
+          </div>
+          <div class="asm">
+            <div class="asm__checks">
+              {assemblerDocs.map((d) => (
+                <button type="button" class="asm__item" aria-pressed="true" data-asm-item={d.id}>
+                  <div>
+                    <strong style="display:block;font-size:15.5px;font-weight:500">{d.title}</strong>
+                    <span style="font-size:13.5px;color:var(--body)">{d.sub}</span>
+                  </div>
+                  <span class="asm__box" aria-hidden="true"><Fragment set:html={TICK} /></span>
+                </button>
+              ))}
+            </div>
+            <div class="asm__sheet">
+              <span class="mono" style="color:var(--green)">Packet readiness · Sample Desktop Audit</span>
+              <div class="asm__pct" data-asm-pct>100%</div>
+              <p style="font-size:15px;color:#cfcfcf" data-asm-status>All 5 required document groups verified and indexed for submission.</p>
+              <a href={site.registerUrl} class="btn" style="margin-top:auto;background:var(--green);border-color:var(--green);color:#000">Build your audit vault</a>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 14. CMS & MEDICARE PART B COMPLIANCE -->
+      <div class="sblock" id="cms" data-sec="cms" data-kept="false">
+        <section class="panel" aria-labelledby="cms-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Medicare &amp; CMS</span>
+              <h2 class="h2" id="cms-h">Built for federal documentation standards</h2>
+              <p>CMS and Medicare Part B/D reviews carry stricter formatting and retention rules than commercial PBMs. We work through every requirement with you.</p>
+            </div>
+          </div>
+          <div class="cms__grid">
+            {cmsItems.map(([k, t, d]) => (
+              <article class="cms__item">
+                <span class="mono">{k}</span>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 15. INVESTIGATIVE AUDIT ESCALATION SHIELD -->
+      <div class="sblock" id="investigative" data-sec="investigative" data-kept="false">
+        <section class="panel inv-panel" aria-labelledby="inv-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip" style="background:var(--green);color:#000">High-stakes defense</span>
+              <h2 class="h2" id="inv-h">When an investigative audit threatens your PBM contract</h2>
+              <p>Investigative reviews escalate quickly. BatchRx pairs forensic purchase reconstruction with senior one-on-one specialist defense so you never navigate high-stakes scrutiny alone.</p>
+            </div>
+          </div>
+          <div class="inv-grid">
+            <div class="inv-card">
+              <b>Forensic reconstruction</b>
+              <h3>Multi-year invoice audit</h3>
+              <p>Reconstruct 24-month purchase histories across every active and closed wholesaler account.</p>
+            </div>
+            <div class="inv-card">
+              <b>Discrepancy triage</b>
+              <h3>Close gaps before filing</h3>
+              <p>Identify pack-size mismatches, transfers, and missing pedigrees before submitting a single page.</p>
+            </div>
+            <div class="inv-card">
+              <b>Dedicated defense</b>
+              <h3>Direct specialist support</h3>
+              <p>Stay aligned with one dedicated specialist from initial inquiry through final PBM determination.</p>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 16. FIRST 7 DAYS ONBOARDING SPRINT -->
+      <div class="sblock" id="onboarding" data-sec="onboarding" data-kept="true">
+        <section class="panel" aria-labelledby="onb-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Fast launch</span>
+              <h2 class="h2" id="onb-h">From signup to your first reconciled report in seven days</h2>
+              <p>No IT overhaul, no downtime at the counter, and zero disruption to how your pharmacists fill prescriptions.</p>
+            </div>
+          </div>
+          <div class="sprint">
+            {sprintSteps.map(([day, t, d]) => (
+              <article class="sprint__step">
+                <span class="sprint__day">{day}</span>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 17. DEDICATED SPECIALIST SLA STRIP -->
+      <div class="sblock" id="specialist-sla" data-sec="specialist-sla" data-kept="true">
+        <section class="panel" aria-labelledby="sla-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Human expertise included</span>
+              <h2 class="h2" id="sla-h">A real audit specialist—not an automated ticket portal</h2>
+              <p>Every Platform + Specialist and Desktop App plan includes direct access to a named pharmacy audit specialist with zero per-audit surcharges.</p>
+            </div>
+          </div>
+          <div class="sla">
+            <div class="sla__tile sla__tile--hi">
+              <span class="mono" style="color:#a8a8a8">Audit intake</span>
+              <b>&lt; 4 hrs</b>
+              <span class="mono" style="color:#d6d6d6">Same-day notice review</span>
+            </div>
+            <div class="sla__tile">
+              <span class="mono">Support model</span>
+              <b>1 : 1</b>
+              <span class="mono">Named specialist</span>
+            </div>
+            <div class="sla__tile">
+              <span class="mono">Audit surcharges</span>
+              <b>$0</b>
+              <span class="mono">Flat monthly pricing</span>
+            </div>
+            <div class="sla__tile">
+              <span class="mono">Coverage</span>
+              <b>50</b>
+              <span class="mono">All US states</span>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 18. MULTI-STORE EXECUTIVE RISK HEATMAP -->
+      <div class="sblock" id="heatmap" data-sec="heatmap" data-kept="false">
+        <section class="panel" aria-labelledby="hm-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Multi-location command</span>
+              <h2 class="h2" id="hm-h">Spot which store needs attention in one glance</h2>
+              <p>Owners of multi-store groups compare match rates, secondary wholesaler syncs, signature logs, and open audits across every pharmacy on one screen.</p>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="hmap">
+              <thead>
+                <tr><th>Pharmacy Location</th><th>NDC Match</th><th>Secondary Invoices</th><th>Signature Logs</th><th>Active Audit</th></tr>
+              </thead>
+              <tbody>
+                {heatmapStores.map(([store, match, sec, sig, aud]) => (
+                  <tr>
+                    <td><b>{store}</b></td>
+                    <td class="mono">{match}</td>
+                    <td><span class:list={['hmap__cell', { 'hmap__cell--warn': sec !== 'Synced' }]}>{sec}</span></td>
+                    <td class="mono">{sig}</td>
+                    <td><span class:list={['hmap__cell', { 'hmap__cell--hot': aud !== 'None' }]}>{aud}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 19. 3-WAY DECISION MATRIX -->
+      <div class="sblock" id="three-way" data-sec="three-way" data-kept="true">
+        <section class="panel" aria-labelledby="tw-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Why BatchRx</span>
+              <h2 class="h2" id="tw-h">Spreadsheets vs. hourly consultants vs. BatchRx</h2>
+              <p>Continuous software prevention plus a dedicated specialist—at a predictable fraction of what one recoupment or hourly consultant costs.</p>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="matrix">
+              <thead>
+                <tr><th>Capability</th><th>DIY Spreadsheets</th><th>Hourly Consultants</th><th class="is-win">BatchRx ($350/mo)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Monthly NDC reconciliation</td><td>Manual · 10+ hrs/mo</td><td>Only after audit hits</td><td class="is-win">Automated every month</td></tr>
+                <tr><td>Secondary wholesaler merge</td><td>Error-prone PDFs</td><td>Billed by the hour</td><td class="is-win">15+ wholesalers unified</td></tr>
+                <tr><td>Dedicated audit specialist</td><td>None — owner alone</td><td>$300+ / hour retainer</td><td class="is-win">Included on every audit</td></tr>
+                <tr><td>Zero-cloud local option</td><td>Local spreadsheets only</td><td>N/A</td><td class="is-win">Optional Desktop App ($450)</td></tr>
+                <tr><td>Cost predictability</td><td>Hidden staff hours</td><td>Unpredictable spikes</td><td class="is-win">Flat monthly · cancel anytime</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 20. INTERACTIVE MULTI-STORE TIME & ROI LEDGER -->
+      <div class="sblock" id="roi-ledger" data-sec="roi-ledger" data-kept="false">
+        <section class="panel" aria-labelledby="roi-h" data-roi>
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Scale &amp; ROI</span>
+              <h2 class="h2" id="roi-h">Estimate staff hours reclaimed across your stores</h2>
+              <p>Step through your pharmacy count to compare monthly BatchRx coverage against manual audit prep hours saved.</p>
+            </div>
+          </div>
+          <div class="roi">
+            <div class="nx-box">
+              <span class="mono">Number of pharmacy locations</span>
+              <div class="roi__stepper">
+                <button type="button" class="roi__step-btn" data-roi-dec aria-label="Decrease stores">−</button>
+                <span class="roi__num" data-roi-stores>3</span>
+                <button type="button" class="roi__step-btn" data-roi-inc aria-label="Increase stores">+</button>
+              </div>
+              <p style="margin-top:16px;font-size:14.5px;color:var(--body)">Illustrative estimate based on ~8 hours/store/month of manual invoice matching and audit packet preparation.</p>
+            </div>
+            <div class="roi__grid">
+              <div class="roi__metric">
+                <span class="mono">Hours reclaimed / yr</span>
+                <b data-roi-hrs>288 hrs</b>
+              </div>
+              <div class="roi__metric">
+                <span class="mono">Platform + Specialist</span>
+                <b data-roi-cost>$1,050/mo</b>
+              </div>
+              <div class="roi__metric roi__metric--hi">
+                <span class="mono" style="color:#a8a8a8">Audits covered</span>
+                <b>Unlimited</b>
+              </div>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 21. ZERO-CLOUD DESKTOP APP ARCHITECTURE -->
+      <div class="sblock" id="desktop-arch" data-sec="desktop-arch" data-kept="false">
+        <section class="panel" aria-labelledby="arch-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Deployment choice</span>
+              <h2 class="h2" id="arch-h">Run in our encrypted cloud—or keep 100% of data on your own PC</h2>
+              <p>Some pharmacy owners prefer multi-store browser access; others want zero patient or claim records off-site. BatchRx supports both.</p>
+            </div>
+          </div>
+          <div class="arch__grid">
+            <div class="arch__card">
+              <span class="mono">Cloud Workspace · $250 / $350 mo</span>
+              <h3 style="font-size:24px;letter-spacing:-0.02em">Encrypted multi-location access</h3>
+              <div class="arch__diagram">
+                [ Pharmacy Exports ] → [ Encrypted Cloud Vault ] → [ Owner Browser + Specialist ]
+              </div>
+              <p style="font-size:15px;color:var(--body)">Ideal for multi-store groups and owners who want instant browser access across locations with full HIPAA protection.</p>
+            </div>
+            <div class="arch__card arch__card--local">
+              <span class="mono">Desktop App · $450 mo</span>
+              <h3 style="font-size:24px;letter-spacing:-0.02em">Zero-cloud local pharmacy install</h3>
+              <div class="arch__diagram">
+                ┌── YOUR PHARMACY PC (0 BYTES IN CLOUD) ──┐<br />
+                │  PMS + Invoices → Local BatchRx Engine  │<br />
+                └─────────────────────────────────────────┘
+              </div>
+              <p style="font-size:15px">Installed directly on your computer. Every reconciliation report and audit document stays strictly inside your pharmacy walls.</p>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 22. HIPAA & DATA CUSTODY SHEET -->
+      <div class="sblock" id="custody" data-sec="custody" data-kept="false">
+        <section class="panel" aria-labelledby="cust-sec-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Data custody</span>
+              <h2 class="h2" id="cust-sec-h">Your pharmacy records always belong strictly to you</h2>
+            </div>
+          </div>
+          <div class="custody">
+            <div class="nx-box">
+              <span class="mono">How BatchRx protects your data</span>
+              <ul class="nx-list">
+                <li><Fragment set:html={TICK} />End-to-end HIPAA-compliant data handling and BAA available</li>
+                <li><Fragment set:html={TICK} />Zero data sold, shared, or aggregated across competing pharmacies</li>
+                <li><Fragment set:html={TICK} />Role-based visibility for owners, pharmacists, and audit specialists</li>
+              </ul>
+            </div>
+            <div class="nx-box nx-box--lime">
+              <span class="mono">What stays strictly under your control</span>
+              <ul class="nx-list">
+                <li><Fragment set:html={TICK} />Export every reconciled report and vault PDF anytime</li>
+                <li><Fragment set:html={TICK} />Choose Cloud Workspace or Zero-Cloud Desktop App per store</li>
+                <li><Fragment set:html={TICK} />Cancel anytime with full access to your pharmacy’s records</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 23. INTERACTIVE PMS EXPORT COMPATIBILITY GUIDE -->
+      <div class="sblock" id="pms-guide" data-sec="pms-guide" data-kept="false">
+        <section class="panel" aria-labelledby="pms-h" data-pms>
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Pharmacy systems</span>
+              <h2 class="h2" id="pms-h">Works seamlessly with the PMS already on your counter</h2>
+              <p>Select your pharmacy management system to see the export format and monthly sync workflow.</p>
+            </div>
+          </div>
+          <div class="nx-pills" role="tablist" aria-label="Supported PMS systems">
+            {pmsProfiles.map((p, i) => (
+              <button type="button" class="nx-pill" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-pms-tab={p.name}>
+                {p.name}
+              </button>
+            ))}
+          </div>
+          {pmsProfiles.map((p, i) => (
+            <div class="pms-out" role="tabpanel" data-pms-pane={p.name} hidden={i !== 0}>
+              <div>
+                <span class="mono">Supported PMS</span>
+                <h3 style="font-size:28px;margin-top:6px;letter-spacing:-0.02em">{p.name}</h3>
+              </div>
+              <div>
+                <span class="mono">Export workflow</span>
+                <p style="margin-top:6px;font-size:15.5px"><b>{p.format}</b><br />Typical effort: {p.time}</p>
+              </div>
+              <div>
+                <span class="mono">Automated parsing</span>
+                <p style="margin-top:6px;font-size:15px;color:var(--body)">{p.notes}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 24. WHOLESALER DIRECTORY -->
+      <div class="sblock" id="wholesalers" data-sec="wholesalers" data-kept="false">
+        <section class="panel" aria-labelledby="whs-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Wholesaler ecosystem</span>
+              <h2 class="h2" id="whs-h">Every primary, regional, and secondary supplier supported</h2>
+            </div>
+          </div>
+          <div class="whs-cols">
+            <div class="whs-col">
+              <h3>National Primaries</h3>
+              <div class="whs-tags">
+                {[wholesalers[1], wholesalers[2], wholesalers[0]].map((w) => <span>{w}</span>)}
+              </div>
+            </div>
+            <div class="whs-col">
+              <h3>Regional &amp; Independent</h3>
+              <div class="whs-tags">
+                {[wholesalers[12], wholesalers[11], wholesalers[8], wholesalers[13], wholesalers[14]].map((w) => <span>{w}</span>)}
+              </div>
+            </div>
+            <div class="whs-col">
+              <h3>Secondary &amp; Short-Line</h3>
+              <div class="whs-tags">
+                {[wholesalers[3], wholesalers[4], wholesalers[5], wholesalers[6], wholesalers[7], wholesalers[9], wholesalers[10]].map((w) => <span>{w}</span>)}
+              </div>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 25. OWNER CASE STUDY SPOTLIGHT -->
+      <div class="sblock" id="case-study" data-sec="case-study" data-kept="true">
+        <section class="panel" aria-labelledby="cs-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Customer spotlight</span>
+              <h2 class="h2" id="cs-h">How a 12-pharmacy New York group unified every location</h2>
+            </div>
+          </div>
+          <div class="case">
+            <div class="case__story">
+              <blockquote>“{testimonials[0].quote}”</blockquote>
+              <span class="mono">{testimonials[0].name} · {testimonials[0].place}</span>
+              <div class="case__phases">
+                <div><span class="mono">Before</span><p style="margin-top:6px;font-size:14.5px;color:var(--body)">Twelve stores tracking wholesaler invoices and PBM notices on disconnected spreadsheets.</p></div>
+                <div><span class="mono">Workflow</span><p style="margin-top:6px;font-size:14.5px;color:var(--body)">Monthly NDC reconciliation across every location plus one-on-one specialist audit prep.</p></div>
+                <div><span class="mono">Result</span><p style="margin-top:6px;font-size:14.5px;color:var(--body)">Full visibility across all 12 pharmacies from a single executive screen.</p></div>
+              </div>
+            </div>
+            <div class="case__stats">
+              <div class="case__stat"><b>12</b><span class="mono" style="margin-top:6px;color:#cfcfcf">Pharmacy locations</span></div>
+              <div class="case__stat"><b>1</b><span class="mono" style="margin-top:6px;color:#cfcfcf">Unified owner dashboard</span></div>
+              <div class="case__stat"><b>100%</b><span class="mono" style="margin-top:6px;color:#cfcfcf">Audit-ready visibility</span></div>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 26. FILTERABLE PHARMACY VOICES -->
+      <div class="sblock" id="voices-filter" data-sec="voices-filter" data-kept="false">
+        <section class="panel" aria-labelledby="vf-h" data-voices>
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">In their words</span>
+              <h2 class="h2" id="vf-h">Trusted by independent and multi-store owners</h2>
+            </div>
+            <div class="nx-pills" role="group" aria-label="Filter pharmacy stories">
+              <button type="button" class="nx-pill" aria-pressed="true" data-vfilter="all">All</button>
+              <button type="button" class="nx-pill" aria-pressed="false" data-vfilter="multi">Multi-Store</button>
+              <button type="button" class="nx-pill" aria-pressed="false" data-vfilter="independent">Independent</button>
+              <button type="button" class="nx-pill" aria-pressed="false" data-vfilter="urban">High-Volume</button>
+            </div>
+          </div>
+          <div class="vgrid">
+            {voiceItems.map((v) => (
+              <figure class="vcard" data-vitem={v.cat}>
+                <blockquote>“{v.quote}”</blockquote>
+                <footer><span>{v.name} · {v.place}</span><span>{v.tag}</span></footer>
+              </figure>
+            ))}
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 27. AUDIT MYTH VS REALITY -->
+      <div class="sblock" id="myths" data-sec="myths" data-kept="false">
+        <section class="panel" aria-labelledby="my-h">
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Common myths</span>
+              <h2 class="h2" id="my-h">Four assumptions that cost pharmacies tens of thousands</h2>
+            </div>
+          </div>
+          <div class="myths">
+            {mythPairs.map(([m, r]) => (
+              <div class="myth">
+                <div class="myth__m"><span class="mono">Myth</span><p style="margin-top:6px;font-size:16.5px">{m}</p></div>
+                <div class="myth__r"><span class="mono" style="color:#0a7a3a">Reality</span><p style="margin-top:6px;font-size:15.5px">{r}</p></div>
+              </div>
+            ))}
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 28. INTERACTIVE PLAN CONFIGURATOR -->
+      <div class="sblock" id="configurator" data-sec="configurator" data-kept="true">
+        <section class="panel" aria-labelledby="cfg-h" data-cfg>
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Find your plan</span>
+              <h2 class="h2" id="cfg-h">Configure the exact BatchRx setup for your pharmacy</h2>
+              <p>Toggle specialist support and zero-cloud local hosting to see your exact flat monthly rate—no setup fees, cancel anytime.</p>
+            </div>
+          </div>
+          <div class="cfg">
+            <div class="cfg__toggles">
+              <button type="button" class="cfg__opt" aria-pressed="true" data-cfg-spec>
+                <div>
+                  <strong style="display:block;font-size:16px;font-weight:500">Dedicated Audit Specialist</strong>
+                  <span style="font-size:14px;color:var(--body)">One-on-one support on Desktop, OnSite, CMS &amp; Investigative audits</span>
+                </div>
+                <span class="cfg__sw" data-cfg-spec-lbl>Included</span>
+              </button>
+              <button type="button" class="cfg__opt" aria-pressed="false" data-cfg-local>
+                <div>
+                  <strong style="display:block;font-size:16px;font-weight:500">Zero-Cloud Desktop App</strong>
+                  <span style="font-size:14px;color:var(--body)">Install directly on your pharmacy computer with zero cloud storage</span>
+                </div>
+                <span class="cfg__sw" data-cfg-local-lbl>Off</span>
+              </button>
+              <a href={`${base}/pricing`} class="btn btn--ghost" style="margin-top:auto">Compare all 3 plans side by side</a>
+            </div>
+            <div class="cfg__rec">
+              <span class="mono" style="color:#003d1a">Recommended plan</span>
+              <h3 style="font-size:28px;letter-spacing:-0.02em" data-cfg-name>{plans[1].name}</h3>
+              <div class="cfg__price" data-cfg-price>${plans[1].price}<span class="mono" style="font-size:14px;margin-left:8px">/ pharmacy / mo</span></div>
+              <p style="font-size:16px" data-cfg-line>{plans[1].line}</p>
+              <ul class="nx-list" data-cfg-points style="border-top:1px solid rgba(0,0,0,0.16);padding-top:8px">
+                {plans[1].points.map((pt) => <li style="border-color:rgba(0,0,0,0.16)"><Fragment set:html={TICK} />{pt}</li>)}
+              </ul>
+              <a href={site.registerUrl} class="btn btn--block" style="margin-top:auto">Get started with <span data-cfg-cta>{plans[1].name}</span></a>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 29. TABBED PRE-DEMO QUICK ANSWERS -->
+      <div class="sblock" id="objections" data-sec="objections" data-kept="false">
+        <section class="panel" aria-labelledby="obj-h" data-obj>
+          <div class="nx-head">
+            <div class="nx-head__copy">
+              <span class="chip">Quick answers</span>
+              <h2 class="h2" id="obj-h">Everything owners ask before starting</h2>
+            </div>
+            <div class="nx-pills" role="tablist" aria-label="FAQ categories">
+              {objectionTabs.map((t, i) => (
+                <button type="button" class="nx-pill" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-obj-tab={t.id}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {objectionTabs.map((t, i) => (
+            <div class="qpanel" role="tabpanel" data-obj-pane={t.id} hidden={i !== 0}>
+              {t.items.map(([q, a]) => (
+                <article class="qcard">
+                  <h3>{q}</h3>
+                  <p>{a}</p>
+                </article>
+              ))}
+            </div>
+          ))}
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 30. CLOSING — STAGGERED ISOMETRIC SHIELD & DIRECT BOOKING -->
+      <div class="sblock" id="closing" data-sec="closing" data-kept="true">
+        <section class="panel nclose" aria-labelledby="cl-h">
+          <span class="chip chip--soft">Get started</span>
+          <h2 class="h2" id="cl-h">Keep every claim you’ve already earned.</h2>
+          <p style="margin-top:14px;max-width:48ch;font-size:17px;color:var(--body)">
+            Bring your wholesaler invoices, billed claims, and a dedicated audit specialist into one workflow.
+          </p>
+          <form class="nclose__form" data-lead-form>
+            <label class="skip" for="close-em">Pharmacy email</label>
+            <input id="close-em" type="email" required placeholder="What's your pharmacy email?" />
+            <button type="submit" class="btn">Book a walkthrough</button>
+          </form>
+          <p class="nhero__msg" data-lead-msg hidden role="status"></p>
+          <p class="mono" style="margin-top:16px;color:var(--mute)">From ${plans[0].price}/month · No setup fees · Cancel anytime · HIPAA compliant · All 50 states</p>
+          <div class="nclose__art" aria-hidden="true">
+            <svg viewBox="-420 -130 840 190" preserveAspectRatio="xMidYMid meet">
+              {shieldBars.map((s) => (
+                <g>
+                  <polygon points={s.b.left} fill={s.left} />
+                  <polygon points={s.b.right} fill={s.right} />
+                  <polygon points={s.b.top} fill={s.top} />
+                </g>
+              ))}
+            </svg>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="foot">
+      <div class="foot__cols">
+        <div>
+          <h2>Platform</h2>
+          <a href="#merger">Wholesaler merger</a>
+          <a href="#ndc11">NDC-11 dissector</a>
+          <a href="#trace">Claim-to-invoice trace</a>
+          <a href="#assembler">Audit packet builder</a>
+        </div>
+        <div>
+          <h2>Audits</h2>
+          <a href="#clock">Desktop audits</a>
+          <a href="#onsite">OnSite audits</a>
+          <a href="#cms">CMS &amp; Medicare</a>
+          <a href="#investigative">Investigative audits</a>
+        </div>
+        <div>
+          <h2>Account</h2>
+          <a href={site.loginUrl}>Log in</a>
+          <a href={site.registerUrl}>Get started</a>
+          <a href={`${base}/pricing`}>Pricing</a>
+        </div>
+        <div>
+          <h2>Version 6</h2>
+          {v6Variants.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+        </div>
+      </div>
+
+      <div class="foot__bar">
+        <span class="foot__ok">HIPAA compliant · all 50 states</span>
+        <nav aria-label="Footer">
+          <a href="#merger">Platform</a>
+          <a href="#case-study">Customers</a>
+          <a href="#closing">Get started</a>
+        </nav>
+      </div>
+
+      <svg class="foot__word" viewBox="0 0 1000 232" role="img" aria-label="batchrx">
+        <text x="-6" y="196" font-size="262" textLength="1010" lengthAdjust="spacingAndGlyphs">batchrx</text>
+      </svg>
+
+      <div class="foot__end">
+        <span>Audit-ready pharmacies are built on BatchRx</span>
+        <span>© {year} BatchRx</span>
+      </div>
+    </footer>
+
+    <!-- Subtle Floating Trigger for Slide-Over 30-Section Picker -->
+    <button type="button" class="guide-fab" data-open-drawer aria-haspopup="dialog" aria-controls="neon-drawer">
+      <span class="guide-fab__dot" aria-hidden="true"></span>
+      <span>Section guide (30)</span>
+    </button>
+
+    <div class="drawer-backdrop" data-drawer-backdrop hidden></div>
+    <aside class="drawer" id="neon-drawer" role="dialog" aria-modal="true" aria-labelledby="nd-h" data-drawer hidden>
+      <div class="drawer__head">
+        <div>
+          <span class="mono">{THIS} · 30 original sections</span>
+          <h2 id="nd-h">Version guide &amp; 8–10 section picker</h2>
+        </div>
+        <button type="button" class="drawer__close" data-close-drawer aria-label="Close section guide">✕</button>
+      </div>
+      <div class="drawer__body">
+        <div class="drawer__vgrid">
+          {versionCompare.map(([name, href, tag]) => (
+            <a class:list={['drawer__vcard', { 'drawer__vcard--on': name === THIS }]} href={href}>
+              <strong>{name}</strong>
+              <span>{tag}</span>
+            </a>
+          ))}
+        </div>
+        <div class="drawer__presets">
+          {Object.entries(presets).map(([key, p]) => (
+            <button type="button" class="sbtn" data-preset={key}>{p.label}</button>
+          ))}
+        </div>
+        <ul class="drawer__list">
+          {catalog.map((g) => (
+            <li class="drawer__item" data-index-row={g.id} data-kept={String(g.pick)}>
+              <button type="button" class="drawer__pick" data-toggle-sec={g.id} aria-label={`Toggle ${g.name}`}>
+                <Fragment set:html={TICK} />
+              </button>
+              <div>
+                <div class="drawer__item-top">
+                  <a href={`#${g.id}`} data-jump-sec>{g.name}</a>
+                  <span class="drawer__tag">{g.role}</span>
+                </div>
+                <p class="drawer__does">{g.does}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="drawer__foot">
+        <span class="mono" style="color:#ccc"><b data-count>10</b> / 30 selected</span>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="sbtn" data-preview-btn aria-pressed="false">Show selected</button>
+          <button type="button" class="sbtn sbtn--green" data-copy-btn>Copy shortlist</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="agy-toast" data-toast hidden role="status" aria-live="polite"></div>
+
+    <script define:vars={{ clockStages, presets, planData: plans, catalogList: catalog.map((c) => ({ id: c.id, name: c.name })), registerUrl: site.registerUrl }}>
+      // Sticky nav hairline
+      const nav = document.querySelector('[data-nav]');
+      const onScroll = () => nav?.toggleAttribute('data-stuck', scrollY > 8);
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // Lead capture forms (01 Hero + 30 Closing)
+      document.querySelectorAll('[data-lead-form]').forEach((f) => {
+        f.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = f.querySelector('input[type="email"]');
+          const msg = f.nextElementSibling;
+          if (!input || !msg) return;
+          const em = input.value.trim();
+          if (!em) return;
+          msg.innerHTML = `Walkthrough reserved for <b>${em.replace(/[<>&"]/g, '')}</b> · <a href="${registerUrl}" style="text-decoration:underline">Continue to BatchRx →</a>`;
+          msg.hidden = false;
+          input.value = '';
+        });
+      });
+
+      // Generic tab groups (04 Anatomy, 06 NDC-11, 07 BIN Router, 09 Trace, 23 PMS Guide, 29 Objections)
+      const bindTabs = (rootSel, tabAttr, paneAttr) => {
+        document.querySelectorAll(rootSel).forEach((root) => {
+          const tabs = [...root.querySelectorAll(`[${tabAttr}]`)];
+          const panes = [...root.querySelectorAll(`[${paneAttr}]`)];
+          tabs.forEach((t) => {
+            t.addEventListener('click', () => {
+              const id = t.getAttribute(tabAttr);
+              tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+              panes.forEach((p) => (p.hidden = p.getAttribute(paneAttr) !== id));
+            });
+          });
+        });
+      };
+      bindTabs('[data-anatomy]', 'data-anat-tab', 'data-anat-pane');
+      bindTabs('[data-ndc]', 'data-ndc-tab', 'data-ndc-pane');
+      bindTabs('[data-bin]', 'data-bin-tab', 'data-bin-pane');
+      bindTabs('[data-trace]', 'data-trace-tab', 'data-trace-pane');
+      bindTabs('[data-pms]', 'data-pms-tab', 'data-pms-pane');
+      bindTabs('[data-obj]', 'data-obj-tab', 'data-obj-pane');
+
+      // 03. 14-Day Audit Clock Simulator
+      const clock = document.querySelector('[data-clock]');
+      if (clock) {
+        const rng = clock.querySelector('[data-clock-range]');
+        const updateClock = () => {
+          const s = clockStages[Number(rng.value)] || clockStages[0];
+          clock.querySelector('[data-clock-day]').textContent = `Day ${s.day}`;
+          clock.querySelector('[data-clock-no-t]').textContent = s.noTitle;
+          clock.querySelector('[data-clock-no-p]').textContent = s.noText;
+          clock.querySelector('[data-clock-no-bar]').style.width = `${s.noPct}%`;
+          clock.querySelector('[data-clock-no-pct]').textContent = `${s.noPct}% packet complete`;
+          clock.querySelector('[data-clock-yes-t]').textContent = s.yesTitle;
+          clock.querySelector('[data-clock-yes-p]').textContent = s.yesText;
+          clock.querySelector('[data-clock-yes-bar]').style.width = `${s.yesPct}%`;
+          clock.querySelector('[data-clock-yes-pct]').textContent = `${s.yesPct}% packet complete`;
+        };
+        rng?.addEventListener('input', updateClock);
+      }
+
+      // 13. Interactive Audit Packet Assembler
+      const asm = document.querySelector('[data-asm]');
+      if (asm) {
+        const items = [...asm.querySelectorAll('[data-asm-item]')];
+        const pctEl = asm.querySelector('[data-asm-pct]');
+        const stEl = asm.querySelector('[data-asm-status]');
+        const updateAsm = () => {
+          const n = items.filter((b) => b.getAttribute('aria-pressed') === 'true').length;
+          const pct = Math.round((n / items.length) * 100);
+          pctEl.textContent = `${pct}%`;
+          stEl.textContent =
+            n === items.length
+              ? `All ${items.length} required document groups verified and indexed for submission.`
+              : `${n} of ${items.length} document groups attached — add the remaining items to avoid PBM follow-up.`;
+        };
+        items.forEach((b) => {
+          b.addEventListener('click', () => {
+            b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+            updateAsm();
+          });
+        });
+      }
+
+      // 20. Interactive Multi-Store ROI Ledger
+      const roi = document.querySelector('[data-roi]');
+      if (roi) {
+        let stores = 3;
+        const stEl = roi.querySelector('[data-roi-stores]');
+        const hrEl = roi.querySelector('[data-roi-hrs]');
+        const coEl = roi.querySelector('[data-roi-cost]');
+        const renderRoi = () => {
+          stEl.textContent = String(stores);
+          hrEl.textContent = `${(stores * 96).toLocaleString('en-US')} hrs`;
+          coEl.textContent = `$${(stores * 350).toLocaleString('en-US')}/mo`;
+        };
+        roi.querySelector('[data-roi-dec]')?.addEventListener('click', () => {
+          stores = Math.max(1, stores - 1);
+          renderRoi();
+        });
+        roi.querySelector('[data-roi-inc]')?.addEventListener('click', () => {
+          stores = Math.min(15, stores + 1);
+          renderRoi();
+        });
+      }
+
+      // 26. Filterable Pharmacy Voices
+      const voices = document.querySelector('[data-voices]');
+      if (voices) {
+        const btns = [...voices.querySelectorAll('[data-vfilter]')];
+        const cards = [...voices.querySelectorAll('[data-vitem]')];
+        btns.forEach((b) => {
+          b.addEventListener('click', () => {
+            const cat = b.dataset.vfilter;
+            btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+            cards.forEach((c) => (c.hidden = cat !== 'all' && c.dataset.vitem !== cat));
+          });
+        });
+      }
+
+      // 28. Interactive Plan Configurator
+      const cfg = document.querySelector('[data-cfg]');
+      if (cfg) {
+        let spec = true;
+        let local = false;
+        const specBtn = cfg.querySelector('[data-cfg-spec]');
+        const localBtn = cfg.querySelector('[data-cfg-local]');
+        const renderCfg = () => {
+          const chosen = local ? planData[2] : spec ? planData[1] : planData[0];
+          specBtn.setAttribute('aria-pressed', String(spec || local));
+          localBtn.setAttribute('aria-pressed', String(local));
+          cfg.querySelector('[data-cfg-spec-lbl]').textContent = spec || local ? 'Included' : 'Off';
+          cfg.querySelector('[data-cfg-local-lbl]').textContent = local ? 'Enabled' : 'Off';
+          cfg.querySelector('[data-cfg-name]').textContent = chosen.name;
+          cfg.querySelector('[data-cfg-price]').innerHTML = `$${chosen.price}<span class="mono" style="font-size:14px;margin-left:8px">/ pharmacy / mo</span>`;
+          cfg.querySelector('[data-cfg-line]').textContent = chosen.line;
+          cfg.querySelector('[data-cfg-cta]').textContent = chosen.name;
+          cfg.querySelector('[data-cfg-points]').innerHTML = chosen.points
+            .map((pt) => `<li style="border-color:rgba(0,0,0,0.16)"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 6.4 2.6 2.5L10 3.4"/></svg>${pt}</li>`)
+            .join('');
+        };
+        specBtn?.addEventListener('click', () => {
+          if (local) { local = false; spec = false; }
+          else spec = !spec;
+          renderCfg();
+        });
+        localBtn?.addEventListener('click', () => {
+          local = !local;
+          if (local) spec = true;
+          renderCfg();
+        });
+      }
+
+      // Slide-over 30-section guide drawer & shortlist picker
+      const drawer = document.querySelector('[data-drawer]');
+      const backdrop = document.querySelector('[data-drawer-backdrop]');
+      const closeBtn = document.querySelector('[data-close-drawer]');
+      const setDrawer = (open) => {
+        if (!drawer || !backdrop) return;
+        drawer.hidden = !open;
+        backdrop.hidden = !open;
+        if (open) closeBtn?.focus();
+      };
+      document.querySelector('[data-open-drawer]')?.addEventListener('click', () => setDrawer(true));
+      closeBtn?.addEventListener('click', () => setDrawer(false));
+      backdrop?.addEventListener('click', () => setDrawer(false));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawer && !drawer.hidden) setDrawer(false);
+      });
+      document.querySelectorAll('[data-jump-sec]').forEach((a) => a.addEventListener('click', () => setDrawer(false)));
+
+      const blocks = [...document.querySelectorAll('[data-sec]')];
+      const rows = [...document.querySelectorAll('[data-index-row]')];
+      const countEl = document.querySelector('[data-count]');
+      const previewBtn = document.querySelector('[data-preview-btn]');
+      const toast = document.querySelector('[data-toast]');
+      const kept = new Set(presets.balanced10.ids);
+      let previewOnly = false;
+      let toastTimer;
+
+      const notify = (msg) => {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toast.hidden = true), 3000);
+      };
+
+      const sync = () => {
+        blocks.forEach((b) => {
+          const on = kept.has(b.dataset.sec);
+          b.dataset.kept = String(on);
+          b.dataset.hiddenPreview = String(previewOnly && !on);
+        });
+        rows.forEach((r) => (r.dataset.kept = String(kept.has(r.dataset.indexRow))));
+        if (countEl) countEl.textContent = String(kept.size);
+        if (previewBtn) {
+          previewBtn.setAttribute('aria-pressed', String(previewOnly));
+          previewBtn.textContent = previewOnly ? `Showing ${kept.size}` : 'Show selected';
+        }
+      };
+
+      document.querySelectorAll('[data-toggle-sec]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const id = b.dataset.toggleSec;
+          if (kept.has(id)) kept.delete(id);
+          else kept.add(id);
+          sync();
+        });
+      });
+
+      document.querySelectorAll('[data-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const p = presets[b.dataset.preset];
+          if (!p) return;
+          kept.clear();
+          p.ids.forEach((id) => kept.add(id));
+          sync();
+          notify(`Selected ${p.label} (${p.ids.length} sections)`);
+        });
+      });
+
+      previewBtn?.addEventListener('click', () => {
+        previewOnly = !previewOnly;
+        sync();
+        notify(previewOnly ? `Previewing ${kept.size} selected sections` : 'Showing all 30 sections');
+      });
+
+      document.querySelector('[data-copy-btn]')?.addEventListener('click', async () => {
+        const names = catalogList.filter((c) => kept.has(c.id)).map((c) => c.name).join(', ');
+        const text = `Version 6 - 5 Neon shortlist (${kept.size} sections): ${names}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          notify(`Copied ${kept.size}-section shortlist`);
+        } catch {
+          notify(text);
+        }
+      });
+
+      sync();
+    </script>
+  </body>
+</html>

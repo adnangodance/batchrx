@@ -10,6 +10,7 @@
  */
 import '../v9/v9.css';
 import { site, stats, payers, pmsSystems, wholesalers, testimonials } from '../site';
+import { v6Variants } from '../v6/variants';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const year = new Date().getFullYear();
@@ -272,6 +273,12 @@ const versions = [
             <button type="button" aria-haspopup="true">Versions</button>
             <div class="nav__menu nav__menu--sm">
               {versions.map(([t, href]) => <a href={href} aria-current={t === 'Version 6' ? 'page' : undefined}><b>{t}</b></a>)}
+            </div>
+          </div>
+          <div class="nav__drop">
+            <button type="button" aria-haspopup="true">Version 6</button>
+            <div class="nav__menu nav__menu--sm">
+              {v6Variants.map(([t, href]) => <a href={href} aria-current={t === 'Version 6' ? 'page' : undefined}><b>{t}</b></a>)}
             </div>
           </div>
         </nav>

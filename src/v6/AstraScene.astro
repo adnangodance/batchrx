@@ -1,0 +1,76 @@
+---
+interface Props { scene: 'reader' | 'files' | 'desk' | 'close' }
+const { scene } = Astro.props;
+const origin = { reader: [224, 133], files: [231, 143], desk: [205, 150], close: [228, 134] }[scene];
+const point = (x: number, y: number, z = 0) => [(origin[0] + (x - y) * .86).toFixed(2), (origin[1] + (x + y) * .43 - z).toFixed(2)].join(',');
+const top = (x: number, y: number, z: number) => `matrix(.86 .43 -.86 .43 ${point(x, y, z)})`;
+const front = (x: number, y: number, z: number) => `matrix(.86 .43 0 1 ${point(x, y, z)})`;
+const side = (x: number, y: number, z: number) => `matrix(.86 -.43 0 1 ${point(x, y, z)})`;
+const ink = '#193a29';
+const lilac = ['#e8ddfb', '#c5a8ea', '#997cc2'];
+const mint = ['#affac6', '#48db88', '#23ae73'];
+const white = ['#f8fbf0', '#dfebda', '#becfb9'];
+const dark = ['#36473d', '#172a20', '#25392d'];
+const sky = ['#e3effc', '#b4d3f0', '#91b5d7'];
+const rose = ['#f9dbe9', '#efb3d2', '#d896b5'];
+const rect = (x: number, y: number, w: number, h: number, fill: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+const label = (x: number, y: number, value: string, size = 8, fill = ink, family = 'monospace') => `<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" fill="${fill}">${value}</text>`;
+const group = (matrix: string, content: string) => `<g transform="${matrix}">${content}</g>`;
+const face = (points: string[], fill: string) => `<polygon points="${points.join(' ')}" fill="${fill}" stroke="#314c3c" stroke-opacity=".35" stroke-width=".7" stroke-linejoin="round"/>`;
+const box = (x: number, y: number, w: number, d: number, z: number, h: number, c: string[]) => {
+  const t = z + h;
+  return face([point(x,y+d,t),point(x+w,y+d,t),point(x+w,y+d,z),point(x,y+d,z)],c[1]) +
+    face([point(x+w,y+d,t),point(x+w,y,t),point(x+w,y,z),point(x+w,y+d,z)],c[2]) +
+    face([point(x,y,t),point(x+w,y,t),point(x+w,y+d,t),point(x,y+d,t)],c[0]);
+};
+const barcode = (x: number, y: number, h: number, count = 24, color = ink) => Array.from({length:count}, (_,i) => rect(x+i*3.2,y,i%5===1?2.6:i%3===1?1.7:.9,h,color)).join('');
+const lines = (x: number, y: number, widths: number[], distance = 7) => widths.map((w,i)=>rect(x,y+distance*i,w,1.5,'#678471')).join('');
+function paper(x: number,y: number,w: number,d: number,z: number,heading: string, color = white) {
+  return box(x,y,w,d,z,4,color) + group(top(x,y,z+4), label(10,18,heading,10)+rect(10,24,w-20,1,ink)+lines(10,31,[w*.62,w*.72,w*.48])+barcode(10,d-17,10,14));
+}
+function reader() {
+  const x=43, y=-12, w=216, d=143;
+  const archive = box(207,-132,113,81,0,48,lilac)+group(front(207,-51,48),label(10,20,'BILLED',11)+label(10,34,'RX 0042',8))+group(top(207,-132,48),barcode(14,12,13,16)+lines(14,38,[74,48]));
+  const foot = box(x-5,y-5,w+10,d+10,0,13,dark) + box(x,y,w,d,13,35,mint);
+  const baseDetail = group(front(x,y+d,48),rect(12,9,w-24,12,'#0a5133')+label(12,31,'BATCHRX  /  RECORD READER',7));
+  const middle = box(x+9,y+6,w-18,d-12,48,24,dark) + group(side(x+w-9,y+d-6,72),Array.from({length:18},(_,i)=>rect(9+i*6,6,2,10,'#8caf91')).join(''));
+  const lid = box(x-3,y-2,w+6,d+4,72,22,mint);
+  const lidDetail = group(top(x-3,y-2,94),rect(14,12,156,91,'#163c2b')+rect(19,17,146,81,'#d8f5d5')+label(27,34,'INVENTORY REPORT',9)+rect(28,42,118,1,ink)+lines(28,49,[76,55,62])+barcode(28,73,15,24)+rect(184,14,22,30,'#3b8e60')+rect(188,18,14,22,'#d0ffd6')+label(184,60,'RX',10)+rect(15,115,165,4,'#2f965a')+rect(15,122,165,2,'#2f965a'));
+  const width=151, depth=98;
+  const strip = box(73,134,width,depth,16,2,white)+group(top(73,134,18),label(11,18,'PURCHASE  /  MAR',10)+rect(11,25,127,1,ink)+lines(11,34,[91,104,81])+barcode(11,63,17,32));
+  const curve = face([point(73,131,57),point(224,131,57),point(224,158,18),point(73,158,18)],'#f9fff0');
+  const curveLines = [0,1,2].map(i=>`<path d="M${point(86,136+i*4,49-i*6)} L${point(177-i*10,136+i*4,49-i*6)}" stroke="#9ab09d"/>`).join('');
+  const pile = paper(298,49,97,79,0,'INVOICE')+paper(295,48,97,79,4,'INVOICE')+paper(297,44,97,79,8,'INVOICE');
+  return archive+foot+baseDetail+middle+lid+lidDetail+strip+curve+curveLines+pile;
+}
+function files() {
+  const tray = box(48,-14,283,174,0,13,dark)+box(51,-11,277,168,13,11,sky);
+  const folders = [lilac,sky,rose,mint].map((c,i)=>{
+    const y=4+i*34, z=111-i*8, x=65;
+    return box(x,y,247,6,24,z,c)+box(x+12+(i%2)*105,y,72,6,24+z,12,c)+group(front(x,y+6,24+z),label(12,29,['CLAIM EXPORT','INVOICE / MAR','PICKUP LOG','AUDIT FILE'][i],14)+rect(12,39,211,1,ink)+barcode(12,55,14,22));
+  }).join('');
+  return tray+folders+box(51,150,277,7,13,36,sky)+group(front(51,157,49),label(14,24,'BATCHRX  /  DOCUMENT VAULT',10));
+}
+function desk() {
+  const base=box(30,-60,284,187,0,11,white);
+  const monitor=box(81,-49,181,13,16,109,dark)+group(front(81,-36,125),rect(6,6,169,94,'#ccf2d2')+label(17,26,'DESKTOP APP',12)+rect(17,37,146,1,ink)+lines(17,49,[61,96,73])+barcode(116,51,34,12));
+  const keyboard=box(90,14,162,51,11,5,white)+group(top(90,14,16),Array.from({length:3},(_,r)=>Array.from({length:12},(_,c)=>rect(6+c*12.5,5+r*12,9,8,r===2&&c>8?'#94bba1':'#c2d5c3')).join('')).join(''));
+  return base+box(144,-48,48,32,11,16,dark)+monitor+keyboard+paper(173,73,81,46,11,'LOCAL',lilac);
+}
+function close() {
+  return [0,1,2,3,4].map((i)=>{
+    const x=37+i*39, y=43-i*26, h=14+i*12;
+    const palette=[white,sky,lilac,rose,mint][i];
+    return box(x,y,93,110,0,h,palette)+group(top(x,y,h),label(9,22,['FEB','MAR','APR','MAY','JUN'][i],14)+rect(9,31,74,1,ink)+barcode(9,65,25,18));
+  }).join('');
+}
+const art = {reader,files,desk,close}[scene]();
+const grid = Array.from({length:35},(_,i)=>{
+  const at=(i-17)*38;
+  return `<path d="M${point(at,-820)} L${point(at,820)} M${point(-820,at)} L${point(820,at)}"/>`;
+}).join('');
+---
+<svg class={`astra-scene astra-scene--${scene}`} viewBox="0 0 660 390" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width=".8" set:html={grid}/>
+  <g set:html={art}/>
+</svg>

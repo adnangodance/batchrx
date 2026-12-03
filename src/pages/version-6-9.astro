@@ -1,0 +1,1205 @@
+---
+/**
+ * BatchRx — Version 6 - 9.
+ * Fifteen radically different, deeply interactive sections built strictly in
+ * the Version 6 aesthetic (src/v9/v9.css: dotted sage field, white panels,
+ * notched .gap dividers, #000 ink, #14e56f green, Inter Variable + Geist Mono).
+ *
+ * Designed as a clean, uninterrupted landing page with zero numbered divider
+ * banners; an unobtrusive bottom-right "Section guide (15)" drawer lets teams
+ * inspect all 15 sections, test 8–10 section cuts live, and copy their shortlist.
+ */
+import '../v9/v9.css';
+import '../v6/v6-9.css';
+import { site, plans, testimonials } from '../site';
+import { v6Variants } from '../v6/variants';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const year = new Date().getFullYear();
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://adnangodance.github.io');
+const THIS = 'Version 6 - 9';
+
+const LOGO =
+  'M18.39 4.53 15.7 1.84a2.6 2.6 0 0 0-3.68 0L9.34 4.53a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM10.89 12.03 8.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM25.89 12.03 23.2 9.34a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67ZM18.39 19.53l-2.69-2.69a2.6 2.6 0 0 0-3.67 0l-2.69 2.69a2.6 2.6 0 0 0 0 3.67l2.69 2.69a2.6 2.6 0 0 0 3.67 0l2.69-2.69a2.6 2.6 0 0 0 0-3.67Z';
+const TICK = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 6.4 2.6 2.5L10 3.4"/></svg>';
+const GAP = '<div class="gap" aria-hidden="true"><i></i><i></i><i></i></div>';
+
+const versions = [
+  ['Version 1', `${base}/`],
+  ['Version 1B', `${base}/version-1b`],
+  ['Version 2', `${base}/version-2`],
+  ['Version 3', `${base}/version-3`],
+  ['Version 4', `${base}/version-4`],
+  ['Version 5', `${base}/version-5`],
+  ['Version 6', `${base}/version-6`],
+  ['Version 7', `${base}/version-7`],
+  ['Version 8', `${base}/version-8`],
+  ['Version 9', `${base}/version-9`],
+  ['Version 10', `${base}/version-10`],
+  ['Version 11', `${base}/version-11`],
+  ['Version 12', `${base}/version-12`],
+  ['Version 13', `${base}/version-13`],
+  ['Version 14', `${base}/version-14`],
+];
+
+/* ---------- Closing 28-column isometric architectural wave ---------- */
+const C = 0.866;
+const iso = (U: number) => {
+  const P = (x: number, y: number, z = 0) => [+((x - y) * C * U).toFixed(1), +((x + y) * 0.5 * U - z * U).toFixed(1)];
+  const poly = (pts: number[][]) => pts.map((p) => p.join(',')).join(' ');
+  const box = (x0: number, y0: number, x1: number, y1: number, h: number) => ({
+    top: poly([P(x0, y0, h), P(x1, y0, h), P(x1, y1, h), P(x0, y1, h)]),
+    left: poly([P(x0, y1, h), P(x1, y1, h), P(x1, y1, 0), P(x0, y1, 0)]),
+    right: poly([P(x1, y1, h), P(x1, y0, h), P(x1, y0, 0), P(x1, y1, 0)]),
+  });
+  return { box };
+};
+const W = iso(18);
+const waveCols = Array.from({ length: 28 }, (_, k) => {
+  const x0 = (k - 13.5) * 1.05;
+  const y0 = -(k - 13.5) * 1.05;
+  const h = 1.6 + Math.sin(k * 0.42) * 1.15 + (k / 28) * 1.6;
+  const hi = k >= 18;
+  return {
+    b: W.box(x0, y0, x0 + 0.56, y0 + 2.2, +h.toFixed(2)),
+    top: hi ? '#8ef8bb' : '#eef5ea',
+    left: hi ? '#14e56f' : '#000',
+    right: hi ? '#0eb858' : '#c9d8c2',
+  };
+});
+
+/* ---------- Section Data ---------- */
+const intents = [
+  { id: 'letter', label: 'I got an audit letter', sub: 'Upload your PBM notice today. A dedicated BatchRx specialist maps every Rx, pulls matched wholesaler proof, and reviews your full response packet before the deadline.', cta: 'Defend my audit now' },
+  { id: 'prevent', label: 'Monthly prevention', sub: 'Stop discovering shortages on recoupment letters. BatchRx reconciles primary and secondary wholesalers against billed claims every month in minutes.', cta: 'Start monthly reconciliation' },
+  { id: 'multi', label: 'Multiple locations', sub: 'Oversee reconciliation rates, payer exposure, and active audit deadlines across 2 to 20+ independent pharmacies from a single executive screen.', cta: 'See multi-store view' },
+];
+
+const xrayItems = [
+  { id: 'lookback', title: '18-Month Lookback Window', jargon: '“all dispensing records from 01/01/2025 through 06/30/2026”', plain: 'PBMs reach back 12–24 months when old secondary wholesaler PDFs and paper signature binders are hardest to retrieve.', module: 'BatchRx Vault retains every monthly reconciliation and indexed invoice for multi-year lookbacks.' },
+  { id: 'formula', title: 'Purchase-to-Dispense Formula', jargon: '“aggregate wholesaler acquisition quantities by exact NDC-11”', plain: 'If your primary wholesaler report misses secondary orders or 500-ct vs. 30-ct conversions, the PBM treats legitimate dispenses as shortages.', module: 'BatchRx merges 15+ wholesalers and normalizes every NDC-11 and pack-size automatically.' },
+  { id: 'window', title: '14-Day Cure Deadline', jargon: '“failure to remit within fourteen (14) calendar days constitutes waiver”', plain: 'Miss the window by a single day and you lose appeal rights—triggering automatic claim clawbacks from your next remittance.', module: 'Your dedicated BatchRx specialist starts within 4 hours so packets go out days early.' },
+  { id: 'sig', title: 'Signed Pickup Attestation', jargon: '“verifiable patient receipt or delivery confirmation per Rx”', plain: 'Even with valid invoices, one missing patient signature lets the auditor recoup 100% of the prescription reimbursement.', module: 'Signature logs stay linked to each Rx number and BIN so retrieval takes one search.' },
+];
+
+const waterfalls = [
+  { id: 'apix', name: 'Apixaban 5 mg', ndc: '00003-0894-21', start: 180, prim: 540, primName: 'Kinray', sec: 180, secName: 'TopRx', billed: 840, net: '+60 surplus' },
+  { id: 'sema', name: 'Semaglutide 1 mg pen', ndc: '00169-4132-12', start: 6, prim: 18, primName: 'McKesson', sec: 8, secName: 'KeySource', billed: 28, net: '+4 surplus' },
+  { id: 'ator', name: 'Atorvastatin 20 mg', ndc: '00071-0156-23', start: 300, prim: 1000, primName: 'AmerisourceBergen', sec: 200, secName: 'Real Value', billed: 1380, net: '+120 surplus' },
+];
+
+const dualClock = [
+  ['09:15 AM', 'Morning prescription rush', 'Your pharmacists counsel patients and clear morning transfers without touching a spreadsheet.', 'Kinray & TopRx invoices ingested', 'BatchRx automatically matches overnight wholesaler purchases against yesterday’s billed NDCs.'],
+  ['12:30 PM', 'Prescriber callbacks & refills', 'Technicians handle prior authorizations and doctor clarifications at the bench.', '1 early refill flagged quietly', 'Aberrant claim monitor spots a 6-day early fill on BIN 004336 so you add a dose-change note while fresh.'],
+  ['03:45 PM', 'Will-call pickups & deliveries', 'Patients sign at the counter and delivery drivers return signed manifests.', '18 signature logs indexed', 'Every pickup and delivery proof is filed directly against its Rx number inside your Document Vault.'],
+  ['05:30 PM', 'Closing counts & walk-out', 'Your team locks up on time—no staying late to dig through filing cabinets.', 'Desktop audit packet 100% ready', 'Your dedicated specialist completes final QA on an Express Scripts notice 3 days before deadline.'],
+];
+
+const packScenarios = [
+  { id: 'bulk', label: '1 × 500-ct → 16 × 30-ct', boughtTitle: 'Wholesaler Invoice (Bulk Bottle)', boughtBlocks: ['500 tabs · NDC ...-05'], billedTitle: 'PMS Billed Claims (30-Day Fills)', billedBlocks: Array(16).fill('30t'), summary: 'Raw string matching fails because package code -05 ≠ -30. BatchRx converts to total tablets: 500 bought vs. 480 billed = +20 surplus.' },
+  { id: 'ninety', label: '3 × 90-ct → 9 × 30-ct', boughtTitle: 'Wholesaler Invoices (90-ct Bottles)', boughtBlocks: ['90 tabs', '90 tabs', '90 tabs'], billedTitle: 'PMS Billed Claims (Mixed 30-ct)', billedBlocks: Array(9).fill('30t'), summary: 'Three 90-count bottles cover nine 30-day dispenses identically: 270 bought = 270 billed · 0 shortage.' },
+  { id: 'pens', label: '4 × 3mL Pens → 12mL Billed', boughtTitle: 'Secondary Wholesaler (Pen Cartons)', boughtBlocks: ['3mL pen', '3mL pen', '3mL pen', '3mL pen'], billedTitle: 'Payer Metric Billed (mL)', billedBlocks: ['3mL', '3mL', '3mL', '3mL'], summary: 'Prevents the classic GLP-1 / insulin unit-of-measure trap where PBMs compare boxes against milliliters.' },
+];
+
+const deskCases = [
+  { id: 'cvs', badge: 'Desktop Audit · 14d Window', title: 'CVS Caremark — 24 Rx Invoice Request', sender: 'Fax intake · Today 9:12 AM', specialist: 'Assigned Specialist · Sarah M.', reply: '“I mapped all 24 prescriptions against your Kinray and TopRx invoices. All 24 NDC-11 totals reconcile with a net surplus, and every signature log is attached. Ready for your one-click sign-off.”', files: ['Merged_Wholesaler_Summary.pdf', 'Signature_Logs_24Rx.pdf', 'Hard_Copy_Scripts.pdf', 'Specialist_Cover_Memo.pdf'] },
+  { id: 'optum', badge: 'Proactive Alert · Prevented', title: 'OptumRx — Unmatched Secondary Transfer', sender: 'Monthly scan · Yesterday', specialist: 'Assigned Specialist · David R.', reply: '“Your monthly scan flagged a 60-tablet gap on Apixaban 5 mg. I located the matching KeySource invoice from Oct 9 and merged it into your ledger—clearing $1,640 in potential exposure before any audit.”', files: ['KeySource_Inv_44821.pdf', 'Updated_PBM_Exposure.csv'] },
+  { id: 'onsite', badge: 'OnSite Prep · 6 Days Out', title: 'Medicare Part B — OnSite Walk-Through', sender: 'Scheduled visit · Next Thursday', specialist: 'Assigned Specialist · Rachel K.', reply: '“Your Part B diabetic supply binder, physician orders, and C-II reconciliation sheets are compiled and printed. Let’s do a 15-minute dry run Tuesday morning so your team feels 100% calm.”', files: ['PartB_Binder_Index.pdf', 'CII_Perpetual_Balance.pdf', 'OnSite_Checklist.pdf'] },
+];
+
+const networkStores = [
+  { id: 'all', name: 'All 12 Stores', badge: 'Network', match: '99.1%', exp: '$1,840', whs: '6 Wholesalers', spec: 'Sarah M. · Lead Specialist', note: '11 of 12 stores fully closed for current month · 1 active desktop packet at 96%.' },
+  { id: 'bk', name: 'Brooklyn Main', badge: '99.6%', match: '99.6%', exp: '$0', whs: 'Kinray + TopRx', spec: 'Sarah M.', note: 'Zero shortages · Last Express Scripts desktop audit closed with $0 recoupment.' },
+  { id: 'qn', name: 'Queens Blvd', badge: '97.9%', match: '97.9%', exp: '$1,240', whs: 'McKesson + KeySource', spec: 'Sarah M.', note: '1 secondary invoice pending upload for Apixaban 5 mg.' },
+  { id: 'mn', name: 'Manhattan West', badge: '100%', match: '100%', exp: '$0', whs: 'AmerisourceBergen', spec: 'David R.', note: '100% matched across 412 NDCs · All signature logs digitized.' },
+  { id: 'bx', name: 'Bronx Care', badge: '98.4%', match: '98.4%', exp: '$600', whs: 'Kinray + Real Value', spec: 'David R.', note: 'OnSite prep binder compiled and verified by specialist.' },
+  { id: 'li', name: 'Long Island', badge: '99.8%', match: '99.8%', exp: '$0', whs: 'McKesson + Alpine', spec: 'Rachel K.', note: 'Running Zero-Cloud Desktop App locally · 0 bytes off-site.' },
+];
+
+const quadPoints = [
+  { id: 'q1', label: 'Secondary Invoices', x: 82, y: 84, sev: 'Critical · High Frequency', desc: 'Unmerged secondary wholesaler purchases are the #1 cause of phantom inventory shortages on PBM desktop audits.', def: 'BatchRx merges all 15+ primary and secondary wholesalers into one unified monthly NDC ledger.' },
+  { id: 'q2', label: 'GLP-1 / High-Cost', x: 64, y: 90, sev: 'Critical · High Dollar', desc: 'One undocumented pen or specialty fill can trigger a $1,500–$4,000 single-Rx recoupment.', def: 'Real-time PBM exposure reports isolate high-dollar brand shortages first every cycle.' },
+  { id: 'q3', label: 'Pack-Size Swaps', x: 74, y: 58, sev: 'High · Frequent', desc: '500-ct vs. 30-ct bottles or 10-digit NDC strings create false mismatches in raw spreadsheets.', def: 'Canonical NDC-11 and unit-level accounting normalize every bottle size automatically.' },
+  { id: 'q4', label: 'Missing Signatures', x: 48, y: 70, sev: 'High · Avoidable', desc: 'Valid purchases still get clawed back 100% if pickup or delivery proof cannot be produced.', def: 'Signature logs stay indexed by Rx # and date inside the BatchRx Document Vault.' },
+  { id: 'q5', label: 'Early Refill Spikes', x: 34, y: 46, sev: 'Moderate · Trigger', desc: 'Clusters of early fills flag PBM algorithms and escalate routine reviews into investigative audits.', def: 'Monthly Aberrant Claim reports surface refill timing outliers before payers notice.' },
+  { id: 'q6', label: 'C-II Discrepancies', x: 24, y: 78, sev: 'High · Compliance', desc: 'Controlled substance variance invites both PBM and DEA/Board scrutiny during onsite visits.', def: 'Continuous controlled-substance balance tracking keeps counts audit-ready all year.' },
+];
+
+/* ---------- Slide-Over Guide Catalog (15 Sections) ---------- */
+const catalog = [
+  { id: 'hero', name: 'Hero — Intent Router + Drag Curtain', role: 'Core', pick: true, does: 'Intent-aware headline paired with an interactive drag-to-reconcile before/after curtain.' },
+  { id: 'extrapolation', name: 'PBM Extrapolation Simulator', role: 'Problem', pick: true, does: '200-claim visual dot grid showing how 2 missing invoices multiply into a $30k+ clawback.' },
+  { id: 'xray', name: 'Interactive Audit Notice X-Ray', role: 'Problem', pick: true, does: 'Clickable PBM audit letter translating legal traps into exact BatchRx defenses.' },
+  { id: 'waterfall', name: 'Receipt-to-Dispense Waterfall', role: 'Product', pick: true, does: 'Accounting waterfall SVG showing primary + secondary purchases netting against billed claims.' },
+  { id: 'dual-clock', name: 'Day-in-the-Life Dual Clock', role: 'Story', pick: false, does: '9 AM–5:30 PM split comparing counter care against quiet background audit protection.' },
+  { id: 'pack-sandbox', name: 'Pack-Size Conversion Sandbox', role: 'Product', pick: false, does: 'Interactive unit-conversion proof for 500-ct bottles, 90-ct packs, and mL pens.' },
+  { id: 'desk-sim', name: 'Fax-to-Filed Specialist Desk', role: 'Differentiator', pick: true, does: 'Interactive 3-alert specialist inbox showing real responses and compiled proof packets.' },
+  { id: 'network-board', name: 'Multi-Store Command Board', role: 'Scale', pick: false, does: 'Clickable 12-store executive rail with live match rates, payer exposure, and specialist.' },
+  { id: 'diagnostic', name: '5-Second Readiness Diagnostic', role: 'Conversion', pick: true, does: '4 quick Yes/No toggles scoring pharmacy audit readiness (0–100) with tailored plan advice.' },
+  { id: 'vault-switch', name: 'Zero-Cloud Data-Flow Switch', role: 'Security', pick: false, does: 'Live toggle redrawing Cloud Workspace vs. Air-Gapped Local Desktop App (0 bytes off-site).' },
+  { id: 'trigger-matrix', name: '2D Audit Trigger Risk Quadrant', role: 'Product', pick: false, does: 'Interactive Likelihood × Impact quadrant plotting 6 PBM triggers and BatchRx defenses.' },
+  { id: 'cost-scale', name: 'Proportional Cost Scale', role: 'Conversion', pick: true, does: 'Visual scale bar contrasting 1 average recoupment ($18,500) against 1 year of BatchRx ($4,200).' },
+  { id: 'proof-mosaic', name: 'Asymmetric Proof Bento Mosaic', role: 'Proof', pick: true, does: 'Editorial bento combining all 4 real testimonials with monumental track-record metrics.' },
+  { id: 'pricing-live', name: 'Live Multi-Location Pricing', role: 'Pricing', pick: true, does: '3 transparent plans ($250 / $350 / $450) with an interactive 1–12 store slider.' },
+  { id: 'closing', name: 'Closing — 28-Column Isometric Wave', role: 'Core', pick: true, does: 'Monumental closing CTA with callback form over a 28-column isometric green/black wave.' },
+];
+
+const presets = {
+  best10: { label: 'Best 10', ids: ['hero', 'extrapolation', 'xray', 'waterfall', 'desk-sim', 'diagnostic', 'cost-scale', 'proof-mosaic', 'pricing-live', 'closing'] },
+  sharp8: { label: 'Sharp 8', ids: ['hero', 'extrapolation', 'waterfall', 'desk-sim', 'cost-scale', 'proof-mosaic', 'pricing-live', 'closing'] },
+  all15: { label: 'All 15', ids: catalog.map((c) => c.id) },
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BatchRx — The audit is already won before the fax prints</title>
+    <meta
+      name="description"
+      content={`Continuous wholesaler-to-PBM NDC reconciliation, live audit defense packets, and a dedicated pharmacy specialist. From $${plans[0].price}/month, HIPAA compliant, all 50 states.`}
+    />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="theme-color" content="#ffffff" />
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <div class="nav-prog" data-prog aria-hidden="true"></div>
+
+    <!-- ================= NAV ================= -->
+    <header class="nav" data-nav>
+      <div class="nav__in">
+        <a href={`${base}/version-6-9`} class="brand" aria-label="BatchRx home">
+          <svg viewBox="0 0 27.7279 27.7279" width="20" height="20" aria-hidden="true"><path d={LOGO} fill="currentColor"></path></svg>
+          batchrx
+        </a>
+        <nav class="nav__links" aria-label="Primary">
+          <a href="#waterfall">Platform</a>
+          <a href="#desk-sim">Specialist</a>
+          <a href="#proof-mosaic">Customers</a>
+          <a href="#pricing-live">Pricing</a>
+          <div class="nav__drop">
+            <button type="button" aria-haspopup="true">Versions</button>
+            <div class="nav__menu nav__menu--sm">
+              {versions.map(([t, href]) => <a href={href}><b>{t}</b></a>)}
+            </div>
+          </div>
+          <div class="nav__drop">
+            <button type="button" aria-haspopup="true">Version 6</button>
+            <div class="nav__menu nav__menu--sm">
+              {v6Variants.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}><b>{t}</b></a>)}
+            </div>
+          </div>
+        </nav>
+        <div class="nav__right">
+          <a href={site.loginUrl} class="nav__login">Log in</a>
+          <a href={site.registerUrl} class="btn btn--sm">Get started</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- 01. HERO — Intent Router + Live "Drag to Reconcile" Split Curtain -->
+      <div class="sblock" id="hero" data-sec="hero" data-kept="true">
+        <section class="panel" aria-label="Hero">
+          <div class="hero9">
+            <div class="hero9__left" data-intent>
+              <div>
+                <span class="chip">Independent pharmacy audit defense</span>
+                <h1 class="hero9__h1">The audit is already won before the fax prints.</h1>
+                <div class="hero9__intent" role="tablist" aria-label="Choose what brings you here">
+                  {intents.map((it, i) => (
+                    <button type="button" class="v9-pill" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-intent-tab={it.id}>
+                      {it.label}
+                    </button>
+                  ))}
+                </div>
+                <p class="hero9__sub" data-intent-sub>{intents[0].sub}</p>
+                <div class="hero9__actions">
+                  <a href={site.registerUrl} class="btn" data-intent-cta>{intents[0].cta}</a>
+                  <a href="#diagnostic" class="btn btn--ghost">Take 5-sec readiness check</a>
+                </div>
+              </div>
+              <div class="hero9__proof">
+                <span><b>$50M+</b> recoupments saved</span>
+                <span><b>13,500+</b> audits defended</span>
+                <span><b>400+</b> pharmacies · 50 states</span>
+              </div>
+            </div>
+
+            <div class="curtain-wrap">
+              <div class="curtain" data-curtain style="--cut:52%">
+                <!-- Raw Unreconciled PBM Notice (Left / Under) -->
+                <div class="curtain__layer curtain__before">
+                  <div class="curtain__head">
+                    <span>Raw PBM Audit Findings · Sample</span>
+                    <span style="color:#ff6b61">Unreconciled</span>
+                  </div>
+                  <div class="curtain__rows">
+                    <div class="curtain__row"><span>Apixaban 5 mg · −60 short</span><span class="mono">$482</span></div>
+                    <div class="curtain__row"><span>Semaglutide 1 mg · Missing TopRx</span><span class="mono">$1,640</span></div>
+                    <div class="curtain__row"><span>Atorvastatin 20 mg · Pack swap</span><span class="mono">$618</span></div>
+                    <div class="curtain__row"><span>Missing 2 signature logs</span><span class="mono">$940</span></div>
+                  </div>
+                  <div class="curtain__total">
+                    <span class="mono">Recoupment notice</span>
+                    <b>−$3,680</b>
+                  </div>
+                </div>
+
+                <!-- BatchRx Reconciled State (Right / Clipped) -->
+                <div class="curtain__layer curtain__after">
+                  <div class="curtain__head">
+                    <span>BatchRx Reconciled Packet · Sample</span>
+                    <span style="color:#0a7a3a;font-weight:500">100% Defended</span>
+                  </div>
+                  <div class="curtain__rows">
+                    <div class="curtain__row"><span>Apixaban 5 mg · Kinray + TopRx matched</span><span class="mono">$0</span></div>
+                    <div class="curtain__row"><span>Semaglutide 1 mg · Secondary merged</span><span class="mono">$0</span></div>
+                    <div class="curtain__row"><span>Atorvastatin 20 mg · NDC-11 normalized</span><span class="mono">$0</span></div>
+                    <div class="curtain__row"><span>Signature logs · Linked in Vault</span><span class="mono">$0</span></div>
+                  </div>
+                  <div class="curtain__total">
+                    <span class="mono" style="color:#cfcfcf">Net recoupment</span>
+                    <b>$0.00</b>
+                  </div>
+                </div>
+
+                <div class="curtain__bar" aria-hidden="true"><span class="curtain__knob">↔</span></div>
+                <input type="range" min="12" max="88" value="52" class="curtain__range" aria-label="Drag to compare raw audit findings with BatchRx reconciled packet" data-curtain-range />
+              </div>
+              <div class="curtain__hint">
+                <span>← Raw PBM notice</span>
+                <span>Drag divider to reconcile</span>
+                <span>BatchRx defended →</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 02. PBM EXTRAPOLATION SIMULATOR (200-Claim Dot Field) -->
+      <div class="sblock" id="extrapolation" data-sec="extrapolation" data-kept="true">
+        <section class="panel" aria-labelledby="ex-h" data-extrap>
+          <div class="v9-head">
+            <div class="v9-head__copy">
+              <span class="chip">Why small gaps hurt</span>
+              <h2 class="h2" id="ex-h">How two missing invoices extrapolate into a $30,000+ clawback</h2>
+              <p>PBMs rarely stop at the sample. When an auditor finds missing invoices in 50 sampled scripts, they can extrapolate that error rate across your entire annual claim volume.</p>
+            </div>
+          </div>
+          <div class="extrap">
+            <div class="extrap__ctrl">
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:15px">
+                  <span>Missing invoices in 50-Rx sample</span>
+                  <b class="mono" data-ex-miss-lbl>3 missing (6%)</b>
+                </div>
+                <input type="range" min="0" max="8" value="3" style="width:100%;accent-color:#000;cursor:pointer" aria-label="Missing invoices in sample" data-ex-miss />
+              </div>
+
+              <div>
+                <span class="mono" style="display:block;margin-bottom:8px;color:var(--mute)">Defense mode</span>
+                <div class="v9-pills">
+                  <button type="button" class="v9-pill" aria-pressed="true" data-ex-mode="raw">Without BatchRx</button>
+                  <button type="button" class="v9-pill" aria-pressed="false" data-ex-mode="batchrx">With BatchRx Vault</button>
+                </div>
+              </div>
+
+              <div class="extrap__stat is-danger" data-ex-stat>
+                <span class="mono" style="color:#a8a8a8">Illustrative extrapolated clawback</span>
+                <b data-ex-amt>$28,800</b>
+                <span class="mono" style="color:#cfcfcf" data-ex-note>From just ~$960 of undocumented sample invoices</span>
+              </div>
+            </div>
+
+            <div class="extrap__stage">
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font:400 11.5px/1.2 var(--mono);text-transform:uppercase">
+                <span>200 annual audited claim blocks (illustrative)</span>
+                <span data-ex-legend style="color:#ff6b61">Red = extrapolated exposure</span>
+              </div>
+              <div class="extrap__dots" data-ex-dots aria-hidden="true">
+                {Array.from({ length: 200 }).map(() => <i class="extrap__dot"></i>)}
+              </div>
+              <span class="mono" style="color:#8f8f8f;margin-top:auto">Toggle “With BatchRx Vault” to see continuous wholesaler matching eliminate extrapolated error rates.</span>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 03. INTERACTIVE PBM AUDIT NOTICE X-RAY -->
+      <div class="sblock" id="xray" data-sec="xray" data-kept="true">
+        <section class="panel" aria-labelledby="xr-h" data-xray>
+          <div class="v9-head">
+            <div class="v9-head__copy">
+              <span class="chip">Audit notice X-Ray</span>
+              <h2 class="h2" id="xr-h">Click inside a real PBM audit letter to see what they’re actually testing</h2>
+              <p>Select any highlighted clause in this sample notice to translate the legal phrasing and see how BatchRx neutralizes it.</p>
+            </div>
+          </div>
+          <div class="xray">
+            <div class="xray__doc">
+              <div class="xray__doc-top">
+                <span>PBM Audit Desk · Desktop Review Notice</span>
+                <span>Sample Notice #ES-4491</span>
+              </div>
+              <p>
+                Pursuant to your Provider Manual, please remit complete documentation covering{' '}
+                <button type="button" class="xray__hot" aria-selected="true" data-xr-tab="lookback">01/01/2025 through 06/30/2026</button>{' '}
+                for the attached schedule of 26 billed prescriptions.
+              </p>
+              <p>
+                Inventory sufficiency will be evaluated using{' '}
+                <button type="button" class="xray__hot" aria-selected="false" data-xr-tab="formula">aggregate wholesaler acquisition quantities by exact NDC-11</button>{' '}
+                alongside{' '}
+                <button type="button" class="xray__hot" aria-selected="false" data-xr-tab="sig">verifiable patient receipt or delivery confirmation per Rx</button>.
+              </p>
+              <p>
+                Please note:{' '}
+                <button type="button" class="xray__hot" aria-selected="false" data-xr-tab="window">failure to remit within fourteen (14) calendar days constitutes waiver</button>{' '}
+                and subjects unverified claims to automatic remittance offset.
+              </p>
+            </div>
+
+            {xrayItems.map((x, i) => (
+              <div class="xray__rail" data-xr-pane={x.id} hidden={i !== 0}>
+                <span class="mono" style="color:var(--green)">Clause decoded</span>
+                <h3>{x.title}</h3>
+                <p style="font-family:var(--mono);font-size:12.5px;color:#9a9a9a">{x.jargon}</p>
+                <p>{x.plain}</p>
+                <div class="xray__answer">
+                  <span class="mono" style="color:var(--green)">How BatchRx answers it</span>
+                  <p style="margin-top:6px;color:#fff">{x.module}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 04. RECEIPT-TO-DISPENSE WATERFALL -->
+      <div class="sblock" id="waterfall" data-sec="waterfall" data-kept="true">
+        <section class="panel" aria-labelledby="wf-h" data-wf>
+          <div class="v9-head">
+            <div class="v9-head__copy">
+              <span class="chip">Visual accounting</span>
+              <h2 class="h2" id="wf-h">See every unit flow from wholesaler receipt to PBM surplus</h2>
+              <p>Switch sample drugs to watch how starting inventory, primary purchases, and secondary wholesalers stack up cleanly against billed dispenses.</p>
+            </div>
+            <div class="v9-pills" role="tablist" aria-label="Sample medications">
+              {waterfalls.map((w, i) => (
+                <button type="button" class="v9-pill" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-wf-tab={w.id}>
+                  {w.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          {waterfalls.map((w, i) => {
+            const total = w.start + w.prim + w.sec;
+            const scale = (v: number) => Math.max(18, Math.round((v / total) * 180));
+            const hStart = scale(w.start);
+            const hPrim = scale(w.prim);
+            const hSec = scale(w.sec);
+            const hBilled = scale(w.billed);
+            const hNet = scale(total - w.billed);
+            return (
+              <div data-wf-pane={w.id} hidden={i !== 0}>
+                <svg class="wf-svg" viewBox="0 0 1100 280" role="img" aria-label={`${w.name} purchase-to-dispense waterfall`}>
+                  <line x1="40" y1="226" x2="1060" y2="226" stroke="#c9d8c2" stroke-width="1" />
+                  <g>
+                    <rect x="70" y={226 - hStart} width="145" height={hStart} fill="#dfe9d9" stroke="#000" />
+                    <text x="142" y={216 - hStart} text-anchor="middle" font-family="Geist Mono, monospace" font-size="13">+{w.start}</text>
+                    <text x="142" y="250" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="#3d443b">START INV</text>
+                  </g>
+                  <g>
+                    <rect x="275" y={226 - hPrim} width="145" height={hPrim} fill="#000" />
+                    <text x="347" y={216 - hPrim} text-anchor="middle" font-family="Geist Mono, monospace" font-size="13">+{w.prim}</text>
+                    <text x="347" y="250" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="#3d443b">{w.primName.toUpperCase()}</text>
+                  </g>
+                  <g>
+                    <rect x="480" y={226 - hSec} width="145" height={hSec} fill="#b6f5c3" stroke="#000" />
+                    <text x="552" y={216 - hSec} text-anchor="middle" font-family="Geist Mono, monospace" font-size="13">+{w.sec}</text>
+                    <text x="552" y="250" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="#3d443b">{w.secName.toUpperCase()}</text>
+                  </g>
+                  <g>
+                    <rect x="685" y={226 - hBilled} width="145" height={hBilled} fill="#cfe4fb" stroke="#000" />
+                    <text x="757" y={216 - hBilled} text-anchor="middle" font-family="Geist Mono, monospace" font-size="13">−{w.billed}</text>
+                    <text x="757" y="250" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="#3d443b">PMS BILLED</text>
+                  </g>
+                  <g>
+                    <rect x="890" y={226 - hNet} width="145" height={hNet} fill="#14e56f" stroke="#000" />
+                    <text x="962" y={216 - hNet} text-anchor="middle" font-family="Geist Mono, monospace" font-size="13" font-weight="600">{w.net}</text>
+                    <text x="962" y="250" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="#000">AUDIT BALANCE</text>
+                  </g>
+                  <text x="44" y="34" font-family="Geist Mono, monospace" font-size="12" fill="#6b7767">SAMPLE LEDGER · {w.name.toUpperCase()} · NDC {w.ndc}</text>
+                </svg>
+              </div>
+            );
+          })}
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 05. DUAL-CLOCK DAY-IN-THE-LIFE STORYBOARD -->
+      <div class="sblock" id="dual-clock" data-sec="dual-clock" data-kept="false">
+        <section class="panel" aria-labelledby="dc-h">
+          <div class="v9-head">
+            <div class="v9-head__copy">
+              <span class="chip">Zero counter disruption</span>
+              <h2 class="h2" id="dc-h">Your team cares for patients. BatchRx handles the audit trail.</h2>
+            </div>
+          </div>
+          <div class="dclock">
+            {dualClock.map(([time, cTitle, cDesc, aTitle, aDesc]) => (
+              <div class="dclock__row">
+                <div class="dclock__time">{time}</div>
+                <div class="dclock__counter">
+                  <span class="mono">At the counter</span>
+                  <b>{cTitle}</b>
+                  <p>{cDesc}</p>
+                </div>
+                <div class="dclock__auto">
+                  <span class="mono" style="color:#0a7a3a">Quietly in BatchRx</span>
+                  <b>{aTitle}</b>
+                  <p>{aDesc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 06. PACK-SIZE & UNIT CONVERSION SANDBOX -->
+      <div class="sblock" id="pack-sandbox" data-sec="pack-sandbox" data-kept="false">
+        <section class="panel" aria-labelledby="pk-h" data-pack>
+          <div class="v9-head">
+            <div class="v9-head__copy">
+              <span class="chip">Unit conversion sandbox</span>
+              <h2 class="h2" id="pk-h">Buy bulk bottles. Bill 30-day fills. Never trigger a false shortage.</h2>
+              <p>Test common pharmacy package conversions that break naive spreadsheets and see how BatchRx reconciles unit-for-unit.</p>
+            </div>
+            <div class="v9-pills" role="tablist" aria-label="Pack-size scenarios">
+              {packScenarios.map((ps, i) => (
+                <button type="button" class="v9-pill" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-pk-tab={ps.id}>
+                  {ps.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {packScenarios.map((ps, i) => (
+            <div data-pk-pane={ps.id} hidden={i !== 0}>
+              <div class="pack-box">
+                <div class="pack-side">
+                  <span class="mono">{ps.boughtTitle}</span>
+                  <div class="pack-blocks">{ps.boughtBlocks.map((b) => <span class="pack-b">{b}</span>)}</div>
+                </div>
+                <div class="pack-eq" aria-hidden="true">=</div>
+                <div class="pack-side pack-side--out">
+                  <span class="mono">{ps.billedTitle}</span>
+                  <div class="pack-blocks">{ps.billedBlocks.map((b) => <span class="pack-b">{b}</span>)}</div>
+                </div>
+              </div>
+              <p style="margin-top:14px;padding:14px 16px;background:#000;color:var(--green);font:400 13.5px/1.45 var(--mono)">{ps.summary}</p>
+            </div>
+          ))}
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 07. FAX-TO-FILED SPECIALIST DESK SIMULATOR -->
+      <div class="sblock" id="desk-sim" data-sec="desk-sim" data-kept="true">
+        <section class="panel" aria-labelledby="dk-h" data-desk>
+          <div class="v9-head">
+            <div class="v9-head__copy">
+              <span class="chip">Dedicated specialist desk</span>
+              <h2 class="h2" id="dk-h">Open every audit alert to a finished specialist response</h2>
+              <p>Click any incoming alert to see how your named BatchRx specialist investigates, attaches invoice proof, and readies your packet.</p>
+            </div>
+          </div>
+          <div class="desk">
+            <div class="desk__inbox" role="tablist" aria-label="Sample pharmacy alerts">
+              {deskCases.map((dc, i) => (
+                <button type="button" class="desk__msg" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-dk-tab={dc.id}>
+                  <span class="mono">{dc.badge}</span>
+                  <strong style="font-size:17px;font-weight:500">{dc.title}</strong>
+                  <span style="font-size:13px;opacity:0.75">{dc.sender}</span>
+                </button>
+              ))}
+            </div>
+            {deskCases.map((dc, i) => (
+              <div class="desk__view" role="tabpanel" data-dk-pane={dc.id} hidden={i !== 0}>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                  <span class="chip">{dc.specialist}</span>
+                  <span class="mono">Illustrative specialist desk</span>
+                </div>
+                <div class="desk__reply">
+                  <p style="font-size:16px;line-height:1.48">{dc.reply}</p>
+                  <div class="desk__files">
+                    {dc.files.map((f) => <span class="desk__file">✓ {f}</span>)}
+                  </div>
+                </div>
+                <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                  <span class="mono">Included in Platform + Specialist ($350) &amp; Desktop App ($450)</span>
+                  <a href={site.registerUrl} class="btn btn--sm">Meet your specialist</a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 08. MULTI-STORE COMMAND BOARD -->
+      <div class="sblock" id="network-board" data-sec="network-board" data-kept="false">
+        <section class="panel" aria-labelledby="nb-h" data-net>
+          <div class="v9-head">
+            <div class="v9-head__copy">
+              <span class="chip">Multi-store command</span>
+              <h2 class="h2" id="nb-h">Inspect one pharmacy—or oversee all twelve at once</h2>
+            </div>
+          </div>
+          <div class="net">
+            <div class="net__rail" role="tablist" aria-label="Pharmacy locations">
+              {networkStores.map((st, i) => (
+                <button type="button" class="net__btn" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-net-tab={st.id}>
+                  <b>{st.name}</b>
+                  <span class="mono">{st.badge}</span>
+                </button>
+              ))}
+            </div>
+            {networkStores.map((st, i) => (
+              <div class="net__board" role="tabpanel" data-net-pane={st.id} hidden={i !== 0}>
+                <div class="net__kpi"><span class="mono">NDC Match Rate</span><b>{st.match}</b></div>
+                <div class="net__kpi"><span class="mono">Open PBM Exposure</span><b>{st.exp}</b></div>
+                <div class="net__kpi"><span class="mono">Wholesalers Synced</span><b style="font-size:22px;padding-top:10px">{st.whs}</b></div>
+                <div class="net__wide">
+                  <div>
+                    <span class="mono" style="color:var(--green)">{st.spec}</span>
+                    <p style="margin-top:6px;font-size:15px;color:#d6d6d6">{st.note}</p>
+                  </div>
+                  <a href={site.registerUrl} class="btn btn--sm" style="background:var(--green);border-color:var(--green);color:#000">Multi-store demo</a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 09. 5-SECOND AUDIT VULNERABILITY DIAGNOSTIC -->
+      <div class="sblock" id="diagnostic" data-sec="diagnostic" data-kept="true">
+        <section class="panel" aria-labelledby="dg-h" data-diag>
+          <div class="v9-head">
+            <div class="v9-head__copy">
+              <span class="chip">Self-diagnostic</span>
+              <h2 class="h2" id="dg-h">How audit-ready is your pharmacy today?</h2>
+              <p>Answer four quick Yes/No questions to compute your readiness score and see where a PBM audit would hit first.</p>
+            </div>
+          </div>
+          <div class="diag">
+            <div class="diag__qs">
+              {[
+                ['q1', 'Do you purchase from 2 or more wholesalers (primary + secondary)?', 'no', true],
+                ['q2', 'Do you reconcile every billed NDC against wholesaler invoices monthly?', 'no', false],
+                ['q3', 'Are patient pickup & delivery signature logs digitized and searchable by Rx #?', 'no', false],
+                ['q4', 'Do you have a dedicated pharmacy audit specialist ready when a letter arrives?', 'no', false],
+              ].map(([id, label, def, invert]) => (
+                <div class="diag__q" data-dq={id} data-invert={String(invert)}>
+                  <strong>{label}</strong>
+                  <div class="diag__toggle">
+                    <button type="button" data-dval="yes" aria-pressed={def === 'yes' ? 'true' : 'false'}>Yes</button>
+                    <button type="button" data-dval="no" aria-pressed={def === 'no' ? 'true' : 'false'}>No</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div class="diag__score">
+              <span class="mono" style="color:#a8a8a8">Audit readiness score</span>
+              <div class="diag__num" data-diag-num>25<span style="font-size:24px;color:#8f8f8f">/100</span></div>
+              <p style="font-size:15px;color:#cfcfcf" data-diag-msg>High recoupment exposure: missing monthly NDC matching and specialist defense leave claims vulnerable.</p>
+              <a href={site.registerUrl} class="btn" style="margin-top:auto;background:var(--green);border-color:var(--green);color:#000">Close my audit gaps</a>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 10. INTERACTIVE ZERO-CLOUD DATA-FLOW SWITCH -->
+      <div class="sblock" id="vault-switch" data-sec="vault-switch" data-kept="false">
+        <section class="panel" aria-labelledby="vs-h" data-vswitch>
+          <div class="v9-head">
+            <div class="v9-head__copy">
+              <span class="chip">Cloud or air-gapped local</span>
+              <h2 class="h2" id="vs-h">Choose exactly where your pharmacy’s records live</h2>
+              <p>Flip the architecture switch to inspect how BatchRx runs in our HIPAA-compliant cloud versus 100% locally on your own computer.</p>
+            </div>
+            <div class="v9-pills" role="tablist" aria-label="Deployment mode">
+              <button type="button" class="v9-pill" role="tab" aria-selected="true" data-vs-tab="local">Zero-Cloud Desktop ($450)</button>
+              <button type="button" class="v9-pill" role="tab" aria-selected="false" data-vs-tab="cloud">Encrypted Cloud ($250 / $350)</button>
+            </div>
+          </div>
+          <div class="vflow" data-vs-pane="local">
+            <div class="vflow__nodes">
+              <div class="vflow__node"><span class="mono">Local Exports</span><h3 style="margin-top:6px;font-size:19px">PMS + Invoices</h3></div>
+              <div class="vflow__arr">→</div>
+              <div class="vflow__node vflow__node--boundary"><span class="mono" style="color:var(--green)">YOUR PHARMACY PC · 0 BYTES IN CLOUD</span><h3 style="margin-top:6px;font-size:20px">BatchRx Desktop App</h3><p style="margin-top:6px;font-size:13.5px;color:#cfcfcf">Full NDC reconciliation, PBM reports &amp; vault run strictly on-premise.</p></div>
+              <div class="vflow__arr">→</div>
+              <div class="vflow__node"><span class="mono">Audit Output</span><h3 style="margin-top:6px;font-size:19px">Packet + Specialist</h3></div>
+            </div>
+          </div>
+          <div class="vflow" data-vs-pane="cloud" hidden>
+            <div class="vflow__nodes">
+              <div class="vflow__node"><span class="mono">Any Store</span><h3 style="margin-top:6px;font-size:19px">1 to 20+ Locations</h3></div>
+              <div class="vflow__arr">→</div>
+              <div class="vflow__node vflow__node--boundary"><span class="mono" style="color:var(--green)">HIPAA-COMPLIANT ENCRYPTED CLOUD</span><h3 style="margin-top:6px;font-size:20px">BatchRx Cloud Platform</h3><p style="margin-top:6px;font-size:13.5px;color:#cfcfcf">Encrypted multi-store workspace accessible from any browser with BAA.</p></div>
+              <div class="vflow__arr">→</div>
+              <div class="vflow__node"><span class="mono">Owner &amp; Team</span><h3 style="margin-top:6px;font-size:19px">Unified Dashboard</h3></div>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 11. 2D AUDIT TRIGGER RISK QUADRANT -->
+      <div class="sblock" id="trigger-matrix" data-sec="trigger-matrix" data-kept="false">
+        <section class="panel" aria-labelledby="qm-h" data-quad>
+          <div class="v9-head">
+            <div class="v9-head__copy">
+              <span class="chip">Risk quadrant</span>
+              <h2 class="h2" id="qm-h">Click any audit trigger on the map to inspect its defense</h2>
+            </div>
+          </div>
+          <div class="quad-wrap">
+            <div class="quad" role="tablist" aria-label="Audit triggers">
+              <span class="quad__ax" style="top:10px;left:12px">↑ Higher Recoupment Severity</span>
+              <span class="quad__ax" style="bottom:10px;right:12px">Higher Frequency →</span>
+              {quadPoints.map((pt, i) => (
+                <button
+                  type="button"
+                  class="quad__pt"
+                  role="tab"
+                  aria-selected={i === 0 ? 'true' : 'false'}
+                  style={`left:${pt.x}%;bottom:${pt.y}%`}
+                  data-q-tab={pt.id}
+                >
+                  {pt.label}
+                </button>
+              ))}
+            </div>
+            {quadPoints.map((pt, i) => (
+              <div class="quad__detail" role="tabpanel" data-q-pane={pt.id} hidden={i !== 0}>
+                <span class="mono">{pt.sev}</span>
+                <h3 style="font-size:28px;letter-spacing:-0.02em">{pt.label}</h3>
+                <p style="font-size:15.5px;color:var(--body)">{pt.desc}</p>
+                <div style="margin-top:auto;padding:16px;background:#000;color:#fff">
+                  <span class="mono" style="color:var(--green)">BatchRx defense</span>
+                  <p style="margin-top:6px;font-size:14.5px;color:#d6d6d6">{pt.def}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 12. PROPORTIONAL COST SCALE -->
+      <div class="sblock" id="cost-scale" data-sec="cost-scale" data-kept="true">
+        <section class="panel" aria-labelledby="sc-h">
+          <div class="v9-head">
+            <div class="v9-head__copy">
+              <span class="chip">The math</span>
+              <h2 class="h2" id="sc-h">One preventable recoupment pays for years of BatchRx</h2>
+            </div>
+          </div>
+          <div class="scale-bars">
+            <div class="scale-row">
+              <div class="scale-row__top">
+                <span class="mono">Typical single PBM audit recoupment (illustrative)</span>
+                <b>$18,500</b>
+              </div>
+              <div class="scale-track"><div class="scale-fill" style="width:100%"></div></div>
+            </div>
+            <div class="scale-row">
+              <div class="scale-row__top">
+                <span class="mono">1 full year of BatchRx Platform + Dedicated Specialist</span>
+                <b style="color:#0a7a3a">$4,200</b>
+              </div>
+              <div class="scale-track"><div class="scale-fill scale-fill--green" style="width:23%"></div></div>
+            </div>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 13. ASYMMETRIC EDITORIAL PROOF BENTO MOSAIC -->
+      <div class="sblock" id="proof-mosaic" data-sec="proof-mosaic" data-kept="true">
+        <section class="panel" aria-labelledby="pm-h">
+          <div class="v9-head">
+            <div class="v9-head__copy">
+              <span class="chip">Proven nationwide</span>
+              <h2 class="h2" id="pm-h">Trusted by independent and multi-store owners across 50 states</h2>
+            </div>
+          </div>
+          <div class="bento">
+            <figure class="bento__card bento__card--green bento__c7">
+              <span class="mono" style="color:#003d1a">{testimonials[0].name} · {testimonials[0].place}</span>
+              <blockquote class="bento__quote">“{testimonials[0].quote}”</blockquote>
+            </figure>
+            <div class="bento__card bento__card--dark bento__c5">
+              <span class="mono" style="color:#a8a8a8">Audit recoupments saved</span>
+              <div class="bento__big" style="color:var(--green);margin-top:auto">$50M+</div>
+              <span class="mono" style="color:#cfcfcf">13,500+ audits · 400+ pharmacies</span>
+            </div>
+            <figure class="bento__card bento__c4">
+              <span class="mono">{testimonials[1].name} · {testimonials[1].place}</span>
+              <blockquote style="font-size:17.5px;line-height:1.35">“{testimonials[1].quote}”</blockquote>
+            </figure>
+            <figure class="bento__card bento__c4">
+              <span class="mono">{testimonials[2].name} · {testimonials[2].place}</span>
+              <blockquote style="font-size:17.5px;line-height:1.35">“{testimonials[2].quote}”</blockquote>
+            </figure>
+            <figure class="bento__card bento__c4">
+              <span class="mono">{testimonials[3].name} · {testimonials[3].place}</span>
+              <blockquote style="font-size:17.5px;line-height:1.35">“{testimonials[3].quote}”</blockquote>
+            </figure>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 14. LIVE MULTI-LOCATION PRICING -->
+      <div class="sblock" id="pricing-live" data-sec="pricing-live" data-kept="true">
+        <section class="panel" aria-labelledby="pr9-h" data-pr9>
+          <div class="v9-head">
+            <div class="v9-head__copy">
+              <span class="chip">Transparent pricing</span>
+              <h2 class="h2" id="pr9-h">Flat monthly pricing—zero per-audit surcharges</h2>
+              <p>Slide your store count to preview exact monthly pricing. No setup fees, cancel anytime.</p>
+            </div>
+            <div class="pr9__ctrl">
+              <span class="mono">Locations:</span>
+              <input type="range" min="1" max="12" value="1" aria-label="Number of pharmacy locations" data-pr9-range />
+              <b class="mono" data-pr9-stores>1 store</b>
+            </div>
+          </div>
+          <div class="pr9__grid">
+            {plans.map((p) => (
+              <article class:list={['pr9__card', { 'pr9__card--on': 'featured' in p && p.featured }]}>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <h3 style="font-size:23px;letter-spacing:-0.02em">{p.name}</h3>
+                  <span class="mono" style="font-size:11px">{'featured' in p && p.featured ? 'Most popular' : `$${p.price}/store`}</span>
+                </div>
+                <div class="pr9__price" data-pr9-price={p.price}>${p.price}</div>
+                <span class="mono" data-pr9-sub>per month · 1 store</span>
+                <p style="font-size:15px">{p.line}</p>
+                <ul class="pr9__ticks">
+                  {p.points.map((pt) => <li><Fragment set:html={TICK} /><span>{pt}</span></li>)}
+                </ul>
+                <a href={site.registerUrl} class:list={['btn', 'btn--block', { 'btn--ghost': !('featured' in p && p.featured) }]} style="margin-top:auto">
+                  Choose {p.name}
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+
+      <!-- 15. MONUMENTAL CLOSING — 28-COLUMN ISOMETRIC WAVE -->
+      <div class="sblock" id="closing" data-sec="closing" data-kept="true">
+        <section class="panel close9" aria-labelledby="c9-h">
+          <span class="chip chip--soft">Audit-ready guarantee</span>
+          <h2 class="close9__h2" id="c9-h">One flat monthly fee. A specialist on every letter.</h2>
+          <p style="margin-top:14px;max-width:48ch;font-size:17px;color:var(--body)">
+            Start reconciling wholesaler purchases against billed claims this week—in our encrypted cloud or on your own zero-cloud PC.
+          </p>
+          <form class="close9__form" data-close-form>
+            <label class="skip" for="c9-em">Pharmacy email</label>
+            <input id="c9-em" type="email" required placeholder="Enter your pharmacy email" />
+            <button type="submit" class="btn">Get started</button>
+          </form>
+          <p class="mono" data-close-msg hidden style="margin-top:10px;color:#0a7a3a" role="status"></p>
+          <p class="mono" style="margin-top:14px;color:var(--mute)">From ${plans[0].price}/mo · HIPAA compliant · All 50 states · Cancel anytime</p>
+          <div class="close9__wave" aria-hidden="true">
+            <svg viewBox="-460 -110 920 175" preserveAspectRatio="xMidYMid meet">
+              {waveCols.map((w) => (
+                <g>
+                  <polygon points={w.b.left} fill={w.left} />
+                  <polygon points={w.b.right} fill={w.right} />
+                  <polygon points={w.b.top} fill={w.top} />
+                </g>
+              ))}
+            </svg>
+          </div>
+        </section>
+        <Fragment set:html={GAP} />
+      </div>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="foot">
+      <div class="foot__cols">
+        <div>
+          <h2>Explore</h2>
+          <a href="#extrapolation">Extrapolation simulator</a>
+          <a href="#xray">Audit notice X-Ray</a>
+          <a href="#waterfall">Unit waterfall</a>
+          <a href="#diagnostic">Readiness score</a>
+        </div>
+        <div>
+          <h2>Platform</h2>
+          <a href="#desk-sim">Specialist desk</a>
+          <a href="#network-board">Multi-store command</a>
+          <a href="#vault-switch">Zero-cloud Desktop App</a>
+          <a href="#pricing-live">Pricing</a>
+        </div>
+        <div>
+          <h2>Account</h2>
+          <a href={site.loginUrl}>Log in</a>
+          <a href={site.registerUrl}>Get started</a>
+          <a href={`${base}/pricing`}>Compare all plans</a>
+        </div>
+        <div>
+          <h2>Version 6</h2>
+          {v6Variants.map(([t, href]) => <a href={href} aria-current={t === THIS ? 'page' : undefined}>{t}</a>)}
+        </div>
+      </div>
+
+      <div class="foot__bar">
+        <span class="foot__ok">HIPAA compliant · all 50 states</span>
+        <nav aria-label="Footer">
+          <a href="#waterfall">Platform</a>
+          <a href="#proof-mosaic">Customers</a>
+          <a href="#closing">Get started</a>
+        </nav>
+      </div>
+
+      <svg class="foot__word" viewBox="0 0 1000 232" role="img" aria-label="batchrx">
+        <text x="-6" y="196" font-size="262" textLength="1010" lengthAdjust="spacingAndGlyphs">batchrx</text>
+      </svg>
+
+      <div class="foot__end">
+        <span>Audit-ready pharmacies are built on BatchRx</span>
+        <span>© {year} BatchRx</span>
+      </div>
+    </footer>
+
+    <!-- Subtle Floating Trigger for Slide-Over 15-Section Picker -->
+    <button type="button" class="guide-fab" data-open-drawer aria-haspopup="dialog" aria-controls="v9-drawer">
+      <span class="guide-fab__dot" aria-hidden="true"></span>
+      <span>Section guide (15)</span>
+    </button>
+
+    <div class="drawer-backdrop" data-drawer-backdrop hidden></div>
+    <aside class="drawer" id="v9-drawer" role="dialog" aria-modal="true" aria-labelledby="v9d-h" data-drawer hidden>
+      <div class="drawer__head">
+        <div>
+          <span class="mono">{THIS} · 15 original interactive sections</span>
+          <h2 id="v9d-h">Section guide &amp; shortlist picker</h2>
+        </div>
+        <button type="button" class="drawer__close" data-close-drawer aria-label="Close section guide">✕</button>
+      </div>
+      <div class="drawer__body">
+        <div class="drawer__presets">
+          {Object.entries(presets).map(([key, p]) => (
+            <button type="button" class="sbtn" data-preset={key}>{p.label}</button>
+          ))}
+        </div>
+        <ul class="drawer__list">
+          {catalog.map((g) => (
+            <li class="drawer__item" data-index-row={g.id} data-kept={String(g.pick)}>
+              <button type="button" class="drawer__pick" data-toggle-sec={g.id} aria-label={`Toggle ${g.name}`}>
+                <Fragment set:html={TICK} />
+              </button>
+              <div>
+                <div class="drawer__item-top">
+                  <a href={`#${g.id}`} data-jump-sec>{g.name}</a>
+                  <span class="drawer__tag">{g.role}</span>
+                </div>
+                <p class="drawer__does">{g.does}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="drawer__foot">
+        <span class="mono" style="color:#ccc"><b data-count>10</b> / 15 selected</span>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="sbtn" data-preview-btn aria-pressed="false">Show selected</button>
+          <button type="button" class="sbtn sbtn--green" data-copy-btn>Copy shortlist</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="agy-toast" data-toast hidden role="status" aria-live="polite"></div>
+
+    <script define:vars={{ intents, presets, catalogList: catalog.map((c) => ({ id: c.id, name: c.name })), registerUrl: site.registerUrl }}>
+      // Sticky nav + scroll progress hairline
+      const nav = document.querySelector('[data-nav]');
+      const prog = document.querySelector('[data-prog]');
+      const onScroll = () => {
+        nav?.toggleAttribute('data-stuck', scrollY > 8);
+        if (prog) {
+          const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+          prog.style.width = `${Math.min(100, (scrollY / max) * 100)}%`;
+        }
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // 01. Hero Intent Router + Live Drag-to-Reconcile Curtain
+      const intentRoot = document.querySelector('[data-intent]');
+      if (intentRoot) {
+        const tabs = [...intentRoot.querySelectorAll('[data-intent-tab]')];
+        const sub = intentRoot.querySelector('[data-intent-sub]');
+        const cta = intentRoot.querySelector('[data-intent-cta]');
+        tabs.forEach((t) => {
+          t.addEventListener('click', () => {
+            const found = intents.find((i) => i.id === t.dataset.intentTab);
+            if (!found) return;
+            tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+            if (sub) sub.textContent = found.sub;
+            if (cta) cta.textContent = found.cta;
+          });
+        });
+      }
+      const curtain = document.querySelector('[data-curtain]');
+      const cRange = document.querySelector('[data-curtain-range]');
+      cRange?.addEventListener('input', () => {
+        curtain?.style.setProperty('--cut', `${cRange.value}%`);
+      });
+
+      // 02. PBM Extrapolation Simulator (200 dots)
+      const extrap = document.querySelector('[data-extrap]');
+      if (extrap) {
+        const missInput = extrap.querySelector('[data-ex-miss]');
+        const missLbl = extrap.querySelector('[data-ex-miss-lbl]');
+        const amtEl = extrap.querySelector('[data-ex-amt]');
+        const noteEl = extrap.querySelector('[data-ex-note]');
+        const statBox = extrap.querySelector('[data-ex-stat]');
+        const legEl = extrap.querySelector('[data-ex-legend]');
+        const dots = [...extrap.querySelectorAll('.extrap__dot')];
+        const modeBtns = [...extrap.querySelectorAll('[data-ex-mode]')];
+        let mode = 'raw';
+
+        const renderEx = () => {
+          const miss = Number(missInput.value);
+          const pct = Math.round((miss / 50) * 100);
+          missLbl.textContent = `${miss} missing (${pct}%)`;
+          if (mode === 'batchrx' || miss === 0) {
+            amtEl.textContent = '$0';
+            noteEl.textContent = 'Every wholesaler invoice merged & matched — 0% extrapolated error rate.';
+            statBox.classList.remove('is-danger');
+            legEl.textContent = 'Green = 100% defended claims';
+            legEl.style.color = '#14e56f';
+            dots.forEach((d) => { d.className = 'extrap__dot is-safe'; });
+          } else {
+            const rawCost = miss * 320;
+            const total = miss * 9600;
+            const hitCount = Math.min(200, Math.round((miss / 50) * 200 * 3));
+            amtEl.textContent = `$${total.toLocaleString('en-US')}`;
+            noteEl.textContent = `From just ~$${rawCost.toLocaleString('en-US')} of undocumented sample invoices`;
+            statBox.classList.add('is-danger');
+            legEl.textContent = `Red = ${hitCount} extrapolated claims at risk`;
+            legEl.style.color = '#ff6b61';
+            dots.forEach((d, idx) => {
+              d.className = idx < hitCount ? 'extrap__dot is-hit' : 'extrap__dot';
+            });
+          }
+        };
+        missInput?.addEventListener('input', renderEx);
+        modeBtns.forEach((b) => {
+          b.addEventListener('click', () => {
+            mode = b.dataset.exMode;
+            modeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+            renderEx();
+          });
+        });
+        renderEx();
+      }
+
+      // Generic tab helper (03 X-Ray, 04 Waterfall, 06 Pack Sandbox, 07 Desk, 08 Network, 10 Vault Switch, 11 Risk Quadrant)
+      const bindTabs = (rootSel, tabAttr, paneAttr) => {
+        document.querySelectorAll(rootSel).forEach((root) => {
+          const tabs = [...root.querySelectorAll(`[${tabAttr}]`)];
+          const panes = [...root.querySelectorAll(`[${paneAttr}]`)];
+          tabs.forEach((t) => {
+            t.addEventListener('click', () => {
+              const id = t.getAttribute(tabAttr);
+              tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+              panes.forEach((p) => (p.hidden = p.getAttribute(paneAttr) !== id));
+            });
+          });
+        });
+      };
+      bindTabs('[data-xray]', 'data-xr-tab', 'data-xr-pane');
+      bindTabs('[data-wf]', 'data-wf-tab', 'data-wf-pane');
+      bindTabs('[data-pack]', 'data-pk-tab', 'data-pk-pane');
+      bindTabs('[data-desk]', 'data-dk-tab', 'data-dk-pane');
+      bindTabs('[data-net]', 'data-net-tab', 'data-net-pane');
+      bindTabs('[data-vswitch]', 'data-vs-tab', 'data-vs-pane');
+      bindTabs('[data-quad]', 'data-q-tab', 'data-q-pane');
+
+      // 09. 5-Second Audit Vulnerability Diagnostic
+      const diag = document.querySelector('[data-diag]');
+      if (diag) {
+        const qs = [...diag.querySelectorAll('[data-dq]')];
+        const numEl = diag.querySelector('[data-diag-num]');
+        const msgEl = diag.querySelector('[data-diag-msg]');
+        const computeDiag = () => {
+          let score = 0;
+          qs.forEach((q) => {
+            const yes = q.querySelector('[data-dval="yes"]').getAttribute('aria-pressed') === 'true';
+            const inv = q.dataset.invert === 'true';
+            if (inv ? !yes : yes) score += 25;
+          });
+          numEl.innerHTML = `${score}<span style="font-size:24px;color:#8f8f8f">/100</span>`;
+          msgEl.textContent =
+            score >= 75
+              ? 'Strong baseline — BatchRx can automate your monthly reconciliation and back every audit with a dedicated specialist.'
+              : score >= 50
+                ? 'Moderate exposure — unmerged wholesalers or manual audit prep can still trigger avoidable recoupments.'
+                : 'High recoupment exposure — missing monthly NDC matching and specialist defense leave billed claims vulnerable.';
+        };
+        qs.forEach((q) => {
+          const btns = [...q.querySelectorAll('[data-dval]')];
+          btns.forEach((b) => {
+            b.addEventListener('click', () => {
+              btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+              computeDiag();
+            });
+          });
+        });
+        computeDiag();
+      }
+
+      // 14. Live Multi-Location Pricing
+      const pr9 = document.querySelector('[data-pr9]');
+      if (pr9) {
+        const rng = pr9.querySelector('[data-pr9-range]');
+        const stLbl = pr9.querySelector('[data-pr9-stores]');
+        const prices = [...pr9.querySelectorAll('[data-pr9-price]')];
+        const subs = [...pr9.querySelectorAll('[data-pr9-sub]')];
+        const updatePr = () => {
+          const n = Number(rng.value);
+          stLbl.textContent = n === 1 ? '1 store' : `${n} stores`;
+          prices.forEach((el) => {
+            const unit = Number(el.dataset.pr9Price);
+            el.textContent = `$${(unit * n).toLocaleString('en-US')}`;
+          });
+          subs.forEach((el) => {
+            el.textContent = n === 1 ? 'per month · 1 store' : `per month total · ${n} stores`;
+          });
+        };
+        rng?.addEventListener('input', updatePr);
+      }
+
+      // 15. Closing email bar
+      const closeForm = document.querySelector('[data-close-form]');
+      const closeMsg = document.querySelector('[data-close-msg]');
+      closeForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const em = closeForm.querySelector('input').value.trim();
+        if (!em || !closeMsg) return;
+        closeMsg.innerHTML = `Ready for <b>${em.replace(/[<>&"]/g, '')}</b> · <a href="${registerUrl}" style="text-decoration:underline">Continue to BatchRx setup →</a>`;
+        closeMsg.hidden = false;
+        closeForm.querySelector('input').value = '';
+      });
+
+      // Slide-over 15-section guide drawer
+      const drawer = document.querySelector('[data-drawer]');
+      const backdrop = document.querySelector('[data-drawer-backdrop]');
+      const closeBtn = document.querySelector('[data-close-drawer]');
+      const setDrawer = (open) => {
+        if (!drawer || !backdrop) return;
+        drawer.hidden = !open;
+        backdrop.hidden = !open;
+        if (open) closeBtn?.focus();
+      };
+      document.querySelector('[data-open-drawer]')?.addEventListener('click', () => setDrawer(true));
+      closeBtn?.addEventListener('click', () => setDrawer(false));
+      backdrop?.addEventListener('click', () => setDrawer(false));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawer && !drawer.hidden) setDrawer(false);
+      });
+      document.querySelectorAll('[data-jump-sec]').forEach((a) => a.addEventListener('click', () => setDrawer(false)));
+
+      const blocks = [...document.querySelectorAll('[data-sec]')];
+      const rows = [...document.querySelectorAll('[data-index-row]')];
+      const countEl = document.querySelector('[data-count]');
+      const previewBtn = document.querySelector('[data-preview-btn]');
+      const toast = document.querySelector('[data-toast]');
+      const kept = new Set(presets.best10.ids);
+      let previewOnly = false;
+      let toastTimer;
+
+      const notify = (msg) => {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toast.hidden = true), 3000);
+      };
+
+      const sync = () => {
+        blocks.forEach((b) => {
+          const on = kept.has(b.dataset.sec);
+          b.dataset.kept = String(on);
+          b.dataset.hiddenPreview = String(previewOnly && !on);
+        });
+        rows.forEach((r) => (r.dataset.kept = String(kept.has(r.dataset.indexRow))));
+        if (countEl) countEl.textContent = String(kept.size);
+        if (previewBtn) {
+          previewBtn.setAttribute('aria-pressed', String(previewOnly));
+          previewBtn.textContent = previewOnly ? `Showing ${kept.size}` : 'Show selected';
+        }
+      };
+
+      document.querySelectorAll('[data-toggle-sec]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const id = b.dataset.toggleSec;
+          if (kept.has(id)) kept.delete(id);
+          else kept.add(id);
+          sync();
+        });
+      });
+
+      document.querySelectorAll('[data-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const p = presets[b.dataset.preset];
+          if (!p) return;
+          kept.clear();
+          p.ids.forEach((id) => kept.add(id));
+          sync();
+          notify(`Selected ${p.label} (${p.ids.length} sections)`);
+        });
+      });
+
+      previewBtn?.addEventListener('click', () => {
+        previewOnly = !previewOnly;
+        sync();
+        notify(previewOnly ? `Previewing ${kept.size} selected sections` : 'Showing all 15 sections');
+      });
+
+      document.querySelector('[data-copy-btn]')?.addEventListener('click', async () => {
+        const names = catalogList.filter((c) => kept.has(c.id)).map((c) => c.name).join(', ');
+        const text = `Version 6 - 9 shortlist (${kept.size} sections): ${names}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          notify(`Copied ${kept.size}-section shortlist`);
+        } catch {
+          notify(text);
+        }
+      });
+
+      sync();
+    </script>
+  </body>
+</html>
